@@ -1,0 +1,14 @@
+.titulo,
+.titulo-icono {
+  color: var(--faro-azul);
+}
+
+.titulo {
+  margin: 0;
+}
+
+.muestra {
+  border-radius: var(--mat-sys-corner-medium);
+  padding: 1rem;
+  font: var(--mat-sys-label-large);
+}

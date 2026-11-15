@@ -107,10 +107,11 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         (decisiones 102 a 105; restablecer y desbloquear quedan como operaciones con actor en
         `UsuarioClaveService`, la ruta del admin es de D14; la 2FA del dueño pide clave también
         para configurar)
-- [ ] F1 · Crear `faro-frontend`: Angular CLI, Material con tema M3 de FARO, tokens `--faro-*`,
+- [x] F1 · Crear `faro-frontend`: Angular CLI, Material con tema M3 de FARO, tokens `--faro-*`,
         Tailwind 4 sin preflight, Manrope, `DateFnsAdapter` `es`, ESLint, Prettier,
         `.npmrc save-exact` · `npm start` levanta una página con el tema; build y lint sin
-        errores
+        errores · cerrada 2026-11-15 (decisiones 106 a 110; Angular 20.3.35, audit de
+        producción en 0)
 - [ ] F2 · Portar `core/`: interceptors (token, sesión expirada), guards (auth, redirect,
         permiso, `debeCambiarClave`), `SessionService` reescrito (`localStorage`, evento
         `storage`), `AuthService` (login con `estado`), `api-error`, `msg.service`, `accion.ts`

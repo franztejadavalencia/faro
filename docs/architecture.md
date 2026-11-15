@@ -7,7 +7,7 @@
 
 ## 1. Versiones
 
-Son las instaladas hoy en SIAP (decisión 3), salvo `typeorm` (decisión 74) y Nest (11, decisión 79), leídas de `node_modules/<paquete>/package.json`.
+Son las instaladas hoy en SIAP (decisión 3), salvo `typeorm` (decisión 74), Nest (11, decisión 79) y Angular (20.3, decisión 106), leídas de `node_modules/<paquete>/package.json`.
 Se fijan **exactas**, sin `^` ni `~`, con `save-exact=true` en el `.npmrc` de cada aplicación
 (decisión 25).
 
@@ -62,17 +62,26 @@ en producción (decisión 70). Se resuelve con Nest 12, que se reevalúa antes d
 ### Frontend (`faro-frontend`)
 | Paquete | Versión |
 |---|---|
-| @angular/core (y el resto de `@angular/*` del framework) | 20.2.3 |
-| @angular/material, @angular/cdk, @angular/cli, @angular/build | 20.2.1 |
-| @angular/material-date-fns-adapter | 20.2.1 (nueva en FARO: `DateFnsAdapter` con locale `es` en lugar del `MomentDateAdapter` de SIAP; A4) |
-| typescript | 5.8.3 |
-| rxjs / zone.js | 7.8.2 / 0.15.0 |
-| tailwindcss | 4.1.12 (+ `@tailwindcss/postcss` de la misma versión, nueva en FARO) |
+| @angular/core, common, compiler, compiler-cli, forms, platform-browser, router | **20.3.35** (SIAP: 20.2.3). Decisión 106 (F1): 20.2.x tiene 7 hallazgos altos en `npm audit` (XSS, fuga del token XSRF); con 20.3.35 queda en 0. Sin `@angular/animations` (Material 20 no la pide) |
+| @angular/cli, @angular/build | **20.3.43** (SIAP: 20.2.1) |
+| @angular/material, @angular/cdk | **20.2.14** (SIAP: 20.2.1); aceptan `@angular/core ^20` |
+| @angular/material-date-fns-adapter | **20.2.14** (nueva en FARO: `DateFnsAdapter` con locale `es` en lugar del `MomentDateAdapter` de SIAP; A4) |
+| typescript | 5.8.3 (el CLI 20.3 propone 5.9; `compiler-cli` acepta `>=5.8 <6.0`) |
+| rxjs / zone.js / tslib | 7.8.2 / 0.15.0 / 2.8.1 |
+| tailwindcss / @tailwindcss/postcss | 4.1.12 / 4.1.12 (`@tailwindcss/postcss`, nueva en FARO) |
 | postcss | 8.5.6 |
-| chart.js | 4.5.1 |
+| @fontsource-variable/manrope | **5.3.0** (nueva en FARO, F1, decisión 108) |
+| material-symbols | **0.49.0** (nueva en FARO, F1, decisión 108; variante Outlined) |
+| chart.js | 4.5.1 (se instala en V11, decisión 69) |
 | date-fns | 4.1.0 |
-| karma / jasmine-core | 6.4.4 / 5.1.2 |
-| eslint / angular-eslint / typescript-eslint / prettier | 9.27.0 / 19.4.0 / 8.32.0 / 3.9.6 |
+| karma / jasmine-core / @types/jasmine | 6.4.4 / 5.1.2 / 5.1.8 |
+| karma-chrome-launcher / karma-coverage / karma-jasmine / karma-jasmine-html-reporter | 3.2.0 / 2.2.1 / 5.1.0 / 2.1.0 |
+| eslint / @eslint/js / angular-eslint / typescript-eslint / prettier | 9.27.0 / 9.27.0 / **20.7.0** (SIAP: 19.4.0, decisión 107) / 8.32.0 / 3.9.6 |
+| eslint-config-prettier / eslint-plugin-prettier | 10.1.8 / 5.5.6 |
+
+`npm audit --omit=dev` del frontend al cerrar F1: **0**. Las dependencias de desarrollo
+(herramientas de build, lint y test, que no llegan al navegador) tienen hallazgos; se anotan en
+el `## Resultado` de cada tarea.
 
 **No se usan** (decisión 34): `notiflix` (→ `MatSnackBar`), `moment` (→ `date-fns`),
 `@fortawesome/*` (→ Material Symbols), `primeng` (decisión 4), `dhtmlx-gantt`, `leaflet`.
@@ -247,9 +256,13 @@ faro-frontend/src/
 │   ├── shared/     componentes, pipes (moneda), utils
 │   ├── layout/
 │   └── domains/<módulo>/   mismos módulos que el backend
-└── styles/         tema M3, tokens --faro-*, Tailwind
+├── environments/   apiUrl (desarrollo: http://localhost:3000/api; producción: /api)
+└── styles/         styles.scss (tema M3), _tokens.scss (--faro-*), _paletas.scss, tailwind.css
+faro-frontend/public/   archivos estáticos (sin favicon hasta que haya logo, decisión 108)
 ```
-Aliases como SIAP: `@core`, `@shared`, `@models`, `@services`, `@guards` y `@<módulo>`.
+Aliases como SIAP: `@environments`, `@core`, `@shared`, `@models`, `@services`, `@guards`,
+`@layout` y `@<módulo>`; este último lo agrega la tarea que crea el módulo. Sin `baseUrl`, como el
+backend (decisión 101).
 Standalone components, signals, `input()`/`output()` y `resource()`.
 
 ## 4. Convenciones de nombres
@@ -892,12 +905,29 @@ Paleta **definitiva** (decisión 23, mockup aprobado en A6):
 | `--faro-turquesa` | turquesa `#2FC4B2` | acento de marca (terciario M3) |
 | `--faro-perdida` | naranja `#B4320E` | pérdida y alertas (error M3) |
 
-- `mat.theme()` con paletas M3 generadas desde esos colores (primario, terciario y error).
-- Las variables CSS `--faro-*` (en `styles/`) son la **única fuente** de color. Tailwind 4 las
-  lee desde `@theme`; los componentes no escriben hex.
-- Tailwind 4 vía `@tailwindcss/postcss` (`.postcssrc.json`), **sin preflight**, solo para layout
-  y espaciado, para no pisar los estilos de Material (decisión 5).
-- Tipografía única **Manrope**, con `font-variant-numeric: tabular-nums` en cifras.
+- `mat.theme()` con paletas M3 generadas desde esos colores (decisión 109): primario púrpura,
+  **secundario azul FARO**, terciario turquesa y error naranja. Las genera
+  `ng generate @angular/material:theme-color` en `styles/_paletas.scss`, que no se edita a mano
+  (el comando está en su encabezado). `mat.theme-overrides` fija los roles `primary`,
+  `secondary` y `error` en los colores exactos; M3 los dejaría en el tono 40. Solo tema claro.
+- Las variables CSS `--faro-*` (`styles/_tokens.scss`) son la **única fuente** de color.
+  Tailwind 4 las lee desde `@theme inline` (`styles/tailwind.css`) como `bg-faro-primario`,
+  `text-faro-azul`, etc. Con `--color-*: initial`, la paleta por defecto de Tailwind no existe.
+  Los componentes no escriben hex.
+- Tailwind 4 vía `@tailwindcss/postcss` (`.postcssrc.json`), **sin preflight**:
+  `tailwindcss/theme.css` y `utilities.css` en capas, sin `preflight.css`. Va en un CSS sin Sass,
+  aparte de `styles.scss`, y solo para layout y espaciado, para no pisar los estilos de Material
+  (decisión 5).
+- Tipografía única **Manrope** (`Manrope Variable`, autoalojada) en `mat.theme`, el `body` y
+  `mat.typography-hierarchy` (`<body class="mat-typography">`).
+  - Cifras con la clase `.cifra` (`tabular-nums`). Su regla iguala la especificidad de
+    `.mat-typography .mat-*`, porque el atajo `font` de esas clases reinicia
+    `font-variant-numeric`.
+  - Clases `.ganancia` y `.perdida` para el color.
+- Íconos: Material Symbols Outlined autoalojados, fuente por defecto de `mat-icon`
+  (`MAT_ICON_DEFAULT_OPTIONS`); basta con `<mat-icon>point_of_sale</mat-icon>`.
+- Locale: `LOCALE_ID` `es-BO`; datepickers con `DateFnsAdapter`, `es` de date-fns y
+  `dd/MM/yyyy` (`FORMATOS_FECHA` en `app.config.ts`; decisión 110).
 - Pipe `moneda`: `"Bs 40.740,00"`, locale `es-BO`, recibe el string de la API. Con `conSigno`
   muestra `+` / `−`; utilidad, MC, resultados y variaciones **siempre** se muestran con signo
   (decisión 23). Precios y totales de una venta, sin signo.
@@ -915,6 +945,7 @@ Paleta **definitiva** (decisión 23, mockup aprobado en A6):
   venta con su asiento y anulación con su asiento inverso, rechazo de registro en mes cerrado.
   `.env.test`; la base se migra al iniciar y se limpia con `TRUNCATE … CASCADE` entre suites.
 - **Frontend**: Karma/Jasmine, como SIAP (pipe `moneda`, guards, servicios de sesión).
+  `npm test` en modo watch; `npm run test:ci` corre una sola vez en Chrome headless.
 - Al cerrar cada tarea: tests y lint en verde.
 
 ### Reloj inyectable (decisión 61)

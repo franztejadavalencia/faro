@@ -1,0 +1,9 @@
+// Tokens de color de FARO (architecture.md §12, decisión 23). Única fuente de color: los
+// componentes no escriben hex. Tailwind los lee desde src/styles/tailwind.css (@theme).
+:root {
+  --faro-primario: #5b2a91; // púrpura riqueza: utilidad, ganancia, botón principal
+  --faro-azul: #0b2f66; // azul FARO: marca, encabezados, navegación
+  --faro-turquesa: #2fc4b2; // acento de marca (terciario M3)
+  --faro-perdida: #b4320e; // pérdida y alertas (error M3)
+  --faro-blanco: #ffffff; // texto sobre los colores de marca
+}

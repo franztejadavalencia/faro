@@ -1,0 +1,75 @@
+// Estilos globales de FARO: tema Material 3 + tokens --faro-* (architecture.md §12).
+// Tailwind va aparte, en tailwind.css, sin preflight (decisión 5).
+@use '@angular/material' as mat;
+@use './paletas';
+@use './tokens';
+@use '@fontsource-variable/manrope';
+@use 'material-symbols/outlined';
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: paletas.$primary-palette,
+        tertiary: paletas.$tertiary-palette,
+        theme-type: light,
+      ),
+      typography: 'Manrope Variable',
+      density: 0,
+    )
+  );
+
+  // Las paletas M3 ponen el color de rol en el tono 40 (p. ej. #7646ad para el púrpura). FARO
+  // usa los colores exactos de la marca en los roles principal, secundario y de error; el
+  // texto blanco sobre ellos cumple contraste AA. El terciario queda como lo genera M3.
+  @include mat.theme-overrides(
+    (
+      primary: var(--faro-primario),
+      on-primary: var(--faro-blanco),
+      secondary: var(--faro-azul),
+      on-secondary: var(--faro-blanco),
+      error: var(--faro-perdida),
+      on-error: var(--faro-blanco),
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Manrope Variable', sans-serif;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+}
+
+@include mat.typography-hierarchy(
+  mat.define-typography(
+    (
+      plain-family: 'Manrope Variable',
+      brand-family: 'Manrope Variable',
+    )
+  )
+);
+
+// Cifras de ancho fijo (decisión 23): montos, cantidades y fechas en tablas. Las clases de
+// tipografía de Material (`.mat-typography .mat-headline-small`, etc.) usan el atajo `font`, que
+// reinicia `font-variant-numeric`; por eso la regla iguala su especificidad y va después.
+.cifra,
+.mat-typography .cifra {
+  font-variant-numeric: tabular-nums;
+}
+
+// Ganancia y pérdida: nunca verde ni rojo (architecture.md §12).
+.ganancia {
+  color: var(--faro-primario);
+}
+
+.perdida {
+  color: var(--faro-perdida);
+}

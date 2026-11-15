@@ -1,0 +1,21 @@
+/*
+ * Tailwind 4 solo para layout y espaciado (decisión 5): sin preflight, para no pisar los
+ * estilos de Angular Material. CSS puro (no Sass): Tailwind 4 lo procesa con
+ * @tailwindcss/postcss (.postcssrc.json).
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/*
+ * Sin la paleta por defecto de Tailwind (bg-red-500 no existe): los únicos colores son los
+ * tokens --faro-* de src/styles/_tokens.scss (architecture.md §12).
+ */
+@theme inline {
+  --color-*: initial;
+  --color-faro-primario: var(--faro-primario);
+  --color-faro-azul: var(--faro-azul);
+  --color-faro-turquesa: var(--faro-turquesa);
+  --color-faro-perdida: var(--faro-perdida);
+  --color-faro-blanco: var(--faro-blanco);
+}
