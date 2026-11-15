@@ -21,13 +21,13 @@ Se fijan **exactas**, sin `^` ni `~`, con `save-exact=true` en el `.npmrc` de ca
 ### Backend (`faro-backend`)
 | Paquete | Versión |
 |---|---|
-| @nestjs/common, @nestjs/core, @nestjs/platform-express, @nestjs/testing | **11.2.7** (SIAP: 10.4.x). Nest 11 por la decisión 79 (B2b); sobre Express 5.2.1 y `path-to-regexp` 8 |
+| @nestjs/common, @nestjs/core, @nestjs/platform-express, @nestjs/testing | **11.2.10** (SIAP: 10.4.x). Nest 11 por la decisión 79 (B2b); parche 11.2.7 → 11.2.10 en B8 (decisión 111: `multer` 2.5.0). Sobre Express 5.2.1 (`body-parser` 2.4.0 en el lockfile) y `path-to-regexp` 8 |
 | @nestjs/cli | 11.0.24 (trae su propio `typescript` 5.9.3 anidado; `nest build` usa el 5.6.3 del proyecto porque resuelve desde `process.cwd()`) |
 | @nestjs/typeorm | 11.0.3 |
 | @nestjs/jwt | **11.0.2** (instalada en B4; con `jsonwebtoken` 9.0.3). No 12.x: desde 12.0.0 es solo ESM y Jest 29 no la carga (decisión 86). Sin `@nestjs/passport` |
-| @nestjs/swagger | 11.4.7 |
+| @nestjs/swagger | **11.4.8** (B8, decisión 111: `js-yaml` 5.5.0) |
 | @nestjs/config | 4.0.4 |
-| typeorm | **0.3.31** (SIAP: 0.3.20). Parche de seguridad del mismo minor (decisión 74, B2): cierra la inyección SQL en `repository.save`/`update` y en `migration:generate`. Desde 0.3.23, `update({}, …)` y `delete({})` con criterio vacío lanzan error |
+| typeorm | **0.3.31** (SIAP: 0.3.20). Parche de seguridad del mismo minor (decisión 74, B2): cierra la inyección SQL en `repository.save`/`update` y en `migration:generate`. Desde 0.3.23, `update({}, …)` y `delete({})` con criterio vacío lanzan error. Con `overrides` `{ "typeorm": { "glob": "14.0.6" } }` en `package.json` (B8, decisión 112): 0.3.31 es el último 0.3.x y pide `glob ^10.5.0`, sin parche para GHSA-3g3m-2fjr-6pw4 ni para su `minimatch` 9 (GHSA-g3hv-75wg-m249). Se quita en cuanto `typeorm` acepte una versión corregida |
 | pg | 8.13.0 |
 | class-validator / class-transformer | 0.14.1 / 0.5.1 |
 | bcrypt / @types/bcrypt | **6.0.0** / 6.0.0 (SIAP: 5.1.1; decisión 80). Instaladas en B3. 6.0.0 trae binarios precompilados (incluye `win32-x64`) y deja `@mapbox/node-pre-gyp`, cuya `tar` vulnerable dejaba 5 hallazgos (1 crítica) en `npm audit`; mismo formato `$2b$`, así que los hashes son compatibles con SIAP. Costo 12 (`seguridad/constants/clave.constants.ts`) |
@@ -1005,7 +1005,7 @@ Paleta **definitiva** (decisión 23, mockup aprobado en A6):
 | 17 | `BaseEntity` con `timestamp without time zone` | `timestamptz` | Decisión 75; en SIAP, L12 de `pendientes-siap.md` |
 | 18 | `fechaHoy()` lee `new Date()`; `Repository` filtrado a mano por institución | `Reloj` inyectable y `fechaDe()` pura; `NegocioRepository` con falla cerrado | Decisiones 61, 76 y 77 |
 | 19 | Sin plugin de Swagger en `nest-cli.json` | Plugin activo (`classValidatorShim`, `introspectComments`) | Decisión 78 |
-| 20 | Nest 10.4 (Express 4, `query parser` extendido) | Nest 11.2.7 (Express 5, `query parser` simple) | Decisión 79: Nest 10 no recibe parches; 15 avisos de `npm audit` pasan a 2 |
+| 20 | Nest 10.4 (Express 4, `query parser` extendido) | Nest 11.2.10 (Express 5, `query parser` simple) | Decisión 79: Nest 10 no recibe parches; 15 avisos de `npm audit` pasan a 2. B8 (decisiones 111 y 112): parches 11.2.10 y swagger 11.4.8 y `overrides` de `glob`; audit en 0 |
 | 21 | `bcrypt` ^5.1.1 (arrastra `tar` vulnerable por `node-pre-gyp`) | `bcrypt` 6.0.0 | Decisión 80: 5 hallazgos de `npm audit` con 5.1.1 (1 crítica) frente a los 2 aceptados |
 | 22 | `BaseEntity` sin tenant (SIAP no lo tiene) | `BaseConNegocioEntity` con `BaseNegocioEntity` (NOT NULL) y `BaseNegocioOpcionalEntity` (nullable) | Decisión 81: TypeORM no deja redeclarar columnas heredadas |
 | 23 | `PATCH usuario/:id/cambiar-clave` toma el usuario de la ruta, con `update()` y mínimo 4 caracteres; guard JWT solo con firma y vigencia; login que distingue mayúsculas y sin `bcrypt.compare` si el usuario no existe | `POST /auth/cambiar-clave` con el usuario del token, `save()` y `errorDeClave()`; guard que relee usuario, negocio y `version_sesion`; login por `lower(usuario)` con hash ficticio, bloqueo temporal y bitácora | Decisiones 30, 53, 87, 89: un usuario con sesión no debe tocar la clave de otro; un token no sobrevive a la baja, la suspensión ni al cambio de clave; el tiempo de respuesta no revela cuentas |

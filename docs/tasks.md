@@ -107,6 +107,14 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         (decisiones 102 a 105; restablecer y desbloquear quedan como operaciones con actor en
         `UsuarioClaveService`, la ruta del admin es de D14; la 2FA del dueño pide clave también
         para configurar)
+- [x] B8 · Parches de seguridad del backend por el audit del 2026-11-15 (8 hallazgos: 3 altas,
+        5 moderadas, sin cambio de código desde B7): `@nestjs/*` 11.2.10 (`multer` 2.5.0),
+        `@nestjs/swagger` 11.4.8 (`js-yaml` 5.5.0), `body-parser` 2.4.0 en el lockfile y
+        `glob`/`minimatch` de `typeorm` según la revisión · `npm audit --omit=dev` en 0 (o lo
+        aceptado en la revisión); `lint:check`, `test`, `build`, `test:e2e` y
+        `migration:show:test` en verde. Solo backend · cerrada 2026-11-15 (decisiones 111 y
+        112; `overrides` de `glob` 14.0.6 bajo `typeorm`, audit de producción en 0; S13 en
+        `pendientes-siap.md`)
 - [x] F1 · Crear `faro-frontend`: Angular CLI, Material con tema M3 de FARO, tokens `--faro-*`,
         Tailwind 4 sin preflight, Manrope, `DateFnsAdapter` `es`, ESLint, Prettier,
         `.npmrc save-exact` · `npm start` levanta una página con el tema; build y lint sin
