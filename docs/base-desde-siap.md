@@ -4,6 +4,13 @@
 > `D:\SIAP` (solo lectura). Hallazgos, dependencias y respuestas: `docs/revisiones/A4.md`.
 > Decisiones: `docs/decisiones.md` (43 a 51). Arquitectura: `docs/architecture.md`.
 > La columna "Tarea" usa la numeración de `docs/tasks.md` tras A5 (decisión 62), corregida en B1.
+>
+> **A7 (2026-11-15): la referencia pasa a `D:\SIAP-Dev`** (decisión 113). `D:\SIAP` es una versión
+> antigua que no se usa. Lo hecho hasta B8 se portó de `D:\SIAP`; lo que falta (F2 en adelante)
+> se porta de SIAP-Dev. La comparación archivo por archivo está en `docs/revisiones/A7.md`, y lo
+> que SIAP-Dev mejora, en la sección "Mejoras de SIAP-Dev" al final. SIAP-Dev tiene tres repos
+> (`siap-backend`, `siap-frontend`, `siap-docs`); sus specs (`siap-docs/specs/SPEC-*.md`) explican
+> el porqué de cada cambio.
 
 **Copiar y adaptar, no copiar a ciegas.** Varios archivos dependen de dominios de SIAP que FARO
 no tiene (institución, rol operativo, proyecto) o de librerías que FARO no usa (PrimeNG,
@@ -15,8 +22,9 @@ Leyenda:
 - **R** reescribir, con SIAP como referencia;
 - **✗** no portar.
 
-Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\src\app`
-(frontend), salvo que se indique otra cosa.
+Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-frontend\src\app`
+(frontend), salvo que se indique otra cosa. Las filas marcadas "Hecho en B…" se portaron de
+`D:\SIAP` con las mismas rutas.
 
 ## Reglas al portar
 
@@ -37,16 +45,19 @@ Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\
    (`test/jest-global-setup.js`).
 6. **Variables de entorno `DB_*`** (no `DATABASE_*`), CORS con `CORS_ORIGIN` y `listen(PORT)`
    (SIAP escucha en la IP de `HOST_FRONTEND`).
-7. **Sin notiflix** (decisiones 34 y 46): `Notify` → `MatSnackBar`; `Confirm` →
-   `ConfirmDialogComponent` con `confirmar(mensaje): Observable<boolean>`; `Loading` →
-   indicadores locales (`mat-progress-bar`, botón deshabilitado mientras guarda), sin overlay
-   global.
+7. **Avisos, confirmaciones y carga** (decisiones 46, 116 y 117; SIAP-Dev ya no usa notiflix,
+   SPEC-44): los avisos pasan por **`AvisoService`** (`exito`, `info`, `advertencia`, `error`,
+   `errorApi`), dibujado con un componente propio sobre CDK Overlay que apila los avisos (no
+   `MatSnackBar` ni `p-toast`); las confirmaciones, por
+   `ConfirmacionService.confirmar({ titulo, mensaje, textoAceptar, peligro }): Promise<boolean>`;
+   la carga, con indicadores locales (`mat-progress-bar`, botón deshabilitado mientras guarda),
+   sin el `CargaService` global de SIAP-Dev.
 8. **Sin PrimeNG, moment ni FontAwesome** (decisiones 4 y 34). Antes de copiar un componente se
    buscan imports de `primeng`, `notiflix`, `moment` y `@fortawesome`.
 9. **Sin `persona` de SIAP tal cual**: FARO tiene su propia `persona` por negocio
    (decisión 43, `architecture.md` §7). Lo que en SIAP sale de `institucion` (unidad
    organizacional, asignación de personal, rol operativo) no se porta.
-10. **SIAP está en Nest 10 y FARO en Nest 11** (decisión 79, B2b). El código de SIAP se porta casi
+10. **SIAP-Dev sigue en Nest 10 (y Angular 20.2) y FARO está en Nest 11** (decisión 79, B2b). El código de SIAP se porta casi
     directo; al copiar una ruta o un middleware se revisan los comodines (`*` → `*splat`) y
     cualquier lectura de `req.query` con corchetes (Express 5, `query parser` simple).
 
@@ -69,7 +80,14 @@ Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\
 | `utils/date.utils.ts` | ~ | **Sin `fechaHoy()`** (decisión 76): `fechaDe(instante)` pura + `Reloj.hoy()`; `fechaLegible` y `validateDateRange` iguales. Spec nuevo con el proceso en UTC. Hecho en B2 | B2 |
 | `utils/math.utils.ts` | R | `redondearMonto` / `redondearCosto` con `Decimal` y `ROUND_HALF_UP` explícito (§5) + spec; no se porta `calcularCostoParcial`. Hecho en B2 | B2 |
 | `utils/decimal.transformer.ts` | nuevo | `numeric` ↔ `Decimal` (§5); acepta los operadores de búsqueda (`MoreThan`, `Between`, `In`). Hecho en B2 | B2 |
-| `utils/error-message.ts` | R | `getPgErrorCode` se reutiliza en el filtro global (§10); `handleServiceError` no se porta. Hecho en B2 | B2 |
+| `utils/error-message.ts` | R | `getPgErrorCode` se reutiliza en el filtro global (§10); `handleServiceError` no se porta. Hecho en B2. En B9 se suma `describirViolacion` de SIAP-Dev (tabla, restricción y detalle del error de Postgres, **solo en el log**) | B2 (B9) |
+| `middleware/id-solicitud.middleware.ts` (SIAP-Dev) | = | **Nº de solicitud** (decisión 114, SPEC-44 D5): `randomUUID()` por pedido, antes de los guards; cabecera `X-Request-Id` expuesta por CORS (`exposedHeaders`). Nunca se toma del cliente | B9 |
+| `filters/manejar-error.ts`, `errores.filter.ts` (SIAP-Dev) | ~ | Se fusionan con `ExcepcionesFilter` (decisión 32): se conserva la traducción de Postgres de FARO (23505 y 23503 → 409, 23514 → 400) y se suma el **cuerpo único** de SIAP-Dev (`statusCode`, `message` texto o arreglo, `error`, `idSolicitud`, `metodo`, `ruta` sin consulta); un 500 pide informar el Nº y su detalle va al log con el Nº. El filtro registra todo error ≥ 400 en la bitácora de actividad sin cambiar la respuesta si la escritura falla | B9 |
+| `abc/bitacora/` (SIAP-Dev: `bitacora_actividad`, servicio, filtro, controller) | ~ | **Bitácora de actividad** (decisión 115, SPEC-41 D13), además de la `bitacora` de eventos: **con `id_negocio`** (nulo en plataforma), una fila por escritura exitosa y por todo error ≥ 400, sin el cuerpo, `insert` sin esperar. Módulo y opción salen de `PermisoGuard`. Consulta paginada para el dueño (`bitacora.ver`, solo su negocio) con filtro por usuario, módulo, fechas y Nº (completo o 8 caracteres); la de plataforma, en D14. La `bitacora` de eventos gana `id_solicitud` | B9 (plataforma: D14) |
+| `interceptors/contexto-request.interceptor.ts` (SIAP-Dev) | ~ | Lo nuevo de SIAP-Dev que se toma: registrar en `finalize` las escrituras exitosas (no `GET`/`HEAD`, estado < 400). Sin la caché de permisos ni `@PermisoEnServicio` (ver la fila de `permiso.service.ts`) | B9 |
+| `utils/envio-repetido.util.ts`, `interceptors/envio-repetido.interceptor.ts` (SIAP-Dev) | ~ | **Envíos con clave** (decisión 119, SPEC-51 §6): la venta del POS acepta una `claveEnvio`; un reenvío con la misma clave devuelve la venta guardada con 200, y la carrera la resuelve un índice único | D8 |
+| `seguridad/auth/services/permiso.service.ts` (caché de 60 s), `common/permisos/` (`@PermisoEnServicio`, `PERMISOS_MODO`) (SIAP-Dev) | ✗ | Referencia de rendimiento para antes del despliegue. Con la caché, quitar un permiso tarda hasta un minuto en notarse (decisión 87) | — |
+| `utils/nombre-unico.util.ts`, `middleware/version-app.middleware.ts`, `interceptors/sigla-completa.interceptor.ts`, `utils/geo.utils.ts` (SIAP-Dev) | ✗ | El índice único y el 409 ya cubren los nombres repetidos (sin la carrera de comprobar antes); el resto es de la app Android o de dominios de SIAP | — |
 | `utils/repository.utils.ts` | R | Reemplazado por `NegocioRepository` + `NegocioRepositoryFactory` (§6, decisión 77). Hecho en B2 | B2 |
 | — | nuevo | `reloj/` (`Reloj`, `RelojSistema`, `RelojFijo`; decisión 61), `filters/excepciones.filter.ts` (decisión 32), `errors/negocio-incorrecto.error.ts`. Hecho en B2 | B2 |
 | `filters/multer-exception.filter.ts` | ✗ | FARO no sube archivos en la preliminar | — |
@@ -100,7 +118,7 @@ Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\
 | — | nuevo | `@RequierePermiso` y `PermisoGuard` (decisión 38); omitir costos sin `ver_costos` (decisión 49). Hecho en B6: `@RequierePermiso`, `@SoloAutenticado` (denegar por defecto), `PermisoGuard`, `@OmitirSinVerCostos` (decisiones 99 y 100) y `GET /auth/sesion` | B6 |
 
 ### Raíz del backend
-| Archivo de SIAP (`D:\SIAP\siap-backend\`) | Cat. | Cambio en FARO | Tarea |
+| Archivo de SIAP (`D:\SIAP\siap-backend\`, portado en B1; en SIAP-Dev, `D:\SIAP-Dev\siap-backend\`) | Cat. | Cambio en FARO | Tarea |
 |---|---|---|---|
 | `src/main.ts` | ~ | Sin `dotenv` ni `setTypeParser`; Swagger en `/api/docs`; prefijo `/api`; `listen(PORT)`; `CORS_ORIGIN`; `trust proxy` solo si `TRUST_PROXY` lo indica (decisión 51); sin `useStaticAssets` | B1 |
 | `src/app.module.ts` (solo la config de TypeORM) | ~ | `synchronize: false`, migraciones, `-c timezone=`, `DB_*`; sin `ServeStaticModule` ni `HttpModule` | B1 |
@@ -125,32 +143,41 @@ Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\
 | Archivo de SIAP | Cat. | Cambio en FARO | Tarea |
 |---|---|---|---|
 | `interceptors/token.interceptor.ts` | = | Lee el token de `localStorage` vía `SessionService` | F2 |
-| `interceptors/sesion-expirada.interceptor.ts` | ~ | `MatSnackBar`; excluye exactamente `/auth/login` (SIAP: cualquier URL con `'/auth'`); un 401 limpia el almacenamiento | F2 |
+| `interceptors/sesion-expirada.interceptor.ts` | ~ | Aviso con `AvisoService` **antes** de cerrar la sesión; excluye exactamente `/auth/login` (SIAP-Dev: cualquier URL con `'/auth'`); un 401 limpia el almacenamiento. Como SIAP-Dev (`core/utils/direccion-interna.util.ts`), después del login **vuelve a la pantalla donde venció**, solo si es una ruta interna (empieza con `/` y no con `//`). Sin la rama de SIAP Campo | F2 |
 | `guards/auth.guard.ts`, `redirect.guard.ts`, `permiso-rol-usuario.guard.ts` | = | + guard que, con `debeCambiarClave`, solo deja entrar a "Cambiar contraseña" | F2 |
 | `models/http/api-error.model.ts` | = | — | F2 |
 | `models/auth/response-login.ts` | ✗ | Contrato nuevo (§11) | F2 |
 | `services/auth/auth.service.ts` | ~ | `POST /auth/login`; paso de 2FA (P) | F2 |
-| `services/auth/session.service.ts` | R | Contrato nuevo; `localStorage` y cierre de sesión en todas las pestañas con el evento `storage` (decisión 47); se conservan `tieneOpcionModuloSistema`, `puedeVer`/`puedeCrear`/`puedeEditar`/`puedeEliminar` y el estado del sidebar | F2 |
+| `services/auth/session.service.ts` | R | Contrato nuevo; `localStorage` y cierre de sesión en todas las pestañas con el evento `storage` (decisión 47); se conservan `tieneOpcionModuloSistema`, `puedeVer`/`puedeCrear`/`puedeEditar`/`puedeEliminar` y el estado del sidebar. SIAP-Dev suma `session.service.spec.ts`: se toma su estructura. Lo de varios roles (SPEC-50) y SIAP Campo (SPEC-51) no se porta | F2 |
 | `services/auth/seleccion-rol-operativo.service.ts` | ✗ | Decisión 22 | — |
 | `services/sistema/msg.service.ts` | ~ | Sin mensajes de dominio de SIAP (Sección, Frente, APU, Plantilla…) | F2 |
+| `services/sistema/aviso.service.ts`, `components/avisos/`, `models/sistema/aviso.model.ts` | ~ | **`AvisoService`** (decisión 116, SPEC-44 D2–D3): misma API (`exito`, `info`, `advertencia`, `error`, `errorApi(error, operacion?)`), error fijo hasta cerrarlo, éxito 5 s, advertencia 8 s, sin repetir un aviso idéntico en 2 s, Nº corto (8 caracteres) y "Copiar" con `Clipboard` de CDK. **Sin `p-toast`**: un `AvisosComponent` propio sobre CDK Overlay que apila los avisos, con tokens `--faro-*` e ícono por tipo. Sin el historial (decisión 118) | F2 |
+| `utils/aviso.util.ts` (`leerErrorApi`, `tituloPorMetodo`, `numeroCorto`, `textoParaCopiar`) | = | Lee el error de B9 (decisión 114): `message` texto o arreglo, Nº de la cabecera `X-Request-Id` o del cuerpo, `metodo` y `ruta`; `status 0` = "Sin conexión con el servidor". El texto copiado empieza con "FARO", no "SIAP" | F2 |
+| `services/sistema/aviso-historial.service.ts`, `components/historial-avisos/` | ✗ | Deseable de Fase 3 (decisión 118) | — |
+| `services/sistema/carga.service.ts`, `components/cargando/` | ✗ | Sin carga global (decisión 46): bloquea el POS mientras guarda | — |
+| `services/sistema/pantalla.service.ts` | = | Cortes `celular` (< 600 px) y `angosta` (< 960 px) con sus señales y el mixin SCSS (SPEC-45 D1); el POS se usa en tableta | F4 |
+| `guards/cambios-sin-enviar.guard.ts` | ~ | `canDeactivate` que confirma antes de salir de un formulario con cambios, con `ConfirmacionService`; para formularios largos y el carrito del POS | F3 |
+| `services/sistema/retroceso-dialogos.service.ts`, `directives/` (tabla en celular) | ✗ | Referencia para después (celular), no en F2–F6 | — |
+| `guards/solo-campo.guard.ts`, `servidor-editable.guard.ts`, `interceptors/cambios-servidor.interceptor.ts`, `version-app.interceptor.ts`, `utils/app-campo.util.ts`, `servidor-responde.util.ts` | ✗ | App Android sin conexión (SPEC-51) | — |
 
 ### `layout/`, `shared/` y `domains/`
 | Archivo de SIAP | Cat. | Cambio en FARO | Tarea |
 |---|---|---|---|
-| `layout/` (layout, header, navbar, sidebar, sidemenu) | ~ | Logo de FARO (SIAP: `assets/images/logos/escudo-letras-negras.png`); Material Symbols en lugar de FontAwesome (`faUser`); "Cerrar sesión" siempre visible en el header (decisión 47); tema M3 | F4 |
+| `layout/` (layout, header, navbar, sidebar, sidemenu) | ~ | Logo de FARO (SIAP: `assets/images/logos/escudo-letras-negras.png`); Material Symbols en lugar de FontAwesome (`faUser`); "Cerrar sesión" siempre visible en el header (decisión 47); tema M3. Se porta la versión de SIAP-Dev (navbar, sidebar y sidemenu cambiados, `sidemenu.component.spec.ts` nuevo), sin la campana del historial (decisión 118) y con `PantallaService` | F4 |
 | `layout/boards/` | ✗ | Componente vacío | — |
 | `shared/constants/accion.ts` | ~ | Opciones de FARO (decisión 49): `ver`, `crear`, `editar`, `eliminar`, `anular`, `cerrar`, `reabrir`, `ver_costos` | F2 |
 | `shared/permiso/` (modelo y lookup de módulo) | = | — | F3 |
 | `shared/models/tree-data.model.ts`, `shared/utils/tree-utils.service.ts` | ✗ | Dependen de PrimeNG `TreeTable`; las tablas jerárquicas son `mat-table` planas con sangría por nivel | — |
-| `shared/utils/notify.util.ts` (+ spec) | ~ | `MatSnackBar`; `extractErrorMessage` igual | F3 |
-| `shared/utils/resource.util.ts` (+ spec) | ~ | El spec mockea `Notify` de notiflix: cambiar el mock | F3 |
+| `shared/utils/notify.util.ts` (+ spec) | ~ | Lo reemplazan `AvisoService` y `leerErrorApi` (F2); se conserva `extractErrorMessage` (versión de SIAP-Dev) | F3 |
+| `shared/utils/resource.util.ts` (+ spec) | ~ | Versión de SIAP-Dev, que ya no usa notiflix; avisa con `AvisoService` | F3 |
 | `shared/utils/http-params.util.ts`, `table-filter.util.ts`, `text.util.ts`, `auto-seleccionar.util.ts` (+ spec) | = | — | F3 |
 | `shared/pipes/formato-moneda.pipe.ts` | R | Pipe `moneda` (§12): recibe string, signo opcional, sin aritmética | F3 |
 | `shared/pipes/formato-fecha.pipe.ts` | ~ | Locale `'es'` (SIAP: `'en-US'`) | F3 |
 | `shared/pages/acceso-denegado/` | = | — | F3 |
-| `shared/components/btn/`, `combobox/` (con sus 3 specs), `chip-editable/` | = | Sin dependencias externas | F3 |
-| `shared/components/notas-dialog/`, `editar-valor-dialog/` | ~ | `Confirm` → `ConfirmDialogComponent` (regla 7) | F3 |
-| — | nuevo | `ConfirmDialogComponent` + servicio `confirmar()` (decisión 46) | F3 |
+| `shared/components/btn/`, `chip-editable/` | = | Sin dependencias externas | F3 |
+| `shared/components/combobox/` | = | Versión de SIAP-Dev: cambiada, con `selector/` y **7 specs** (los 3 de SIAP más `combobox-selector`, `-selector-varios`, `-selector-arbol` e `-imagenes`). En F3 se revisa qué de `selector/` y del árbol se necesita; sin dependencias de PrimeNG | F3 |
+| `shared/components/notas-dialog/`, `editar-valor-dialog/`, `motivo-dialog/` | ~ | Versión de SIAP-Dev (ya sin notiflix); confirman con `ConfirmacionService` (regla 7) | F3 |
+| `core/services/sistema/confirmacion.service.ts`, `core/components/confirmar-dialog/` | = | `confirmar({ titulo, mensaje, textoAceptar, peligro }): Promise<boolean>` con un `ConfirmarDialogComponent` de Material: sin límite de texto, con saltos de línea, botón rojo con `peligro` (decisión 117, SPEC-44 D6). Reemplaza el `ConfirmDialogComponent` + `confirmar(mensaje): Observable<boolean>` de la decisión 46 | F3 |
 | — | nuevo | Buscador de persona con alta en el mismo formulario (decisión 43), sobre el `combobox` | F6 |
 | `shared/components/carga-archivo/`, `mapa-punto/` | ✗ | FARO no sube archivos; `mapa-punto` usa leaflet | — |
 | `shared/institucion/`, `shared/proyecto/`, `shared/ciclo-vida/`, `shared/catalogo-base/`, `shared/documento-adjunto/`, `shared/costeo-personal/` | ✗ | Dominios de SIAP | — |
@@ -161,7 +188,7 @@ Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\
 | `domains/permiso/components/modulo-sistema/`, `opcion-modulo-sistema/` | ✗ | Módulos y opciones cambian por migración (decisión 45) | — |
 
 ### Raíz del frontend
-| Archivo de SIAP (`D:\SIAP\siap-frontend\`) | Cat. | Cambio en FARO | Tarea |
+| Archivo de SIAP (`D:\SIAP-Dev\siap-frontend\`) | Cat. | Cambio en FARO | Tarea |
 |---|---|---|---|
 | `src/app/app.config.ts` | ~ | Sin `providePrimeNG`; `DateFnsAdapter` (`@angular/material-date-fns-adapter`) con locale `es` en lugar de `MomentDateAdapter`; formatos de fecha `dd/MM/yyyy` | F1 |
 | `src/main.ts` | ~ | Sin `Notiflix.*.init`; se mantiene `registerLocaleData(localeEs)` | F1 |
@@ -177,6 +204,27 @@ Rutas relativas a `D:\SIAP\siap-backend\src` (backend) y `D:\SIAP\siap-frontend\
   copian backups `.sql` de SIAP.
 - Opciones de permiso de la seed (decisión 49): `ver`, `crear`, `editar`, `eliminar`, `anular`,
   `cerrar`, `reabrir`, `ver_costos`. Los 22 módulos de negocio y 2 de plataforma los definió B6 (decisiones 91 y 99), siguiendo spec §4.
+- B9 crea `bitacora_actividad` (con `id_negocio`) y suma `bitacora.id_solicitud` por migración
+  (decisión 115).
+
+## Mejoras de SIAP-Dev (A7)
+
+Resumen de lo que SIAP-Dev hace mejor que `D:\SIAP` y FARO adopta. El detalle y lo descartado
+están en `docs/revisiones/A7.md` ("Lo que encontré").
+
+| Qué | Spec de SIAP-Dev | En FARO | Tarea |
+|---|---|---|---|
+| Nº de solicitud por pedido (`X-Request-Id`) | SPEC-44 D5 | Decisión 114 | B9 |
+| Formato único de error con Nº, método y ruta, fusionado con la traducción de Postgres de FARO | SPEC-44 D5 | Decisión 114 (ajusta la 32) | B9 |
+| Bitácora de actividad (escrituras exitosas y todo error ≥ 400), además de la de eventos | SPEC-41 D13 | Decisión 115, con `id_negocio`; retención antes del despliegue | B9, D14 |
+| `AvisoService` único, error fijo, Nº y "Copiar"; avisos apilados sobre CDK Overlay | SPEC-44 D1–D3 | Decisión 116 (ajusta la 34) | F2 |
+| `leerErrorApi` | SPEC-44 D5 | — | F2 |
+| Regreso a la pantalla donde venció la sesión | — | Solo rutas internas | F2 |
+| `ConfirmacionService.confirmar({ …, peligro })` | SPEC-44 D6 | Decisión 117 (ajusta la 46) | F3 |
+| `cambiosSinEnviarGuard` | — | — | F3 |
+| `PantallaService` (cortes `celular` y `angosta`) | SPEC-45 D1 | — | F4 |
+| Envíos con clave (idempotencia) | SPEC-51 §6 | Decisión 119 | D8 |
+| Historial de avisos (campana y panel) | SPEC-44 D4 | Decisión 118: deseable | Fase 3 |
 
 ## Referencias de CONTROLADOR
 

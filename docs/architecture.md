@@ -128,6 +128,9 @@ tarea que lo instala.
   `version_sesion = version_sesion + 1` (cierra sus sesiones) y una fila en `bitacora`
   (`id_negocio` nulo, su `id_usuario`, `detalle` con el motivo y quién lo hizo). En el
   siguiente login vuelve a `CONFIGURAR_2FA`.
+- **Pendiente para el despliegue: retención de `bitacora_actividad`** (decisión 115, B9). Crece
+  con cada escritura y cada error; SIAP-Dev no tiene límite. Antes de desplegar se fija cuánto se
+  guarda (p. ej. 12 meses) y cómo se borra lo viejo. La `bitacora` de eventos no se borra.
 - Variables de entorno en `faro-backend/`:
 
   | Archivo | Uso | Git |
@@ -704,6 +707,10 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   servidor (dato técnico, §13), distinta de la fecha de negocio de la anulación.
 
 ## 10. Manejo de errores
+
+> **Cambia en B9** (decisión 114): Nº de solicitud (`X-Request-Id`) y cuerpo único de error
+> (`statusCode`, `message`, `error`, `idSolicitud`, `metodo`, `ruta`), con la traducción de
+> Postgres de esta sección. B9 actualiza esta sección y el contrato del frontend.
 
 - **Filtro global de excepciones** (`APP_FILTER` en `common.module.ts`) que reemplaza el
   "todo es 400" de `handleServiceError()` de SIAP (decisión 32):

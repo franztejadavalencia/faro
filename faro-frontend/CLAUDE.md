@@ -7,7 +7,7 @@ SPA de FARO: Angular 20.3 (standalone components, signals) + Angular Material 20
 - **Una tarea a la vez**, con el flujo de revisión del `CLAUDE.md` raíz
   (`docs/revisiones/<ID>.md`).
 - Arquitectura, versiones y convenciones: `../docs/architecture.md` (§1 versiones, §3 carpetas
-  y aliases, §12 tema). Qué se porta de SIAP: `../docs/base-desde-siap.md`.
+  y aliases, §12 tema). Qué se porta de SIAP (`D:\SIAP-Dev`): `../docs/base-desde-siap.md`.
 
 ## Scripts
 | Comando | Qué hace |

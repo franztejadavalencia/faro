@@ -25,6 +25,12 @@ Niveles de `spec.md`: P = versión preliminar, P+ = deseable en la preliminar, C
         cada mes, y reloj inyectable para los tests · cerrada 2026-10-17 (decisiones 54 a 63)
 - [x] A6 · Aprobar el mockup de dashboard y POS (identidad visual, decisión 23) · aprobado
         2026-10-17 (canvas "FARO · Dashboard y POS"); paleta y tipografía fijadas en A3
+- [x] A7 · Cambiar la referencia de solo lectura de `D:\SIAP` a **`D:\SIAP-Dev`** y comparar lo
+        portado (bitácora de actividad, Nº de solicitud, errores, avisos, confirmaciones,
+        herramientas compartidas) · `CLAUDE.md`, la guía y `base-desde-siap.md` apuntan a
+        SIAP-Dev; las mejoras aceptadas tienen tarea; `pendientes-siap.md` revisado contra
+        SIAP-Dev. Solo documentación, antes de F2 · cerrada 2026-11-15 (decisiones 113 a 119;
+        crea B9; S2, M1 y M5 resueltos en SIAP-Dev)
 
 Desglose de Fase 1 y Fase 2 hecho en A5 (`docs/revisiones/A5.md`, decisiones 54 a 63).
 Criterio común a toda tarea de Fase 1 y 2 (no se repite en cada línea): tests y lint en verde,
@@ -115,6 +121,15 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         `migration:show:test` en verde. Solo backend · cerrada 2026-11-15 (decisiones 111 y
         112; `overrides` de `glob` 14.0.6 bajo `typeorm`, audit de producción en 0; S13 en
         `pendientes-siap.md`)
+- [ ] B9 · Nº de solicitud y error único (decisión 114) y bitácora de actividad por negocio
+        (decisión 115), desde SIAP-Dev (SPEC-44 D5, SPEC-41 D13), **antes de F2**: middleware
+        `X-Request-Id` (expuesto por CORS), filtro fusionado con la traducción de Postgres,
+        `describirViolacion` en el log, `bitacora_actividad` con `id_negocio` (escrituras
+        exitosas y todo error ≥ 400, sin cuerpo, `insert` sin esperar), `bitacora.id_solicitud`,
+        `GET` paginado del dueño; actualiza `architecture.md` §10 · e2e: todo error trae
+        `idSolicitud` igual a la cabecera; un 403 y un 404 quedan en la bitácora de actividad;
+        un fallo al escribir la bitácora no cambia la respuesta; el dueño A no ve la actividad
+        de B
 - [x] F1 · Crear `faro-frontend`: Angular CLI, Material con tema M3 de FARO, tokens `--faro-*`,
         Tailwind 4 sin preflight, Manrope, `DateFnsAdapter` `es`, ESLint, Prettier,
         `.npmrc save-exact` · `npm start` levanta una página con el tema; build y lint sin
@@ -123,13 +138,18 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
 - [ ] F2 · Portar `core/`: interceptors (token, sesión expirada), guards (auth, redirect,
         permiso, `debeCambiarClave`), `SessionService` reescrito (`localStorage`, evento
         `storage`), `AuthService` (login con `estado`), `api-error`, `msg.service`, `accion.ts`
-        de FARO · build sin errores; specs de `SessionService` y guards en verde
+        de FARO; desde SIAP-Dev (A7): `AvisoService` sobre CDK Overlay (decisión 116),
+        `leerErrorApi` (lee el error de B9), regreso a la pantalla donde venció la sesión (solo
+        rutas internas) · build sin errores; specs de `SessionService`, guards, `AvisoService`
+        (apila, error fijo, sin repetir en 2 s) y `leerErrorApi` en verde
 - [ ] F3 · Portar `shared/`: `combobox`, `btn`, `chip-editable`, pipes `moneda` (reescrito) y
-        `formatoFecha`, utils, `notify` con `MatSnackBar`, `ConfirmDialogComponent`,
-        `notas-dialog`, `editar-valor-dialog`, `acceso-denegado` · specs portados (combobox ×3,
-        notify, resource, auto-seleccionar) y nuevos (`moneda`, `confirmar`) en verde
+        `formatoFecha`, utils, `ConfirmacionService` + `ConfirmarDialogComponent` (decisión
+        117), `cambiosSinEnviarGuard`, `notas-dialog`, `editar-valor-dialog`, `motivo-dialog`,
+        `acceso-denegado`, todo desde SIAP-Dev · specs portados (combobox ×7, resource,
+        auto-seleccionar) y nuevos (`moneda`, `confirmar` con `peligro`) en verde
 - [ ] F4 · Layout (sidebar con menú, header con "Cerrar sesión", logo FARO) + login + cambiar
-        contraseña (forzado) + acceso denegado, con la identidad del mockup · login real contra
+        contraseña (forzado) + acceso denegado, con la identidad del mockup; layout desde
+        SIAP-Dev con `PantallaService` (cortes `celular` y `angosta`) · login real contra
         B4; con `debeCambiarClave` solo deja entrar a cambiar contraseña; cerrar sesión en una
         pestaña cierra las demás
 - [ ] F5 · Pantallas 2FA: configurar (QR + primer código + códigos de respaldo una sola vez) y
@@ -177,7 +197,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         anulación solo sin salidas posteriores (decisión 56) (Opus) · e2e: compra General con
         factura (87/13), Simplificado (100); anulación OK y anulación rechazada tras una venta
 - [ ] D8 · Ventas: venta del POS y venta manual resumida, costo PPP/PEPS, "no sin stock",
-        comprobante interno, anulación (decisión 55), listado por día, mes y empleado (Opus) ·
+        comprobante interno, anulación (decisión 55), listado por día, mes y empleado; la venta
+        del POS con `claveEnvio` (decisión 119) (Opus) · e2e: un reenvío con la misma clave
+        devuelve la venta guardada con 200 y no duplica stock ni asientos;
         e2e: venta General (asientos de venta y de costo), Simplificado; venta sin stock
         rechazada; anulación repone stock y lotes exactos; anulación rechazada si su fecha
         caería en otro mes
@@ -231,7 +253,8 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [ ] V12 · Admin de plataforma: negocios, suspender, restablecer y desbloquear, **restablecer la
         2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D14
 
-**Orden sugerido**: B1, B2, B2b, B3–B7 y F1–F6 en paralelo cuando haya contrato → D1, D2, V1 → D3 → D4, V2
+**Orden sugerido**: B1, B2, B2b, B3–B8, A7 → B9 → F2–F6 (en paralelo con D1 cuando haya
+contrato) → D1, D2, V1 → D3 → D4, V2
 → D5, D6, V3 → D7, V4 → D8, V5, V6 → D9, V7 → D10, V8 → D11, V9 → D12, V10 → D13, V11 → D14,
 V12 → D15 → D16.
 
@@ -246,3 +269,4 @@ Fase 2.
 - Sucursales: UI, inventario por sucursal y traspasos
 - Planes y pago por QR
 - Exportación de reportes a Excel/PDF
+- Historial de avisos: campana con los errores no vistos y panel de avisos (decisión 118, SPEC-44 D4 de SIAP-Dev)

@@ -5,7 +5,7 @@ datos y de las reglas de negocio. Mapa general y flujo de trabajo: `../CLAUDE.md
 
 - **Una tarea a la vez**, con el flujo de revisión del `CLAUDE.md` raíz
   (`docs/revisiones/<ID>.md`).
-- Arquitectura, versiones y convenciones: `../docs/architecture.md`. Qué se porta de SIAP:
+- Arquitectura, versiones y convenciones: `../docs/architecture.md`. Qué se porta de SIAP (`D:\SIAP-Dev`):
   `../docs/base-desde-siap.md`.
 
 ## Scripts

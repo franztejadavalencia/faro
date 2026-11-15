@@ -52,19 +52,19 @@ Claude Code pide permiso antes de cada edición.
 Sesión de análisis (Fase 0):
 ```
 cd D:\FARO
-claude --add-dir D:\SIAP --model opus
+claude --add-dir D:\SIAP-Dev --model opus
 ```
 > Tarea A3 de @docs/tasks.md. Sigue el flujo de revisión de @CLAUDE.md: investiga lo que
-> necesites en D:\SIAP y escribe docs/revisiones/A3.md con tu plan y tus preguntas. No
+> necesites en D:\SIAP-Dev y escribe docs/revisiones/A3.md con tu plan y tus preguntas. No
 > escribas nada más hasta que te lo pida.
 
 Sesión de implementación (Fase 1 en adelante; Sonnet por defecto, `/model` para cambiar):
 ```
 cd D:\FARO
-claude --add-dir D:\SIAP
+claude --add-dir D:\SIAP-Dev
 ```
 > Tarea B3 de @docs/tasks.md. Sigue el flujo de revisión de @CLAUDE.md. Basa el código en
-> D:\SIAP según @docs/base-desde-siap.md.
+> D:\SIAP-Dev según @docs/base-desde-siap.md.
 
 Después de la revisión:
 > Aplica @docs/revisiones/B3.md. Corre tests y lint al terminar.
@@ -118,7 +118,7 @@ Cursor para no tener dos IAs editando a la vez.
 > Claude Code aplica. Las reglas están en `CLAUDE.md` y `docs/GUIA-SESIONES.md` (lee la sección 7).
 > Antes de nada, lee en D:\FARO: `CLAUDE.md`, `faro-backend/CLAUDE.md`, `docs/tasks.md`,
 > `docs/decisiones.md` (las últimas 20 filas), `docs/pendientes-siap.md` y la última revisión
-> cerrada. SIAP (D:\SIAP) y CONTROLADOR (D:\CONTROLADOR) son solo referencia de lectura.
+> cerrada. SIAP (D:\SIAP-Dev) y CONTROLADOR (D:\CONTROLADOR) son solo referencia de lectura.
 > Cuando diga "Claude Code terminó, revisemos", lee la revisión más reciente, verifica en el
 > código lo crítico y escribe las respuestas. Al guardar en mi computadora usa cada vez una
 > ubicación nueva y verifica el contenido en el disco. Nunca escribas credenciales en archivos
