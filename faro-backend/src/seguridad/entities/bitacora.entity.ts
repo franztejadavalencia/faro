@@ -69,4 +69,12 @@ export class Bitacora {
 
   @Column({ type: 'timestamptz', default: () => 'now()' })
   fecha!: Date;
+
+  /**
+   * Nº de solicitud del pedido que produjo el evento (decisión 115, B9): cruza el
+   * evento con su fila de `bitacora_actividad`. Nulo en las filas anteriores a B9.
+   */
+  @Index('ix_bitacora_solicitud')
+  @Column({ name: 'id_solicitud', type: 'uuid', nullable: true })
+  idSolicitud!: string | null;
 }

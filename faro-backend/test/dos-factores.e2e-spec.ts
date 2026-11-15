@@ -15,12 +15,13 @@ import {
   crearUsuarioDePrueba,
   UsuarioDePrueba,
 } from './utils/usuarios-de-prueba';
+import { errorApi } from './utils/error-api';
 
-const CREDENCIALES_INVALIDAS = {
+const CREDENCIALES_INVALIDAS = errorApi({
   statusCode: 401,
   message: 'Credenciales inválidas',
   error: 'Unauthorized',
-};
+});
 
 interface FilaBitacora {
   evento: string;

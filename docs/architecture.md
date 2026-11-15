@@ -83,7 +83,8 @@ en producción (decisión 70). Se resuelve con Nest 12, que se reevalúa antes d
 (herramientas de build, lint y test, que no llegan al navegador) tienen hallazgos; se anotan en
 el `## Resultado` de cada tarea.
 
-**No se usan** (decisión 34): `notiflix` (→ `MatSnackBar`), `moment` (→ `date-fns`),
+**No se usan** (decisión 34): `notiflix` (→ `AvisoService` sobre CDK Overlay, decisión 116; no
+`MatSnackBar`, que muestra un solo aviso a la vez), `moment` (→ `date-fns`),
 `@fortawesome/*` (→ Material Symbols), `primeng` (decisión 4), `dhtmlx-gantt`, `leaflet`.
 
 Un paquete nuevo que no esté en SIAP se agrega con su versión exacta en esta tabla, en la misma
@@ -116,7 +117,9 @@ tarea que lo instala.
   spraying; OWASP Authentication Cheat Sheet, ASVS V2.2.1). Antes de publicar: `limit_req` del
   proxy (nginx) o `@nestjs/throttler` sobre `POST /api/auth/*`. Con un proxy delante, la IP real
   solo se ve con `TRUST_PROXY` configurado (decisión 51); si no, todo el tráfico cuenta como una
-  sola IP.
+  sola IP. Desde B9 cubre también la **bitácora de actividad** (decisión 120): todo error sin
+  sesión (un 404 de un barrido de rutas, un 401 con un token falso) escribe una fila. El límite
+  va también sobre las rutas inexistentes, no solo sobre `POST /api/auth/*`.
 - **Pendiente para el despliegue: enrolar la 2FA del admin enseguida** (decisión 95). Hasta que
   el admin enrola, su clave sola permite configurar la 2FA (pasa en todo primer enrolamiento).
   Tras `seed:admin`, el admin entra y enrola **inmediatamente**; la bitácora registra
@@ -708,34 +711,62 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
 
 ## 10. Manejo de errores
 
-> **Cambia en B9** (decisión 114): Nº de solicitud (`X-Request-Id`) y cuerpo único de error
-> (`statusCode`, `message`, `error`, `idSolicitud`, `metodo`, `ruta`), con la traducción de
-> Postgres de esta sección. B9 actualiza esta sección y el contrato del frontend.
+- **Nº de solicitud** (decisión 114, B9; SPEC-44 D5 de SIAP-Dev):
+  - `idSolicitudMiddleware` (`common/middleware/`, con `app.use()` en `configurarApp`, antes del
+    ruteo) asigna un `randomUUID()` a cada pedido.
+  - Lo devuelve en la cabecera **`X-Request-Id`** de **toda** respuesta, expuesta por CORS con
+    `exposedHeaders`. Nunca se toma del cliente.
+  - El contexto del request (`RequestContextService`) lo lleva como `idSolicitud`, y va también
+    a `bitacora.id_solicitud`.
+- **Filtro global de excepciones** (`APP_FILTER` en `common.module.ts`,
+  `common/filters/excepciones.filter.ts`, `@Catch()`). Reemplaza el "todo es 400" de
+  `handleServiceError()` de SIAP (decisiones 32 y 114) y arma un **cuerpo único** para todo
+  error (`ErrorApiDto` en Swagger):
 
-- **Filtro global de excepciones** (`APP_FILTER` en `common.module.ts`) que reemplaza el
-  "todo es 400" de `handleServiceError()` de SIAP (decisión 32):
+  ```json
+  { "statusCode": 409, "message": "Ya existe un registro con esos datos.", "error": "Conflict",
+    "idSolicitud": "0f8fad5b-d9cb-469f-a165-70867728950e", "metodo": "POST", "ruta": "/api/usuarios" }
+  ```
 
-  | Origen | Respuesta |
+  | Origen | `statusCode` y `message` |
   |---|---|
-  | `HttpException` | tal cual (incluido el 503 de `/api/salud`) |
+  | `HttpException` | su estado y su respuesta (texto u objeto; `message` es un arreglo si viene del `ValidationPipe`), incluido el 503 de `/api/salud` |
   | Postgres 23505 (único) | 409, "Ya existe un registro con esos datos." |
   | Postgres 23503 (FK) | 409, "El registro está relacionado con otros datos o referencia uno que no existe." |
   | Postgres 23514 (CHECK) | 400, "Los datos no cumplen una regla de validación." |
-  | `AsientoDescuadradoError`, `NegocioIncorrectoError` y el resto | 500, "Error interno del servidor", log con detalle |
+  | `AsientoDescuadradoError`, `NegocioIncorrectoError` y el resto | 500, "Error interno del servidor. Informe el Nº de solicitud al administrador." (`MENSAJE_ERROR_INTERNO`) |
 
-  Implementado en B2 (`common/filters/excepciones.filter.ts`, `@Catch()`). La respuesta **nunca**
-  trae la restricción, la tabla ni el detalle de Postgres: van al `Logger` (`warn` para 409 y
-  400, `error` con el stack para 500). Un servicio que quiera un mensaje propio ("Ya existe un
-  producto con ese código") valida antes y lanza `ConflictException`.
-
+  - `ruta` es la URL **sin el texto de consulta**.
+  - La respuesta **nunca** trae la restricción, la tabla ni el detalle de Postgres: van al
+    `Logger`, con el prefijo `[idSolicitud] MÉTODO ruta`. Un 409 o un 400 de Postgres va como
+    `warn`, con `describirViolacion` (tabla, restricción y detalle); un 500, como `error` con el
+    stack.
+  - Un servicio que quiera un mensaje propio ("Ya existe un producto con ese código") valida
+    antes y lanza `ConflictException`.
+  - Si la respuesta ya salió (`headersSent`), no escribe otra.
+- **Bitácora de actividad** (decisión 115, B9; `bitacora_actividad`):
+  - El filtro es **el único que registra los errores**: todo estado ≥ 400 de cualquier método,
+    también los 401 y 403 de los guards y el 404 de una ruta que no existe. Los errores sin
+    sesión quedan con usuario y negocio nulos (decisión 120).
+  - `ContextoRequestInterceptor` registra las **escrituras exitosas** (`POST`, `PUT`, `PATCH`,
+    `DELETE`) al `finish` de la respuesta, con su estado real (201, 204).
+  - Ambos llaman a `ActividadService.registrar` (`common/actividad/`), un `insert` **sin
+    esperar**: si falla, va al log con el Nº y la respuesta no cambia.
+  - Se guarda: usuario y negocio del token, método, ruta sin consulta, módulo y opción que pidió
+    `@RequierePermiso` (`request.permisoVerificado`, que `PermisoGuard` deja también al
+    rechazar), estado HTTP, IP (decisión 51) y Nº. **Nunca** el cuerpo ni las cabeceras.
+  - Los `GET` exitosos no se registran.
+  - Consulta del dueño: `GET /api/bitacora/actividad` (§11).
 - Las reglas de negocio lanzan `BadRequestException` (400) con un mensaje en español ("No hay
   stock suficiente de …", "El mes 2026-09 está cerrado").
 - Un asiento que no cuadra es un **bug**, no un error del usuario: 500.
-- Forma de la respuesta: la de Nest, `{ statusCode, message, error }`. Es compatible con
-  `ApiError` (`message: string | string[]`) y `extractErrorMessage()` de SIAP, que se portan.
 - `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`, como SIAP.
-- Frontend: el interceptor de sesión cierra la sesión ante un 401; los demás errores se muestran
-  con `MatSnackBar` usando `extractErrorMessage()`.
+- **Frontend** (F2, decisión 116):
+  - `leerErrorApi` lee `message` (texto o arreglo), el Nº de la cabecera o del cuerpo, `metodo`
+    y `ruta`; un `status 0` es "Sin conexión con el servidor".
+  - `AvisoService.errorApi` muestra el error fijo hasta cerrarlo, con el Nº corto (8 caracteres)
+    y "Copiar".
+  - El interceptor de sesión cierra la sesión ante un 401.
 
 ## 11. Auth y permisos (decisión 22)
 
@@ -880,7 +911,17 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   - **Bitácora del negocio** (B7; módulo `bitacora`, decisión 104): `GET /api/bitacora` con
     `idUsuario`, `evento`, `desde`, `hasta` (`AAAA-MM-DD` inclusivos en `America/La_Paz`), `pagina`
     y `tamano` (50; máx. 100) → `{ items, total, pagina, tamano }`, del más reciente al más antiguo;
-    `GET /api/bitacora/eventos`. Solo el negocio de la sesión; sin `user_agent`.
+    `GET /api/bitacora/eventos`. Solo el negocio de la sesión; sin `user_agent`. Cada fila
+    guarda desde B9 el `id_solicitud` del pedido que la produjo (columna nueva, nula en las
+    anteriores).
+  - **Bitácora de actividad del negocio** (B9, decisiones 115 y 120; mismo permiso
+    `bitacora.ver`): `GET /api/bitacora/actividad` con `idUsuario`, `modulo` (código de
+    `MODULOS`), `desde`, `hasta`, `idSolicitud` (completo o desde 8 caracteres, solo hexadecimal
+    y guiones; `^[0-9a-f-]{8,36}$` tras pasar a minúsculas), `pagina` y `tamano` →
+    `{ items, total, pagina, tamano }`. Cada ítem trae
+    `{ id, fecha, usuario: { id, nombre } | null, metodo, ruta, modulo, opcion, estadoHttp, ip,
+    idSolicitud }`, del más reciente al más antiguo. Solo el negocio de la sesión (403 sin
+    negocio); las filas sin negocio (plataforma o sin sesión) las lee D14. Qué se registra: §10.
   - **2FA del dueño con sesión** (B7, decisión 103; `@SoloAutenticado` y rol fijo en el servicio):
     `GET /api/cuenta/2fa` → `{ activo, codigosRespaldoRestantes }`; `POST configurar` `{ clave }` →
     `{ qr, uri, claveManual }`; `POST activar` `{ codigo }` → la sesión nueva (la versión sube) +
@@ -1006,7 +1047,7 @@ Paleta **definitiva** (decisión 23, mockup aprobado en A6):
 | 11 | `handleServiceError()`: todo lo no HTTP → 400 | Filtro global con códigos por tipo de error | Decisión 32 |
 | 12 | JWT `{ idUsuario }`, selección de rol operativo | JWT `{ idUsuario, idNegocio }`, sin rol operativo | Decisión 22; tenant |
 | 13 | Rangos `^` en `package.json` | Versiones exactas (`save-exact`) | Decisión 25 |
-| 14 | notiflix, moment, FontAwesome, PrimeNG | MatSnackBar, date-fns, Material Symbols, solo Material | Decisiones 4 y 34 |
+| 14 | notiflix, moment, FontAwesome, PrimeNG | `AvisoService` sobre CDK Overlay, date-fns, Material Symbols, solo Material | Decisiones 4, 34 y 116 |
 | 15 | `start:dev` con `ts-node-dev --respawn -r tsconfig-paths/register` | `nest start --watch` con `cross-env NODE_ENV=development` | `ts-node-dev` sin mantenimiento desde 2022; la CLI compila con `tsc` y reescribe los aliases, mismo camino que `start:prod` (B1) |
 | 16 | `typeorm` 0.3.20 (inyección SQL en `save`/`update`) | `typeorm` 0.3.31 | Parche de seguridad del mismo minor (decisión 74, B2) |
 | 17 | `BaseEntity` con `timestamp without time zone` | `timestamptz` | Decisión 75; en SIAP, L12 de `pendientes-siap.md` |

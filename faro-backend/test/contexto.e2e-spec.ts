@@ -26,6 +26,8 @@ import { configurarApp } from '../src/configurar-app';
 import { Publico } from '../src/common/decorators/publico.decorator';
 import { crearApp } from './utils/crear-app';
 import { limpiarBase } from './utils/limpiar-base';
+import { errorApi } from './utils/error-api';
+import { MENSAJE_ERROR_INTERNO } from '../src/common/filters/excepciones.filter';
 
 /**
  * Solo de prueba: hace de guard JWT (B4) con cabeceras, para comprobar que el
@@ -194,15 +196,16 @@ describe('Contexto del request, reloj y filtro de errores (e2e)', () => {
   });
 
   describe('filtro global', () => {
-    it('HttpException tal cual', async () => {
+    it('HttpException con el Nº, el método y la ruta', async () => {
       const { body } = await http()
         .get('/api/prueba/no-encontrado')
         .expect(404);
-      expect(body).toEqual({
-        statusCode: 404,
-        message: 'No existe',
-        error: 'Not Found',
-      });
+      expect(body).toEqual(
+        errorApi(
+          { statusCode: 404, message: 'No existe', error: 'Not Found' },
+          { metodo: 'GET', ruta: '/api/prueba/no-encontrado' },
+        ),
+      );
     });
 
     it('23505 → 409 sin detalles de la base', async () => {
@@ -211,19 +214,26 @@ describe('Contexto del request, reloj y filtro de errores (e2e)', () => {
       expect(JSON.stringify(body)).not.toMatch(/uq_secreta|duplicate/);
     });
 
-    it('un Error cualquiera → 500 genérico (el detalle va al log)', async () => {
+    it('un Error cualquiera → 500 que pide el Nº (el detalle va al log con él)', async () => {
       const log = jest.spyOn(Logger.prototype, 'error').mockImplementation();
       const { body } = await http().get('/api/prueba/error').expect(500);
       expect(log).toHaveBeenCalledWith(
-        'detalle interno que no debe salir',
+        expect.stringMatching(
+          /^\[[0-9a-f-]{36}\] GET \/api\/prueba\/error: detalle interno que no debe salir$/,
+        ),
         expect.any(String),
       );
       log.mockRestore();
-      expect(body).toEqual({
-        statusCode: 500,
-        message: 'Error interno del servidor',
-        error: 'Internal Server Error',
-      });
+      expect(body).toEqual(
+        errorApi(
+          {
+            statusCode: 500,
+            message: MENSAJE_ERROR_INTERNO,
+            error: 'Internal Server Error',
+          },
+          { metodo: 'GET', ruta: '/api/prueba/error' },
+        ),
+      );
     });
 
     it('una ruta que no existe sigue siendo 404', async () => {

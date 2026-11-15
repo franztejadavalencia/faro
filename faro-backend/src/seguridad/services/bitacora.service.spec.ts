@@ -24,10 +24,11 @@ const contextoHttp = {
   userAgent: 'Mozilla/5.0',
   url: '/api/auth/cambiar-clave',
   metodo: 'POST',
+  idSolicitud: '0f8fad5b-d9cb-469f-a165-70867728950e',
 };
 
 describe('BitacoraService', () => {
-  it('registrar toma usuario, negocio, ip, user agent, url y método del contexto', async () => {
+  it('registrar toma usuario, negocio, ip, user agent, url, método y Nº de solicitud del contexto', async () => {
     const { save, contexto, servicio } = armar();
     await contexto.ejecutarConContexto(
       { ...contextoHttp, idUsuario: 3, idNegocio: 7 },
@@ -42,6 +43,7 @@ describe('BitacoraService', () => {
       userAgent: 'Mozilla/5.0',
       url: '/api/auth/cambiar-clave',
       metodo: 'POST',
+      idSolicitud: '0f8fad5b-d9cb-469f-a165-70867728950e',
     });
   });
 

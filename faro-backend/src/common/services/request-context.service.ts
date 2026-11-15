@@ -9,6 +9,8 @@ export interface ContextoRequest {
   userAgent?: string;
   url?: string;
   metodo?: string;
+  /** Nº de solicitud del pedido (decisión 114); también va a `bitacora.id_solicitud`. */
+  idSolicitud?: string;
 }
 
 @Injectable()

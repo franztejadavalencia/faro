@@ -83,6 +83,14 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   `redondearMonto` / `redondearCosto`, columnas `numeric` con `decimalTransformer`. Nunca `number`.
 - **Errores**: las reglas de negocio lanzan `HttpException` con mensaje en español; el filtro
   global traduce 23505/23503 → 409, 23514 → 400 y lo demás → 500 sin detalles de la base.
+  Todo error sale con `{ statusCode, message, error, idSolicitud, metodo, ruta }` y toda
+  respuesta lleva `X-Request-Id` (decisión 114, `architecture.md` §10). En un e2e, el cuerpo de
+  error se compara con `errorApi(...)` de `test/utils/error-api.ts`.
+- **Bitácora de actividad** (B9, decisiones 115 y 120): no se escribe a mano. El filtro registra
+  los errores y `ContextoRequestInterceptor` las escrituras exitosas, vía
+  `ActividadService.registrar` (`insert` sin esperar, nunca el cuerpo). Un e2e que la lee sondea
+  la base por `id_solicitud` (ver `test/actividad.e2e-spec.ts`). Un log nuevo de un error lleva
+  el prefijo `[idSolicitud]`.
 - **Swagger**: el plugin de la CLI documenta los `*.dto.ts` y `*.entity.ts`; se escribe
   `@ApiProperty` solo para `example`, enums o tipos que el plugin no infiere.
 

@@ -2,6 +2,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import * as request from 'supertest';
 import { crearApp } from './utils/crear-app';
 import { ModuloExpress5 } from './utils/controlador-express5';
+import { errorApi } from './utils/error-api';
 
 /**
  * Fija el comportamiento de Express 5 / Nest 11 (B2b, decisión 79) para las
@@ -22,11 +23,16 @@ describe('Express 5 (e2e)', () => {
     const res = await request(app.getHttpServer())
       .get('/api/no-existe')
       .expect(404);
-    expect(res.body).toEqual({
-      statusCode: 404,
-      message: 'Cannot GET /api/no-existe',
-      error: 'Not Found',
-    });
+    expect(res.body).toEqual(
+      errorApi(
+        {
+          statusCode: 404,
+          message: 'Cannot GET /api/no-existe',
+          error: 'Not Found',
+        },
+        { metodo: 'GET', ruta: '/api/no-existe' },
+      ),
+    );
   });
 
   it('GET /api/salud responde 200', async () => {

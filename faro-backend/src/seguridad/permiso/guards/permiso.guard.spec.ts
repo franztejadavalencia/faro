@@ -25,17 +25,42 @@ function armar(
     reflector,
     permisos as unknown as PermisoService,
   );
+  const request: Record<string, unknown> = { rolActual };
   const contexto = {
     getHandler: () => Controlador.prototype.ruta,
     getClass: () => Controlador,
-    switchToHttp: () => ({ getRequest: () => ({ rolActual }) }),
+    switchToHttp: () => ({ getRequest: () => request }),
   } as unknown as ExecutionContext;
-  return { guard, contexto, permisos };
+  return { guard, contexto, permisos, request };
 }
 
 const REQUERIDO = { modulo: MODULOS.PRODUCTOS, opcion: OPCIONES.CREAR };
 
 describe('PermisoGuard', () => {
+  it('deja el permiso pedido en el request para la bitácora, también al rechazar', async () => {
+    const { guard, contexto, request } = armar(
+      { [REQUIERE_PERMISO]: REQUERIDO },
+      { idRolUsuario: 4 },
+      false,
+    );
+    await expect(guard.canActivate(contexto)).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(request.permisoVerificado).toEqual({
+      modulo: 'productos',
+      opcion: 'crear',
+    });
+  });
+
+  it('una ruta @SoloAutenticado no deja permiso', async () => {
+    const { guard, contexto, request } = armar(
+      { [SOLO_AUTENTICADO]: true },
+      { idRolUsuario: 4 },
+    );
+    await guard.canActivate(contexto);
+    expect(request.permisoVerificado).toBeUndefined();
+  });
+
   it('una ruta @Publico pasa sin consultar permisos', async () => {
     const { guard, contexto, permisos } = armar(
       { [ES_PUBLICO]: true },

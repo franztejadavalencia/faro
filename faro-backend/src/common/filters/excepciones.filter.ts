@@ -7,54 +7,122 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
-import { getErrorMessage, getPgErrorCode } from '../utils/error-message';
+import {
+  ActividadService,
+  rutaSinConsulta,
+} from '../actividad/actividad.service';
+import { RequestConUsuario } from '../types/payload-token';
+import {
+  describirViolacion,
+  getErrorMessage,
+  getPgErrorCode,
+} from '../utils/error-message';
 
 const UNICO = '23505';
 const FORANEA = '23503';
 const CHECK = '23514';
 
-interface Respuesta {
+/** Lo que ve el usuario en un 500; el detalle va al log con el Nº (decisión 114). */
+export const MENSAJE_ERROR_INTERNO =
+  'Error interno del servidor. Informe el Nº de solicitud al administrador.';
+
+interface Base {
   statusCode: number;
-  message: string;
-  error: string;
+  message: unknown;
+  error?: string;
+  [clave: string]: unknown;
 }
 
 /**
- * Filtro global (decisión 32, `architecture.md` §10). Reemplaza el «todo es
- * 400» de `handleServiceError` de SIAP:
+ * Filtro global (decisiones 32 y 114, `architecture.md` §10). Reemplaza el
+ * «todo es 400» de `handleServiceError` de SIAP y arma un **cuerpo único**:
+ * `{ statusCode, message, error, idSolicitud, metodo, ruta }`.
  *
  * | Origen                          | Respuesta |
  * |---------------------------------|-----------|
- * | `HttpException`                 | tal cual  |
+ * | `HttpException`                 | su respuesta (texto u objeto) |
  * | Postgres 23505 (único)          | 409       |
  * | Postgres 23503 (FK)             | 409       |
  * | Postgres 23514 (CHECK)          | 400       |
- * | el resto (incluido un asiento descuadrado) | 500, mensaje genérico |
+ * | el resto (incluido un asiento descuadrado) | 500, `MENSAJE_ERROR_INTERNO` |
  *
  * La respuesta nunca trae la restricción, la tabla ni el detalle de Postgres:
- * van al log.
+ * van al log, con el Nº. Es **el único que registra los errores** en la bitácora
+ * de actividad (todo estado ≥ 400, también los 401 y 403 de los guards y el 404
+ * de una ruta que no existe); escribirla nunca cambia la respuesta.
  */
 @Catch()
 export class ExcepcionesFilter implements ExceptionFilter {
   private readonly logger = new Logger(ExcepcionesFilter.name);
 
-  catch(excepcion: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+  constructor(private readonly actividad: ActividadService) {}
 
-    if (excepcion instanceof HttpException) {
-      response.status(excepcion.getStatus()).json(excepcion.getResponse());
-      return;
+  catch(excepcion: unknown, host: ArgumentsHost): void {
+    const http = host.switchToHttp();
+    const request = http.getRequest<RequestConUsuario>();
+    const response = http.getResponse<Response>();
+    const idSolicitud = request.idSolicitud ?? '';
+    const ruta = rutaSinConsulta(request.originalUrl ?? request.url ?? '');
+
+    const base = this.traducir(
+      excepcion,
+      `[${idSolicitud}] ${request.method} ${ruta}`,
+    );
+
+    if (idSolicitud) {
+      // `registrar` no lanza (no espera el insert), pero la respuesta del error
+      // nunca debe depender de la bitácora.
+      try {
+        this.actividad.registrar({
+          idNegocio: request.usuarioActual?.idNegocio,
+          idUsuario: request.usuarioActual?.idUsuario,
+          metodo: request.method,
+          ruta,
+          modulo: request.permisoVerificado?.modulo,
+          opcion: request.permisoVerificado?.opcion,
+          estadoHttp: base.statusCode,
+          ip: request.ip,
+          idSolicitud,
+        });
+      } catch (error: unknown) {
+        this.logger.error(
+          `[${idSolicitud}] No se pudo registrar el error en la bitácora de actividad: ${getErrorMessage(error)}`,
+        );
+      }
     }
 
-    const respuesta = this.traducir(excepcion);
-    response.status(respuesta.statusCode).json(respuesta);
+    if (response.headersSent) return;
+    response.status(base.statusCode).json({
+      ...base,
+      idSolicitud,
+      metodo: request.method,
+      ruta,
+    });
   }
 
-  private traducir(excepcion: unknown): Respuesta {
+  private traducir(excepcion: unknown, pedido: string): Base {
+    if (excepcion instanceof HttpException) {
+      const estado = excepcion.getStatus();
+      const respuesta = excepcion.getResponse();
+      if (estado >= 500) {
+        this.logger.error(`${pedido}: ${excepcion.message}`, excepcion.stack);
+      }
+      return typeof respuesta === 'string'
+        ? { statusCode: estado, message: respuesta }
+        : {
+            ...(respuesta as Record<string, unknown>),
+            statusCode: estado,
+            message:
+              (respuesta as { message?: unknown }).message ?? excepcion.message,
+          };
+    }
+
     const codigo = getPgErrorCode(excepcion);
 
     if (codigo === UNICO || codigo === FORANEA) {
-      this.logger.warn(`Postgres ${codigo}: ${getErrorMessage(excepcion)}`);
+      this.logger.warn(
+        `${pedido}: Postgres ${codigo}: ${getErrorMessage(excepcion)} (${describirViolacion(excepcion)})`,
+      );
       return {
         statusCode: HttpStatus.CONFLICT,
         message:
@@ -66,7 +134,9 @@ export class ExcepcionesFilter implements ExceptionFilter {
     }
 
     if (codigo === CHECK) {
-      this.logger.warn(`Postgres ${codigo}: ${getErrorMessage(excepcion)}`);
+      this.logger.warn(
+        `${pedido}: Postgres ${codigo}: ${getErrorMessage(excepcion)} (${describirViolacion(excepcion)})`,
+      );
       return {
         statusCode: HttpStatus.BAD_REQUEST,
         message: 'Los datos no cumplen una regla de validación.',
@@ -75,12 +145,12 @@ export class ExcepcionesFilter implements ExceptionFilter {
     }
 
     this.logger.error(
-      getErrorMessage(excepcion),
+      `${pedido}: ${getErrorMessage(excepcion)}`,
       excepcion instanceof Error ? excepcion.stack : undefined,
     );
     return {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
-      message: 'Error interno del servidor',
+      message: MENSAJE_ERROR_INTERNO,
       error: 'Internal Server Error',
     };
   }

@@ -8,6 +8,11 @@ import {
   valorTrustProxy,
   VariablesEntorno,
 } from './config/env.validation';
+import {
+  CABECERA_ID_SOLICITUD,
+  idSolicitudMiddleware,
+} from './common/middleware/id-solicitud.middleware';
+import { ErrorApiDto } from './common/dto/error-api.dto';
 
 /**
  * Configuración común de la app. La usan `main.ts` y los e2e, para que los
@@ -15,6 +20,9 @@ import {
  */
 export function configurarApp(app: NestExpressApplication): void {
   const config = app.get(ConfigService<VariablesEntorno, true>);
+
+  // Antes que todo: hasta el 404 de una ruta que no existe lleva su Nº (decisión 114).
+  app.use(idSolicitudMiddleware);
 
   app.setGlobalPrefix('api');
 
@@ -30,6 +38,8 @@ export function configurarApp(app: NestExpressApplication): void {
     origin: origenesCors(config.get('CORS_ORIGIN', { infer: true })),
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    // El frontend lee el Nº de la cabecera (SPEC-44 D5).
+    exposedHeaders: [CABECERA_ID_SOLICITUD],
   });
 
   // Solo detrás de un proxy confiable se leen x-forwarded-for / x-real-ip (decisión 51).
@@ -54,6 +64,7 @@ export function configurarApp(app: NestExpressApplication): void {
         .setVersion('0.0.1')
         .addBearerAuth()
         .build(),
+      { extraModels: [ErrorApiDto] },
     );
     SwaggerModule.setup('api/docs', app, documento);
   }

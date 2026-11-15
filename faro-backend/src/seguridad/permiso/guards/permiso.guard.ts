@@ -38,8 +38,13 @@ export class PermisoGuard implements CanActivate {
 
     const requerido = this.leer<PermisoRequerido>(context, REQUIERE_PERMISO);
     if (requerido) {
-      const idRol = context.switchToHttp().getRequest<RequestSesion>()
-        .rolActual?.idRolUsuario;
+      const request = context.switchToHttp().getRequest<RequestSesion>();
+      // Para la bitácora de actividad (decisión 115), también si se rechaza.
+      request.permisoVerificado = {
+        modulo: requerido.modulo,
+        opcion: requerido.opcion,
+      };
+      const idRol = request.rolActual?.idRolUsuario;
       const permitido =
         idRol !== undefined &&
         (await this.permisos.tiene(idRol, requerido.modulo, requerido.opcion));

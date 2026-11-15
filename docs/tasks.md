@@ -121,7 +121,7 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         `migration:show:test` en verde. Solo backend · cerrada 2026-11-15 (decisiones 111 y
         112; `overrides` de `glob` 14.0.6 bajo `typeorm`, audit de producción en 0; S13 en
         `pendientes-siap.md`)
-- [ ] B9 · Nº de solicitud y error único (decisión 114) y bitácora de actividad por negocio
+- [x] B9 · Nº de solicitud y error único (decisión 114) y bitácora de actividad por negocio
         (decisión 115), desde SIAP-Dev (SPEC-44 D5, SPEC-41 D13), **antes de F2**: middleware
         `X-Request-Id` (expuesto por CORS), filtro fusionado con la traducción de Postgres,
         `describirViolacion` en el log, `bitacora_actividad` con `id_negocio` (escrituras
@@ -129,7 +129,8 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         `GET` paginado del dueño; actualiza `architecture.md` §10 · e2e: todo error trae
         `idSolicitud` igual a la cabecera; un 403 y un 404 quedan en la bitácora de actividad;
         un fallo al escribir la bitácora no cambia la respuesta; el dueño A no ve la actividad
-        de B
+        de B · cerrada 2026-11-15 (decisión 120; actividad al `finish` de la respuesta, con
+        el estado real; e2e `actividad`)
 - [x] F1 · Crear `faro-frontend`: Angular CLI, Material con tema M3 de FARO, tokens `--faro-*`,
         Tailwind 4 sin preflight, Manrope, `DateFnsAdapter` `es`, ESLint, Prettier,
         `.npmrc save-exact` · `npm start` levanta una página con el tema; build y lint sin

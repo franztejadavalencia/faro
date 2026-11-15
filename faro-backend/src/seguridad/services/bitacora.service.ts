@@ -183,6 +183,7 @@ export class BitacoraService {
         userAgent: contexto?.userAgent ?? null,
         url: contexto?.url ?? null,
         metodo: contexto?.metodo ?? null,
+        idSolicitud: contexto?.idSolicitud ?? null,
       }),
     );
   }
