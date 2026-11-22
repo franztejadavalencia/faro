@@ -7,14 +7,13 @@ import { RequestContextService } from '../src/common/services/request-context.se
 import { NegocioRepositoryFactory } from '../src/common/utils/negocio-repository.factory';
 import { getPgErrorCode } from '../src/common/utils/error-message';
 import { sembrarAdminPlataforma } from '../src/database/seeds/admin-plataforma.seed';
-import { Negocio } from '../src/plataforma/entities/negocio.entity';
 import { Bitacora } from '../src/seguridad/entities/bitacora.entity';
 import { Persona } from '../src/seguridad/entities/persona.entity';
 import { Usuario } from '../src/seguridad/entities/usuario.entity';
 import { asegurarRolPlataforma } from '../src/seguridad/permiso/utils/roles-iniciales';
 import { crearApp } from './utils/crear-app';
 import { limpiarBase } from './utils/limpiar-base';
-import { rolDeNegocio } from './utils/usuarios-de-prueba';
+import { crearNegocioDePrueba, rolDeNegocio } from './utils/usuarios-de-prueba';
 
 /** Modelo de seguridad de B3: bitácora inmutable, login único, CHECK y seed. */
 describe('Modelo de seguridad (e2e)', () => {
@@ -35,7 +34,7 @@ describe('Modelo de seguridad (e2e)', () => {
   });
 
   const crearNegocio = (nombre: string) =>
-    dataSource.getRepository(Negocio).save({ nombre });
+    crearNegocioDePrueba(dataSource, nombre);
 
   const crearPersona = (datos: Partial<Persona> = {}) =>
     dataSource.getRepository(Persona).save(

@@ -178,3 +178,22 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/utils/roles-de-prueba.ts` (`crearRolConPermisos`, `crearUsuarioConPermisos`) arma un
   usuario con permisos exactos; las filas de bitácora con fecha fija se insertan directo con horas
   locales (`-04`) para probar `desde`/`hasta`.
+
+## Plataforma (D1)
+- Modelo y reglas: `architecture.md` §7 Plataforma y §9 (decisiones 39, 59 y 140 a 147). Todo
+  vive en `plataforma/`.
+- **Todo documento** (D6 a D9) llama `PeriodoService.asegurarAbierto(manager, fecha)` como
+  **primer paso** de su transacción: valida la fecha (no futura según `Reloj`, no antes de
+  `fecha_inicio`, mes posterior al último cerrado), crea el periodo si es un mes nuevo y lo
+  bloquea con `FOR SHARE`. Las reglas puras están en `plataforma/utils/fechas-periodo.ts`.
+- El número del documento sale de `CorrelativoService.siguiente(manager, tipo)` (un `upsert` que
+  bloquea la fila hasta el `COMMIT`), después de bloquear las existencias.
+- El régimen de un documento es `RegimenService.vigenteEn(fecha, manager)` (copiar su
+  `idRegimen`); la sucursal, `SucursalService.principal(manager)` mientras no haya sucursales (P+).
+- `metodo_valuacion` y `fecha_inicio` son fijos: ningún DTO de entrada los lleva.
+- Lo que el registro (D2) crea sin contexto está en `plataforma/utils/negocio-inicial.ts`.
+- E2E: `crearNegocioDePrueba(dataSource, nombre, { fechaInicio, metodoValuacion, regimen })` deja
+  el negocio como el registro (sucursal, régimen, primer periodo, correlativos);
+  `crearApp(extras, { reloj: new RelojFijo('AAAA-MM-DD') })` fija el reloj; el documento de
+  prueba es `test/utils/controlador-documento-prueba.ts`. Un mes «cerrado» se marca con un
+  `UPDATE` directo hasta D11. `regimen_tributario` está en `TABLAS_DE_CATALOGO`.

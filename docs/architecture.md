@@ -465,10 +465,17 @@ erDiagram
   (`PPP` | `PEPS`, fijo: no hay endpoint que lo cambie), `criterio_prorrateo`
   (`PORCENTAJE_VENTAS` | `UNIDADES` | `MANUAL_LINEA`), `fecha_inicio` (decisión 59: día 1 de
   un mes entre 12 meses atrás y el actual, `CHECK (extract(day from fecha_inicio) = 1)`; fija:
-  no hay endpoint que la cambie).
-- `sucursal`: cada negocio tiene al menos la principal (`es_principal`).
+  no hay endpoint que la cambie). El rango de 12 meses depende de hoy: lo valida
+  `errorDeFechaInicio` (`plataforma/utils/fechas-periodo.ts`) en el registro, no un CHECK.
+  Hecho en D1 (migración `PlataformaNegocio`): `nit varchar(20)` (5 a 20 dígitos, no único),
+  `metodo_valuacion` sin valor por defecto, `criterio_prorrateo` por defecto `PORCENTAJE_VENTAS`.
+- `sucursal`: cada negocio tiene al menos la principal (`es_principal`; índice único parcial
+  `uq_sucursal_principal`, una principal activa por negocio; nombre único por negocio con
+  `lower(nombre)`). Los documentos usan la principal (`SucursalService.principal()`); sin
+  `usuario.id_sucursal` hasta la gestión de sucursales de P+ (decisión 145).
 - `regimen_tributario`: catálogo global (sin `id_negocio`) con `codigo` (`GENERAL`,
-  `SIMPLIFICADO`), `factura`, `tasa_iva`, `tasa_it` (`numeric(5,4)`).
+  `SIMPLIFICADO`), `factura`, `tasa_iva`, `tasa_it` (`numeric(5,4)`). Sembrado por la migración
+  (General 0,1300 / 0,0300; Simplificado sin factura y tasas 0); `limpiarBase()` no lo vacía.
 - `negocio_regimen (id_negocio, id_regimen, fecha_desde)`: `fecha_desde` siempre es el día 1 de
   un mes abierto (`CHECK (extract(day from fecha_desde) = 1)` + validación de periodo en el
   servicio). Único `(id_negocio, fecha_desde)`. El régimen de una fecha es la fila con mayor
@@ -479,16 +486,29 @@ erDiagram
   - **Se crea a demanda.** El registro del negocio crea el del mes de `fecha_inicio`. Después,
     el primer documento con fecha de un mes nuevo lo crea `ABIERTO`
     (`INSERT … ON CONFLICT (id_negocio, anio, mes) DO NOTHING`) y luego lo bloquea como en §9.
-  - **Fechas válidas de un documento**: no antes de `fecha_inicio` (el primer periodo), no en un
-    periodo `CERRADO` y no posteriores a hoy según `Reloj` (§13, decisión 61; nunca
-    `CURRENT_DATE` en SQL). Si mueve stock, además la regla de orden de §7 Inventario. Si no,
-    400 con mensaje en español.
-  - **Se cierra en orden**: cerrar un mes exige que el anterior, si existe, esté `CERRADO`.
+  - **Fechas válidas de un documento**: no antes de `fecha_inicio` (el primer periodo), en un
+    mes **posterior al último periodo `CERRADO`** (exista o no la fila de los meses
+    intermedios, decisión 140) y no posteriores a hoy según `Reloj` (§13, decisión 61; nunca
+    `CURRENT_DATE` en SQL; sin margen en la medianoche, decisión 146). Si mueve stock, además la
+    regla de orden de §7 Inventario. Si no, 400 con mensaje en español. Sin límite de meses
+    abiertos a la vez (decisión 141).
+  - **`PeriodoService.asegurarAbierto(manager, fecha)`** (D1) es el paso 1 de §9: valida con
+    `errorDeFechaDocumento`, inserta con `ON CONFLICT DO NOTHING`, bloquea con `FOR SHARE` y
+    vuelve a revisar que siga `ABIERTO`. 403 sin negocio en el contexto.
+  - **Se cierra en orden** desde `fecha_inicio`: el cierre (D11) crea y cierra también los meses
+    sin documentos (sin fila), con resultado cero, para que no quede un mes sin cerrar detrás de
+    uno cerrado (decisión 140).
   - **Solo se reabre el último mes cerrado** (spec §4.9), con motivo. Al reabrir se borra la foto
     `resultado_mensual_producto` de ese periodo; se regenera al volver a cerrar.
 - `correlativo (id_negocio, tipo_documento, ultimo_numero)`: un correlativo **por tipo de
   documento y por negocio** (`COMPRA`, `VENTA`, `GASTO`, `AJUSTE_INVENTARIO`, `ASIENTO`)
-  (decisión 37). Se toma con `pessimistic_write` dentro de la transacción del documento.
+  (decisión 37), continuo, sin reinicio por año. Se toma con `CorrelativoService.siguiente`:
+  un `INSERT … ON CONFLICT DO UPDATE SET ultimo_numero = ultimo_numero + 1 RETURNING` dentro de
+  la transacción del documento, que bloquea la fila hasta el `COMMIT` (sin huecos si revierte)
+  y crea el contador si falta (decisión 142).
+- Lo que el registro (D2) crea sin contexto (sucursal principal, régimen inicial, primer
+  periodo, correlativos en 0) son funciones de `plataforma/utils/negocio-inicial.ts` que
+  reciben `idNegocio`, como `crearRolesIniciales`. `crearNegocioDePrueba` de los e2e las usa.
 
 ### Seguridad (decisiones 43 a 51; base SIAP, `docs/base-desde-siap.md`)
 - `persona` (`BaseNegocioOpcionalEntity`): ficha única por negocio, como `res.partner` de Odoo. Una
@@ -700,7 +720,8 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
      cerrado.
   2. Bloquear las `existencia` involucradas con `pessimistic_write`, **ordenadas por
      `id_producto`**, y validar la regla de orden de fechas (§7 Inventario) y el stock.
-  3. Tomar el correlativo del documento (`pessimistic_write`) y guardar el documento.
+  3. Tomar el correlativo del documento (`upsert` que bloquea la fila, decisión 142) y guardar
+     el documento.
   4. Registrar el kardex (y lotes en PEPS) y actualizar `existencia`.
   5. Registrar el asiento (que toma su propio correlativo).
 - Anular = mismos pasos: calcular la fecha de la anulación con las `existencia` ya bloqueadas
@@ -959,6 +980,13 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   el usuario del dueño (su correo como `usuario`), los correlativos y el primer periodo (mes de
   `fecha_inicio`, abierto). El inventario inicial se carga después como ajuste `INICIAL` con
   fecha `fecha_inicio`.
+- **Datos del negocio** (D1, decisión 144), con el negocio del contexto (403 sin él):
+  - `GET /api/negocio` (`negocio.ver`): `idNegocio`, `nombre`, `nit`, `metodoValuacion`,
+    `criterioProrrateo`, `fechaInicio` y `regimenVigente` (`codigo`, `nombre`, `factura`,
+    `tasaIva`, `tasaIt` como string de 4 decimales y `fechaDesde`), el vigente hoy según `Reloj`.
+  - `PATCH /api/negocio` (`negocio.editar`): solo `nombre`, `nit` (5 a 20 dígitos o `null`) y
+    `criterioProrrateo`; enviar `metodoValuacion` o `fechaInicio` da 400 (son fijos).
+  - `GET /api/regimenes-tributarios` (`@SoloAutenticado()`): el catálogo, con las mismas tasas.
 
 ## 12. Tema Material 3 + Tailwind (decisiones 5 y 23)
 
