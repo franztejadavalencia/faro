@@ -1,0 +1,80 @@
+// Colores solo de tokens (decisión 124). El color va en la franja; el ícono y el texto usan el
+// color de superficie de Material, para el contraste con turquesa.
+:host {
+  display: block;
+  pointer-events: none;
+}
+
+.avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(26rem, 100vw);
+  padding: 16px;
+  box-sizing: border-box;
+
+  @media (max-width: 959.98px) {
+    width: 100vw;
+    padding: 8px;
+  }
+}
+
+.aviso {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 4px 10px 12px;
+  border-radius: 8px;
+  border-left: 6px solid var(--aviso-color);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  box-shadow: var(--mat-sys-level3);
+}
+
+.aviso-exito {
+  --aviso-color: var(--faro-turquesa);
+}
+.aviso-info {
+  --aviso-color: var(--faro-azul);
+}
+.aviso-advertencia,
+.aviso-error {
+  --aviso-color: var(--faro-perdida);
+}
+
+.aviso-icono {
+  flex: none;
+}
+.aviso-cuerpo {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 2px;
+}
+.aviso-titulo {
+  font-weight: 700;
+}
+// Sin texto cortado: un texto largo crece hasta una altura máxima y se desplaza dentro.
+.aviso-texto {
+  max-height: 40vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+}
+.aviso-solicitud {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+.aviso-acciones {
+  margin: 4px 0 0 -8px;
+}
+.aviso-cerrar {
+  flex: none;
+  margin-top: -6px;
+}

@@ -1,0 +1,57 @@
+<div class="avisos" aria-live="polite">
+  @for (aviso of avisoService.avisos(); track aviso.id) {
+    <div
+      class="aviso aviso-{{ aviso.tipo }}"
+      [attr.role]="aviso.tipo === 'error' ? 'alert' : 'status'"
+      (mouseenter)="avisoService.pausar(aviso.id)"
+      (mouseleave)="avisoService.reanudar(aviso.id)"
+      (focusin)="avisoService.pausar(aviso.id)"
+      (focusout)="avisoService.reanudar(aviso.id)"
+    >
+      <mat-icon class="aviso-icono" aria-hidden="true">{{
+        icono[aviso.tipo]
+      }}</mat-icon>
+      <div class="aviso-cuerpo">
+        @if (aviso.titulo) {
+          <div class="aviso-titulo">{{ aviso.titulo }}</div>
+        }
+        <div class="aviso-texto">
+          @if (aviso.mensajes.length > 1) {
+            <ul>
+              @for (m of aviso.mensajes; track $index) {
+                <li>{{ m }}</li>
+              }
+            </ul>
+          } @else {
+            {{ aviso.mensajes[0] }}
+          }
+        </div>
+        @if (aviso.idSolicitud) {
+          <div class="aviso-solicitud">
+            Nº de solicitud: {{ avisoService.numeroCorto(aviso.idSolicitud) }}
+          </div>
+        }
+        @if (aviso.tipo === 'error') {
+          <div class="aviso-acciones">
+            <button
+              mat-button
+              type="button"
+              (click)="avisoService.copiar(aviso)"
+            >
+              Copiar
+            </button>
+          </div>
+        }
+      </div>
+      <button
+        mat-icon-button
+        type="button"
+        class="aviso-cerrar"
+        aria-label="Cerrar aviso"
+        (click)="avisoService.cerrar(aviso.id)"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+</div>

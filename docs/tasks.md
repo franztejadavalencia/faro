@@ -136,13 +136,14 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         `.npmrc save-exact` · `npm start` levanta una página con el tema; build y lint sin
         errores · cerrada 2026-11-15 (decisiones 106 a 110; Angular 20.3.35, audit de
         producción en 0)
-- [ ] F2 · Portar `core/`: interceptors (token, sesión expirada), guards (auth, redirect,
+- [x] F2 · Portar `core/`: interceptors (token, sesión expirada), guards (auth, redirect,
         permiso, `debeCambiarClave`), `SessionService` reescrito (`localStorage`, evento
         `storage`), `AuthService` (login con `estado`), `api-error`, `msg.service`, `accion.ts`
         de FARO; desde SIAP-Dev (A7): `AvisoService` sobre CDK Overlay (decisión 116),
         `leerErrorApi` (lee el error de B9), regreso a la pantalla donde venció la sesión (solo
         rutas internas) · build sin errores; specs de `SessionService`, guards, `AvisoService`
-        (apila, error fijo, sin repetir en 2 s) y `leerErrorApi` en verde
+        (apila, error fijo, sin repetir en 2 s) y `leerErrorApi` en verde · cerrada 2026-11-22
+        (decisiones 121 a 124; sesión en `faro.sesion`, permisos por `data.modulo`, 82 specs)
 - [ ] F3 · Portar `shared/`: `combobox`, `btn`, `chip-editable`, pipes `moneda` (reescrito) y
         `formatoFecha`, utils, `ConfirmacionService` + `ConfirmarDialogComponent` (decisión
         117), `cambiosSinEnviarGuard`, `notas-dialog`, `editar-valor-dialog`, `motivo-dialog`,

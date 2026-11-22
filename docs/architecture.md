@@ -761,12 +761,19 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   stock suficiente de …", "El mes 2026-09 está cerrado").
 - Un asiento que no cuadra es un **bug**, no un error del usuario: 500.
 - `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`, como SIAP.
-- **Frontend** (F2, decisión 116):
-  - `leerErrorApi` lee `message` (texto o arreglo), el Nº de la cabecera o del cuerpo, `metodo`
-    y `ruta`; un `status 0` es "Sin conexión con el servidor".
-  - `AvisoService.errorApi` muestra el error fijo hasta cerrarlo, con el Nº corto (8 caracteres)
-    y "Copiar".
-  - El interceptor de sesión cierra la sesión ante un 401.
+- **Frontend** (F2, decisiones 116, 123 y 124):
+  - `leerErrorApi` (`core/utils/aviso.util.ts`) lee `message` (texto o arreglo), el Nº de la
+    cabecera o del cuerpo, `metodo` y `ruta` (`ApiError`, `core/models/http/`); un `status 0` es
+    "Sin conexión con el servidor".
+  - `AvisoService` (`core/services/sistema/`) es el único punto de entrada de los avisos:
+    `exito`, `info`, `advertencia`, `error(texto, titulo?)`, `errorApi(error, operacion?)`. Los
+    apila (máx. 5) en un CDK Overlay con `AvisosComponent` (`provideAvisos()` en `app.config.ts`):
+    éxito e info 5 s, advertencia 8 s, error fijo hasta cerrarlo, pausa con el mouse encima o el
+    foco dentro, un aviso idéntico en 2 s no se repite. El error muestra el Nº corto (8
+    caracteres) y "Copiar", que arma un texto que empieza con "FARO — " con usuario y negocio.
+  - El interceptor de sesión cierra la sesión ante un 401 de la API, salvo `/auth/login` y
+    `/auth/2fa/*` (decisión 123): avisa primero y lleva a `/login?volverA=<pantalla>` si la
+    pantalla es interna.
 
 ## 11. Auth y permisos (decisión 22)
 
@@ -931,7 +938,18 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     Eventos: `ACTIVACION_2FA`, `DESACTIVACION_2FA`, `CODIGOS_RESPALDO_REGENERADOS`.
 - **Sesión en el frontend** (decisión 47): token en `localStorage`; "Cerrar sesión" siempre
   visible en el header; cerrar sesión en una pestaña la cierra en todas (evento `storage`); un
-  401 limpia el almacenamiento.
+  401 limpia el almacenamiento. Hecho en F2:
+  - `SessionService` guarda token, usuario, menú y permisos en **una sola clave**
+    `faro.sesion` (decisión 122) y los expone como señales; `puedeVer`, `puedeCrear`, … reciben
+    el código del módulo (`MODULOS`, copia del backend; decisión 121). Si otra pestaña entra con
+    otro usuario, esta recarga la sesión y vuelve a `/`.
+  - `AuthService`: `login` (unión por `estado`), `configurar2fa` y `verificar2fa` con el token
+    temporal **solo en memoria**, `cambiarClave`, `refrescarSesion` (`GET /auth/sesion`) y
+    `cerrarSesion` (decisión 123). El `tokenInterceptor` pone el token solo a la API.
+  - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
+    `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
+    solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,
+    `/cambiar-contrasena` y `/acceso-denegado` las crea F4 (`core/constants/rutas.ts`).
 - **IP del cliente** (bitácora): `request.ip`. Solo con `TRUST_PROXY` configurado (detrás de un
   proxy confiable) se habilita `trust proxy` y se leen `x-forwarded-for` / `x-real-ip`.
 - `POST /api/registro` (público) crea en **una sola transacción**: el negocio (con `fecha_inicio`,
