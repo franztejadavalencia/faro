@@ -1,0 +1,101 @@
+:host {
+  display: block;
+}
+
+.combobox {
+  width: 100%;
+}
+
+// D3: el campo corta con «…»; el texto completo queda en el tooltip.
+.arbol-campo {
+  text-overflow: ellipsis;
+}
+
+.arbol-ayuda {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combobox-no-disponible {
+  color: var(--mat-sys-error);
+}
+
+.combobox-aviso {
+  font-style: italic;
+}
+
+// Rojo: opción deshabilitada con motivo (CB4) o rojo elegible vía `optionClass`.
+.opcion-alerta {
+  color: var(--mat-sys-error);
+  --mat-option-label-text-color: var(--mat-sys-error);
+}
+
+.arbol-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  line-height: 1.25;
+  padding-block: 4px;
+  white-space: normal;
+}
+
+.arbol-flecha,
+.arbol-flecha-hueco {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.arbol-flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  // La fila deshabilitada no recibe el puntero; la flecha sí.
+  pointer-events: auto;
+
+  &:hover {
+    background: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
+  }
+}
+
+.arbol-contenido {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// Código en negrita y descripción en hasta dos líneas (D3).
+.arbol-texto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.arbol-contexto .arbol-texto {
+  opacity: 0.85;
+}
+
+.arbol-subtexto {
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+
+.arbol-motivo {
+  color: var(--mat-sys-error);
+  opacity: 1;
+}
+
+// Código debajo del nombre, más chico y opaco (SPEC-40 D2).
+.arbol-codigo {
+  font-size: 0.85em;
+  opacity: 0.65;
+}

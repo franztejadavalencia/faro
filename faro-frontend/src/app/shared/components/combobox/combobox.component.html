@@ -1,0 +1,79 @@
+<mat-form-field
+  class="combobox"
+  [subscriptSizing]="tamanoSubscript()"
+  [appearance]="appearance()"
+  [floatLabel]="placeholder() ? 'always' : 'auto'"
+  (click)="alTocarCampo($event)"
+>
+  @if (label()) {
+    <mat-label>{{ label() }}</mat-label>
+  }
+  <input
+    type="text"
+    matInput
+    [value]="textoCampo()"
+    [placeholder]="placeholder()"
+    [disabled]="deshabilitado()"
+    [required]="esRequerido()"
+    [class.combobox-no-disponible]="noDisponible() && escrito() === null"
+    [matAutocomplete]="auto"
+    [matAutocompleteDisabled]="celular()"
+    [readonly]="celular()"
+    [attr.inputmode]="celular() ? 'none' : null"
+    (input)="alEscribir($event)"
+    (focus)="alEnfocar()"
+    (blur)="alSalir()"
+  />
+  @if (muestraX()) {
+    <button
+      matSuffix
+      mat-icon-button
+      type="button"
+      aria-label="Limpiar"
+      (click)="limpiar()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+
+  <mat-autocomplete
+    autoActiveFirstOption
+    #auto="matAutocomplete"
+    [displayWith]="displayFn"
+    (optionSelected)="elegir($event.option.value)"
+    (closed)="alCerrarPanel()"
+  >
+    @for (item of filtrado().visibles; track id(item)) {
+      <mat-option
+        [value]="item"
+        [disabled]="!!motivo(item)"
+        [ngClass]="claseOpcion(item)"
+      >
+        @if (plantillaOpcion(); as plantilla) {
+          <ng-container
+            [ngTemplateOutlet]="plantilla"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          />
+        } @else {
+          <app-combobox-opcion
+            [texto]="(nombreWith() ?? displayWith())(item)"
+            [codigo]="codigoWith()?.(item)"
+            [subtexto]="subtextWith()?.(item)"
+            [motivo]="motivo(item)"
+          />
+        }
+      </mat-option>
+    } @empty {
+      <mat-option disabled class="combobox-aviso">Sin resultados</mat-option>
+    }
+    @if (filtrado().hayMas) {
+      <mat-option disabled class="combobox-aviso"
+        >Escriba para ver más</mat-option
+      >
+    }
+  </mat-autocomplete>
+</mat-form-field>

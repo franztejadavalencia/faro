@@ -1,0 +1,11 @@
+.motivo-dialog-campo {
+  width: 100%;
+}
+
+.motivo-dialog-advertencia {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  // Como la advertencia de los avisos (decisión 124): franja en el color de alertas.
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+}

@@ -1,0 +1,37 @@
+<h1 mat-dialog-title>{{ data.titulo }}</h1>
+<mat-dialog-content>
+  @if (data.advertencia) {
+    <p class="motivo-dialog-advertencia">{{ data.advertencia }}</p>
+  }
+  <mat-form-field class="motivo-dialog-campo">
+    <mat-label>Motivo</mat-label>
+    <textarea
+      matInput
+      rows="4"
+      required
+      [maxlength]="maxLength"
+      [formControl]="control"
+    ></textarea>
+    <mat-hint align="end">{{ control.value.length }}/{{ maxLength }}</mat-hint>
+    @if (control.hasError('required')) {
+      <mat-error>El motivo es obligatorio</mat-error>
+    }
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    (click)="onConfirmAceptar()"
+    class="boton-form-aceptar"
+  >
+    {{ data.accion ?? 'Aceptar' }}
+  </button>
+  <button
+    mat-raised-button
+    (click)="onConfirmClose()"
+    cdkFocusInitial
+    class="boton-form-cancelar"
+  >
+    Cerrar
+  </button>
+</mat-dialog-actions>

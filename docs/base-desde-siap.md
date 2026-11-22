@@ -155,7 +155,7 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `utils/aviso.util.ts` (`leerErrorApi`, `tituloPorMetodo`, `numeroCorto`, `textoParaCopiar`) | = | Lee el error de B9 (decisión 114): `message` texto o arreglo, Nº de la cabecera `X-Request-Id` o del cuerpo, `metodo` y `ruta`; `status 0` = "Sin conexión con el servidor". El texto copiado empieza con "FARO", no "SIAP". Hecho en F2; el texto lleva el nombre del usuario (la sesión no trae el login) y el negocio | F2 |
 | `services/sistema/aviso-historial.service.ts`, `components/historial-avisos/` | ✗ | Deseable de Fase 3 (decisión 118) | — |
 | `services/sistema/carga.service.ts`, `components/cargando/` | ✗ | Sin carga global (decisión 46): bloquea el POS mientras guarda | — |
-| `services/sistema/pantalla.service.ts` | = | Cortes `celular` (< 600 px) y `angosta` (< 960 px) con sus señales y el mixin SCSS (SPEC-45 D1); el POS se usa en tableta | F4 |
+| `services/sistema/pantalla.service.ts` | = | Cortes `celular` (< 600 px) y `angosta` (< 960 px) con sus señales y el mixin SCSS (SPEC-45 D1); el POS se usa en tableta. Hecho en F3 el servicio, porque lo usa el combobox (decisión 125); el mixin `_pantalla.scss` queda en F4 | F3 (mixin: F4) |
 | `guards/cambios-sin-enviar.guard.ts` | ~ | `canDeactivate` que confirma antes de salir de un formulario con cambios, con `ConfirmacionService`; para formularios largos y el carrito del POS | F3 |
 | `services/sistema/retroceso-dialogos.service.ts`, `directives/` (tabla en celular) | ✗ | Referencia para después (celular), no en F2–F6 | — |
 | `guards/solo-campo.guard.ts`, `servidor-editable.guard.ts`, `interceptors/cambios-servidor.interceptor.ts`, `version-app.interceptor.ts`, `utils/app-campo.util.ts`, `servidor-responde.util.ts` | ✗ | App Android sin conexión (SPEC-51) | — |
@@ -166,18 +166,20 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `layout/` (layout, header, navbar, sidebar, sidemenu) | ~ | Logo de FARO (SIAP: `assets/images/logos/escudo-letras-negras.png`); Material Symbols en lugar de FontAwesome (`faUser`); "Cerrar sesión" siempre visible en el header (decisión 47); tema M3. Se porta la versión de SIAP-Dev (navbar, sidebar y sidemenu cambiados, `sidemenu.component.spec.ts` nuevo), sin la campana del historial (decisión 118) y con `PantallaService` | F4 |
 | `layout/boards/` | ✗ | Componente vacío | — |
 | `shared/constants/accion.ts` | ~ | Opciones de FARO (decisión 49): `ver`, `crear`, `editar`, `eliminar`, `anular`, `cerrar`, `reabrir`, `ver_costos`. Hecho en F2, con `shared/constants/modulos.ts` (decisión 121) | F2 |
-| `shared/permiso/` (modelo y lookup de módulo) | = | — | F3 |
+| `shared/permiso/` (modelo y lookup de módulo) | ✗ | FARO no tiene `GET /modulo-sistema`; F6 toma los módulos de `MatrizRolDto` (decisión 126) | — |
 | `shared/models/tree-data.model.ts`, `shared/utils/tree-utils.service.ts` | ✗ | Dependen de PrimeNG `TreeTable`; las tablas jerárquicas son `mat-table` planas con sangría por nivel | — |
-| `shared/utils/notify.util.ts` (+ spec) | ~ | Lo reemplazan `AvisoService` y `leerErrorApi` (F2); se conserva `extractErrorMessage` (versión de SIAP-Dev) | F3 |
+| `shared/utils/notify.util.ts` (+ spec) | ~ | Lo reemplazan `AvisoService` y `leerErrorApi` (F2); tampoco se porta `extractErrorMessage`: sin usos en SIAP-Dev (decisión 126) | — |
 | `shared/utils/resource.util.ts` (+ spec) | ~ | Versión de SIAP-Dev, que ya no usa notiflix; avisa con `AvisoService` | F3 |
 | `shared/utils/http-params.util.ts`, `table-filter.util.ts`, `text.util.ts`, `auto-seleccionar.util.ts` (+ spec) | = | — | F3 |
-| `shared/pipes/formato-moneda.pipe.ts` | R | Pipe `moneda` (§12): recibe string, signo opcional, sin aritmética | F3 |
-| `shared/pipes/formato-fecha.pipe.ts` | ~ | Locale `'es'` (SIAP: `'en-US'`) | F3 |
-| `shared/pages/acceso-denegado/` | = | — | F3 |
-| `shared/components/btn/`, `chip-editable/` | = | Sin dependencias externas | F3 |
-| `shared/components/combobox/` | = | Versión de SIAP-Dev: cambiada, con `selector/` y **7 specs** (los 3 de SIAP más `combobox-selector`, `-selector-varios`, `-selector-arbol` e `-imagenes`). En F3 se revisa qué de `selector/` y del árbol se necesita; sin dependencias de PrimeNG | F3 |
-| `shared/components/notas-dialog/`, `editar-valor-dialog/`, `motivo-dialog/` | ~ | Versión de SIAP-Dev (ya sin notiflix); confirman con `ConfirmacionService` (regla 7) | F3 |
-| `core/services/sistema/confirmacion.service.ts`, `core/components/confirmar-dialog/` | = | `confirmar({ titulo, mensaje, textoAceptar, peligro }): Promise<boolean>` con un `ConfirmarDialogComponent` de Material: sin límite de texto, con saltos de línea, botón rojo con `peligro` (decisión 117, SPEC-44 D6). Reemplaza el `ConfirmDialogComponent` + `confirmar(mensaje): Observable<boolean>` de la decisión 46 | F3 |
+| `shared/pipes/formato-moneda.pipe.ts` | R | Pipe `moneda` (§12): recibe string, signo opcional, sin aritmética. Hecho en F3: cero sin signo, los decimales del string (mín. 2), `'—'` sin valor o inválido (decisión 129) | F3 |
+| `shared/pipes/formato-fecha.pipe.ts` | ~ | Locale `'es'` (SIAP: `'en-US'`) y zona del negocio `-0400` para timestamps (decisión 130) | F3 |
+| `shared/pages/acceso-denegado/` | ~ | Hecho en F3 con ícono, texto y "Volver al inicio" (SIAP-Dev: un `<p>`); F4 registra la ruta (decisión 132) | F3 |
+| `shared/components/chip-editable/` | ~ | Sin dependencias externas; grises con roles de Material | F3 |
+| `shared/components/btn/` | ✗ | Sin usos en SIAP-Dev y pinta con la paleta por defecto de Tailwind, que FARO apaga; los botones son de Material (decisión 126) | — |
+| `shared/components/combobox/` | = | Versión de SIAP-Dev: cambiada, con `selector/` y **7 specs** (los 3 de SIAP más `combobox-selector`, `-selector-varios`, `-selector-arbol` e `-imagenes`). Hecho en F3 con `combobox-varios`, el árbol y `selector/`, sin `RetrocesoDialogos` ni el selector con imágenes; `-imagenes` queda como `combobox-ayuda.spec` (decisión 125) | F3 |
+| `shared/components/notas-dialog/`, `editar-valor-dialog/`, `motivo-dialog/` | ~ | Versión de SIAP-Dev (ya sin notiflix); confirman con `ConfirmacionService` (regla 7). `editar-valor-dialog` con números devuelve texto (decisión 131) | F3 |
+| `shared/components/selector-imagenes/`, `foto/` | ✗ | Leen archivos adjuntos; FARO no sube archivos (decisión 125) | — |
+| `core/services/sistema/confirmacion.service.ts`, `core/components/confirmar-dialog/` | = | `confirmar({ titulo, mensaje, textoAceptar, peligro }): Promise<boolean>` con un `ConfirmarDialogComponent` de Material: sin límite de texto, con saltos de línea, botón de aceptar en `--faro-perdida` con `peligro` (decisiones 117 y 127, SPEC-44 D6). Reemplaza el `ConfirmDialogComponent` + `confirmar(mensaje): Observable<boolean>` de la decisión 46 | F3 |
 | — | nuevo | Buscador de persona con alta en el mismo formulario (decisión 43), sobre el `combobox` | F6 |
 | `shared/components/carga-archivo/`, `mapa-punto/` | ✗ | FARO no sube archivos; `mapa-punto` usa leaflet | — |
 | `shared/institucion/`, `shared/proyecto/`, `shared/ciclo-vida/`, `shared/catalogo-base/`, `shared/documento-adjunto/`, `shared/costeo-personal/` | ✗ | Dominios de SIAP | — |
@@ -222,7 +224,7 @@ están en `docs/revisiones/A7.md` ("Lo que encontré").
 | Regreso a la pantalla donde venció la sesión | — | Solo rutas internas | F2 |
 | `ConfirmacionService.confirmar({ …, peligro })` | SPEC-44 D6 | Decisión 117 (ajusta la 46) | F3 |
 | `cambiosSinEnviarGuard` | — | — | F3 |
-| `PantallaService` (cortes `celular` y `angosta`) | SPEC-45 D1 | — | F4 |
+| `PantallaService` (cortes `celular` y `angosta`) | SPEC-45 D1 | Decisión 125 | F3 (mixin: F4) |
 | Envíos con clave (idempotencia) | SPEC-51 §6 | Decisión 119 | D8 |
 | Historial de avisos (campana y panel) | SPEC-44 D4 | Decisión 118: deseable | Fase 3 |
 

@@ -1,0 +1,98 @@
+.selector-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selector-contenido {
+  align-content: start;
+}
+
+.selector-filtro {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  background: inherit;
+}
+
+.selector-lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.selector-fila {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.selector-opcion {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.8;
+  }
+}
+
+.selector-opcion-contenido {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.selector-fila-marcada {
+  background: color-mix(in srgb, var(--faro-azul) 10%, transparent);
+}
+
+.selector-fila-contexto .selector-opcion {
+  opacity: 0.75;
+}
+
+.selector-marca {
+  color: var(--faro-azul);
+}
+
+.selector-flecha {
+  flex: 0 0 auto;
+}
+
+.selector-flecha-hueco {
+  flex: 0 0 auto;
+  width: 48px;
+}
+
+.selector-sangria {
+  flex: 0 0 auto;
+}
+
+.selector-aviso {
+  margin: 0;
+  padding: 12px 8px;
+  opacity: 0.7;
+}
+
+.selector-acciones {
+  flex-wrap: wrap;
+}
+
+.selector-minimo {
+  flex: 1 0 100%;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}

@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="chip-editable"
+  [disabled]="disabled()"
+  [matTooltip]="tooltip()"
+  (click)="editar.emit()"
+>
+  <span class="chip-editable-valor">{{ valor() }}</span>
+  <mat-icon class="chip-editable-icono">edit</mat-icon>
+</button>
