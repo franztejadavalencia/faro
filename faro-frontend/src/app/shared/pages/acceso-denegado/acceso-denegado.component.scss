@@ -1,0 +1,22 @@
+.acceso-denegado {
+  max-width: 480px;
+  margin: 10vh auto 0;
+  text-align: center;
+}
+
+.acceso-denegado-icono {
+  width: 64px;
+  height: 64px;
+  font-size: 64px;
+  color: var(--faro-perdida);
+}
+
+.acceso-denegado-titulo {
+  margin: 0;
+  color: var(--faro-azul);
+}
+
+.acceso-denegado-texto {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}

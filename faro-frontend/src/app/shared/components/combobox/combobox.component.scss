@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+.combobox {
+  width: 100%;
+}
+
+.combobox-no-disponible {
+  color: var(--mat-sys-error);
+}
+
+.combobox-aviso {
+  font-style: italic;
+}
+
+// Rojo: opción deshabilitada con motivo (CB4) o rojo elegible vía `optionClass`.
+.opcion-alerta {
+  color: var(--mat-sys-error);
+  --mat-option-label-text-color: var(--mat-sys-error);
+}
+
+.combobox-chip-no-disponible {
+  --mat-chip-label-text-color: var(--mat-sys-error);
+}

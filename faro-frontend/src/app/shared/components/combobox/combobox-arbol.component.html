@@ -1,0 +1,108 @@
+<mat-form-field
+  class="combobox"
+  [subscriptSizing]="tamanoSubscript()"
+  [appearance]="appearance()"
+  [floatLabel]="placeholder() ? 'always' : 'auto'"
+  (click)="alTocarCampo($event)"
+>
+  @if (label()) {
+    <mat-label>{{ label() }}</mat-label>
+  }
+  <input
+    type="text"
+    matInput
+    class="arbol-campo"
+    [value]="textoCampo()"
+    [placeholder]="placeholder()"
+    [disabled]="deshabilitado()"
+    [required]="esRequerido()"
+    [matTooltip]="tooltip()"
+    [matTooltipDisabled]="!tooltip()"
+    [class.combobox-no-disponible]="noDisponible() && escrito() === null"
+    [matAutocomplete]="auto"
+    [matAutocompleteDisabled]="celular()"
+    [readonly]="celular()"
+    [attr.inputmode]="celular() ? 'none' : null"
+    (input)="alEscribir($event)"
+    (focus)="alEnfocar()"
+    (blur)="alSalir()"
+    (keydown)="alTecla($event)"
+  />
+  @if (muestraX()) {
+    <button
+      matSuffix
+      mat-icon-button
+      type="button"
+      aria-label="Limpiar"
+      (click)="limpiar()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+
+  @if (ayuda()) {
+    <mat-hint class="arbol-ayuda">{{ ayuda() }}</mat-hint>
+  }
+
+  <mat-autocomplete
+    autoActiveFirstOption
+    #auto="matAutocomplete"
+    class="arbol-panel"
+    [displayWith]="displayFn"
+    [panelWidth]="panelWidth()"
+    (optionSelected)="elegir($event.option.value)"
+    (optionActivated)="alActivar($event.option)"
+    (opened)="alAbrir()"
+    (closed)="alCerrarPanel()"
+  >
+    @for (fila of filas().filas; track fila.clave) {
+      <mat-option
+        [value]="fila.nodo"
+        [disabled]="!!motivo(fila.nodo)"
+        [ngClass]="claseOpcion(fila.nodo)"
+        [class.arbol-contexto]="esContexto(fila.nodo)"
+        [attr.aria-label]="etiquetaFila(fila)"
+      >
+        <span
+          class="arbol-fila"
+          [style.padding-inline-start.px]="fila.profundidad * 16"
+        >
+          @if (fila.tieneHijos && !expandido()) {
+            <button
+              type="button"
+              class="arbol-flecha"
+              tabindex="-1"
+              [attr.aria-label]="fila.abierto ? 'Cerrar' : 'Abrir'"
+              (mousedown)="$event.preventDefault()"
+              (click)="alClicFlecha($event, fila.clave)"
+            >
+              <mat-icon>{{
+                fila.abierto ? 'expand_more' : 'chevron_right'
+              }}</mat-icon>
+            </button>
+          } @else {
+            <span class="arbol-flecha-hueco"></span>
+          }
+          <span class="arbol-contenido">
+            <span class="arbol-texto">{{ fila.nodo.texto }}</span>
+            @if (fila.nodo.codigo) {
+              <span class="arbol-codigo">{{ fila.nodo.codigo }}</span>
+            }
+            @if (motivo(fila.nodo); as motivoFila) {
+              <span class="arbol-subtexto arbol-motivo">{{ motivoFila }}</span>
+            } @else if (subtextWith()?.(fila.nodo); as subtexto) {
+              <span class="arbol-subtexto">{{ subtexto }}</span>
+            }
+          </span>
+        </span>
+      </mat-option>
+    } @empty {
+      <mat-option disabled class="combobox-aviso">Sin resultados</mat-option>
+    }
+    @if (filas().hayMas) {
+      <mat-option disabled class="combobox-aviso"
+        >Escriba para ver más</mat-option
+      >
+    }
+  </mat-autocomplete>
+</mat-form-field>

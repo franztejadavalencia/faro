@@ -1,0 +1,87 @@
+<mat-form-field
+  class="combobox"
+  [subscriptSizing]="tamanoSubscript()"
+  [appearance]="appearance()"
+  [floatLabel]="placeholder() ? 'always' : 'auto'"
+  (click)="alTocarCampo($event)"
+>
+  @if (label()) {
+    <mat-label>{{ label() }}</mat-label>
+  }
+  <mat-chip-grid
+    #chipGrid
+    [attr.aria-label]="label()"
+    [disabled]="deshabilitado()"
+    [required]="esRequerido()"
+  >
+    @for (chip of chips(); track chip.id) {
+      <mat-chip-row
+        [removable]="chipRemovible()"
+        [matTooltip]="chip.tooltip"
+        [class.combobox-chip-no-disponible]="chip.noDisponible"
+        (removed)="quitarChip(chip.id)"
+      >
+        {{ chip.texto }}
+        @if (chipRemovible()) {
+          <button matChipRemove [attr.aria-label]="'Quitar ' + chip.texto">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        }
+      </mat-chip-row>
+    }
+    <input
+      #entradaChips
+      [value]="escrito() ?? ''"
+      [placeholder]="chips().length ? '' : placeholder()"
+      [matChipInputFor]="chipGrid"
+      [matAutocomplete]="auto"
+      [matAutocompleteDisabled]="celular()"
+      [readonly]="celular()"
+      [attr.inputmode]="celular() ? 'none' : null"
+      [hidden]="deshabilitado()"
+      (input)="alEscribir($event)"
+      (focus)="alEnfocar()"
+      (blur)="alSalir()"
+    />
+  </mat-chip-grid>
+
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+
+  <mat-autocomplete
+    autoActiveFirstOption
+    #auto="matAutocomplete"
+    [displayWith]="displayFn"
+    (optionSelected)="elegir($event.option.value)"
+    (closed)="alCerrarPanel()"
+  >
+    @for (item of filtrado().visibles; track id(item)) {
+      <mat-option
+        [value]="item"
+        [disabled]="!!motivo(item)"
+        [ngClass]="claseOpcion(item)"
+      >
+        @if (plantillaOpcion(); as plantilla) {
+          <ng-container
+            [ngTemplateOutlet]="plantilla"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          />
+        } @else {
+          <app-combobox-opcion
+            [texto]="displayWith()(item)"
+            [subtexto]="subtextWith()?.(item)"
+            [motivo]="motivo(item)"
+          />
+        }
+      </mat-option>
+    } @empty {
+      <mat-option disabled class="combobox-aviso">Sin resultados</mat-option>
+    }
+    @if (filtrado().hayMas) {
+      <mat-option disabled class="combobox-aviso"
+        >Escriba para ver más</mat-option
+      >
+    }
+  </mat-autocomplete>
+</mat-form-field>

@@ -1,0 +1,131 @@
+<h2 mat-dialog-title class="selector-titulo">
+  <span class="selector-titulo-texto">{{ data.titulo }}</span>
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Cerrar"
+    cdkFocusInitial
+    (click)="cerrar()"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</h2>
+<mat-dialog-content class="content-form selector-contenido">
+  <mat-form-field class="selector-filtro" subscriptSizing="dynamic">
+    <mat-label>Filtrar</mat-label>
+    <input
+      matInput
+      type="text"
+      autocomplete="off"
+      [value]="texto()"
+      (input)="alEscribir($any($event.target).value)"
+    />
+    @if (data.ayuda) {
+      <mat-hint>{{ data.ayuda }}</mat-hint>
+    }
+  </mat-form-field>
+
+  <div
+    class="selector-lista"
+    role="listbox"
+    [attr.aria-multiselectable]="esVarios"
+    [attr.aria-label]="data.titulo"
+  >
+    @for (fila of resultado().filas; track fila.clave) {
+      <div
+        class="selector-fila"
+        [ngClass]="fila.clase ?? ''"
+        [class.selector-fila-marcada]="estaMarcada(fila)"
+        [class.selector-fila-contexto]="fila.contexto"
+      >
+        @if (conFlechas) {
+          @if (fila.tieneHijos) {
+            <button
+              mat-icon-button
+              type="button"
+              class="selector-flecha"
+              [style.margin-inline-start.px]="(fila.profundidad ?? 0) * 16"
+              [attr.aria-label]="fila.abierta ? 'Cerrar' : 'Abrir'"
+              (click)="alternar(fila, $event)"
+            >
+              <mat-icon>{{
+                fila.abierta ? 'expand_more' : 'chevron_right'
+              }}</mat-icon>
+            </button>
+          } @else {
+            <span
+              class="selector-flecha-hueco"
+              [style.margin-inline-start.px]="(fila.profundidad ?? 0) * 16"
+            ></span>
+          }
+        } @else if (esArbol) {
+          <span
+            class="selector-sangria"
+            [style.margin-inline-start.px]="(fila.profundidad ?? 0) * 16"
+          ></span>
+        }
+        <button
+          type="button"
+          class="selector-opcion"
+          role="option"
+          [attr.aria-selected]="estaMarcada(fila)"
+          [disabled]="!!fila.motivo"
+          (click)="tocar(fila)"
+        >
+          @if (esVarios) {
+            <mat-icon class="selector-casilla">{{
+              estaMarcada(fila) ? 'check_box' : 'check_box_outline_blank'
+            }}</mat-icon>
+          }
+          <span class="selector-opcion-contenido">
+            @if (data.plantilla; as plantilla) {
+              <ng-container
+                [ngTemplateOutlet]="plantilla"
+                [ngTemplateOutletContext]="{ $implicit: fila.item }"
+              />
+            } @else {
+              <app-combobox-opcion
+                [texto]="fila.texto"
+                [codigo]="fila.codigo"
+                [subtexto]="fila.subtexto"
+                [motivo]="fila.motivo"
+              />
+            }
+          </span>
+          @if (!esVarios && estaMarcada(fila)) {
+            <mat-icon class="selector-marca">check</mat-icon>
+          }
+        </button>
+      </div>
+    } @empty {
+      <p class="selector-aviso">Sin resultados</p>
+    }
+    @if (resultado().hayMas) {
+      <p class="selector-aviso">Escriba para ver más</p>
+    }
+  </div>
+</mat-dialog-content>
+@if (esVarios) {
+  <mat-dialog-actions class="selector-acciones">
+    @if (faltan()) {
+      <span class="selector-minimo">Elija al menos {{ faltan() }}</span>
+    }
+    <button
+      mat-raised-button
+      type="button"
+      class="boton-form-aceptar"
+      [disabled]="!!faltan()"
+      (click)="listo()"
+    >
+      Listo
+    </button>
+    <button
+      mat-raised-button
+      type="button"
+      class="boton-form-cancelar"
+      (click)="cerrar()"
+    >
+      Cancelar
+    </button>
+  </mat-dialog-actions>
+}

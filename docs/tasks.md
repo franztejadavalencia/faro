@@ -144,11 +144,13 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         rutas internas) · build sin errores; specs de `SessionService`, guards, `AvisoService`
         (apila, error fijo, sin repetir en 2 s) y `leerErrorApi` en verde · cerrada 2026-11-22
         (decisiones 121 a 124; sesión en `faro.sesion`, permisos por `data.modulo`, 82 specs)
-- [ ] F3 · Portar `shared/`: `combobox`, `btn`, `chip-editable`, pipes `moneda` (reescrito) y
+- [x] F3 · Portar `shared/`: `combobox`, `btn`, `chip-editable`, pipes `moneda` (reescrito) y
         `formatoFecha`, utils, `ConfirmacionService` + `ConfirmarDialogComponent` (decisión
         117), `cambiosSinEnviarGuard`, `notas-dialog`, `editar-valor-dialog`, `motivo-dialog`,
         `acceso-denegado`, todo desde SIAP-Dev · specs portados (combobox ×7, resource,
-        auto-seleccionar) y nuevos (`moneda`, `confirmar` con `peligro`) en verde
+        auto-seleccionar) y nuevos (`moneda`, `confirmar` con `peligro`) en verde · cerrada 2026-11-22
+        (decisiones 125 a 132; sin `btn`, `shared/permiso/` ni `extractErrorMessage`; `PantallaService`
+        adelantado de F4; 229 specs)
 - [ ] F4 · Layout (sidebar con menú, header con "Cerrar sesión", logo FARO) + login + cambiar
         contraseña (forzado) + acceso denegado, con la identidad del mockup; layout desde
         SIAP-Dev con `PantallaService` (cortes `celular` y `angosta`) · login real contra

@@ -1,0 +1,51 @@
+<h1 mat-dialog-title>{{ titulo }}</h1>
+<mat-dialog-content>
+  <mat-form-field class="editar-valor-dialog-campo">
+    <mat-label>{{ label }}</mat-label>
+    @if (tipo === 'number') {
+      <input
+        matInput
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        [formControl]="control"
+      />
+    } @else {
+      <input
+        matInput
+        type="text"
+        [formControl]="control"
+        [maxlength]="maxLength"
+      />
+    }
+    @if (control.hasError('required') && control.touched) {
+      <mat-error>Este campo es obligatorio</mat-error>
+    }
+    @if (control.hasError('numero') && control.touched) {
+      <mat-error
+        >Escriba un número sin signo, con hasta
+        {{ decimales }} decimales</mat-error
+      >
+    }
+    @if (control.hasError('mayorACero') && control.touched) {
+      <mat-error>El valor debe ser mayor a cero</mat-error>
+    }
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button
+    mat-raised-button
+    (click)="onConfirmGuardar()"
+    class="boton-form-aceptar"
+  >
+    Guardar
+  </button>
+  <button
+    mat-raised-button
+    (click)="onConfirmClose()"
+    cdkFocusInitial
+    class="boton-form-cancelar"
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

@@ -73,3 +73,42 @@ body {
 .perdida {
   color: var(--faro-perdida);
 }
+
+// Botones de los diálogos y formularios (de SIAP-Dev): aceptar en el color principal, peligro
+// (eliminar, anular) en el de alertas (decisión 23: sin rojo) y cancelar como botón discreto. Se
+// pintan con los tokens del `mat-raised-button` de M3, sin `!important`.
+.boton-form-aceptar,
+.boton-form-peligro,
+.boton-form-cancelar {
+  min-width: 180px;
+}
+
+.boton-form-aceptar {
+  --mat-button-protected-container-color: var(--faro-primario);
+  --mat-button-protected-label-text-color: var(--faro-blanco);
+}
+
+.boton-form-peligro {
+  --mat-button-protected-container-color: var(--faro-perdida);
+  --mat-button-protected-label-text-color: var(--faro-blanco);
+}
+
+.boton-form-cancelar {
+  --mat-button-protected-container-color: var(--mat-sys-surface-container-low);
+  --mat-button-protected-label-text-color: var(--mat-sys-on-surface-variant);
+}
+
+// En una pantalla angosta los botones de un diálogo se reparten la fila, sin partirla.
+@media (max-width: 599.98px) {
+  .mat-mdc-dialog-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+
+    .boton-form-aceptar,
+    .boton-form-peligro,
+    .boton-form-cancelar {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+}
