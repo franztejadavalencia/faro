@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 
+import { SessionService } from '@services/auth/session.service';
 import { ConfirmacionService } from '@services/sistema/confirmacion.service';
 import {
   cambiosSinEnviarGuard,
@@ -9,11 +10,16 @@ import {
 
 describe('cambiosSinEnviarGuard', () => {
   let confirmar: jasmine.Spy;
+  let hasToken: jasmine.Spy;
 
   beforeEach(() => {
     confirmar = jasmine.createSpy('confirmar');
+    hasToken = jasmine.createSpy('hasToken').and.returnValue(true);
     TestBed.configureTestingModule({
-      providers: [{ provide: ConfirmacionService, useValue: { confirmar } }],
+      providers: [
+        { provide: ConfirmacionService, useValue: { confirmar } },
+        { provide: SessionService, useValue: { hasToken } },
+      ],
     });
   });
 
@@ -59,5 +65,11 @@ describe('cambiosSinEnviarGuard', () => {
     expect(confirmar.calls.mostRecent().args[0].mensaje).toBe(
       'El carrito tiene 3 productos.',
     );
+  });
+
+  it('sin sesión deja salir aunque haya cambios, sin preguntar (A3)', () => {
+    hasToken.and.returnValue(false);
+    expect(ejecutar({ haySinEnviar: () => true })).toBeTrue();
+    expect(confirmar).not.toHaveBeenCalled();
   });
 });

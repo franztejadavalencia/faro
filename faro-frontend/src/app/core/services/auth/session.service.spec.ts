@@ -1,16 +1,23 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
+import { PantallaService } from '@services/sistema/pantalla.service';
 import { respuestaSesion } from '../../../../testing/sesion-prueba';
 import { CLAVE_SESION, CLAVE_SIDEBAR, SessionService } from './session.service';
 
 describe('SessionService', () => {
   let navigate: jasmine.Spy;
+  let angosta: ReturnType<typeof signal<boolean>>;
 
   function crear(): SessionService {
     navigate = jasmine.createSpy('navigate').and.resolveTo(true);
+    angosta = signal(false);
     TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: { navigate } }],
+      providers: [
+        { provide: Router, useValue: { navigate } },
+        { provide: PantallaService, useValue: { angosta } },
+      ],
     });
     return TestBed.inject(SessionService);
   }
@@ -166,5 +173,27 @@ describe('SessionService', () => {
     expect(s.sidebarAbiertoSignal()).toBeFalse();
     s.mostrarSidebar();
     expect(localStorage.getItem(CLAVE_SIDEBAR)).toBe('true');
+  });
+
+  it('sidebar en pantalla angosta: nace cerrado, se abre y se cierra sin tocar la preferencia', () => {
+    const s = crear();
+    angosta.set(true);
+    expect(s.sidebarVisible()).toBeFalse();
+    s.toggleSidebar();
+    expect(s.sidebarVisible()).toBeTrue();
+    s.ocultarSidebarSiAngosta();
+    expect(s.sidebarVisible()).toBeFalse();
+    s.mostrarSidebar();
+    s.ocultarSidebar();
+    expect(localStorage.getItem(CLAVE_SIDEBAR)).toBeNull();
+    // La preferencia de la pantalla ancha sigue como estaba.
+    angosta.set(false);
+    expect(s.sidebarVisible()).toBeTrue();
+  });
+
+  it('sidebar en pantalla ancha: elegir una opción no cierra el menú', () => {
+    const s = crear();
+    s.ocultarSidebarSiAngosta();
+    expect(s.sidebarVisible()).toBeTrue();
   });
 });

@@ -151,11 +151,12 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         auto-seleccionar) y nuevos (`moneda`, `confirmar` con `peligro`) en verde · cerrada 2026-11-22
         (decisiones 125 a 132; sin `btn`, `shared/permiso/` ni `extractErrorMessage`; `PantallaService`
         adelantado de F4; 229 specs)
-- [ ] F4 · Layout (sidebar con menú, header con "Cerrar sesión", logo FARO) + login + cambiar
+- [x] F4 · Layout (sidebar con menú, header con "Cerrar sesión", logo FARO) + login + cambiar
         contraseña (forzado) + acceso denegado, con la identidad del mockup; layout desde
         SIAP-Dev con `PantallaService` (cortes `celular` y `angosta`) · login real contra
         B4; con `debeCambiarClave` solo deja entrar a cambiar contraseña; cerrar sesión en una
-        pestaña cierra las demás
+        pestaña cierra las demás · cerrada 2026-11-29 (decisiones 148 a 154; incluye `seed:dueno` en el
+        backend para la prueba manual)
 - [ ] F5 · Pantallas 2FA: configurar (QR + primer código + códigos de respaldo una sola vez) y
         verificar (código o respaldo) dentro del login · flujo completo contra B5 con una app
         TOTP real

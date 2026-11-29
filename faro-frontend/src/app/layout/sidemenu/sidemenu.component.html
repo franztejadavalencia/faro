@@ -1,0 +1,53 @@
+<nav aria-label="Menú principal">
+  <ng-container
+    [ngTemplateOutlet]="nivel"
+    [ngTemplateOutletContext]="{ $implicit: menu(), profundidad: 0 }"
+  />
+</nav>
+
+<ng-template #nivel let-items let-profundidad="profundidad">
+  <ul class="sidemenu-lista">
+    @for (item of items; track item.codigo) {
+      @if (esGrupo(item)) {
+        <li>
+          <button
+            type="button"
+            class="sidemenu-item"
+            [style.padding-left.px]="16 + profundidad * 16"
+            [attr.aria-expanded]="estaExpandido(item)"
+            (click)="alternarGrupo(item)"
+          >
+            <mat-icon aria-hidden="true">{{ item.icono }}</mat-icon>
+            <span class="sidemenu-nombre">{{ item.nombre }}</span>
+            <mat-icon aria-hidden="true">{{
+              estaExpandido(item) ? 'expand_less' : 'expand_more'
+            }}</mat-icon>
+          </button>
+          @if (estaExpandido(item)) {
+            <ng-container
+              [ngTemplateOutlet]="nivel"
+              [ngTemplateOutletContext]="{
+                $implicit: item.hijos,
+                profundidad: profundidad + 1,
+              }"
+            />
+          }
+        </li>
+      } @else if (item.route) {
+        <li>
+          <a
+            class="sidemenu-item"
+            routerLinkActive="sidemenu-activo"
+            [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+            [style.padding-left.px]="16 + profundidad * 16"
+            [routerLink]="item.route"
+            (click)="alElegirHoja()"
+          >
+            <mat-icon aria-hidden="true">{{ item.icono }}</mat-icon>
+            <span class="sidemenu-nombre">{{ item.nombre }}</span>
+          </a>
+        </li>
+      }
+    }
+  </ul>
+</ng-template>

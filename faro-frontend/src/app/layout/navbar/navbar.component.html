@@ -1,0 +1,34 @@
+<span class="navbar-usuario">{{ usuario()?.nombre }}</span>
+
+@if (!debeCambiarClave()) {
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Cuenta"
+    [matMenuTriggerFor]="menuCuenta"
+  >
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #menuCuenta="matMenu">
+    <a mat-menu-item [routerLink]="rutaCambiarClave">
+      <mat-icon>key</mat-icon>
+      <span>Cambiar contraseña</span>
+    </a>
+  </mat-menu>
+}
+
+@if (celular()) {
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Cerrar sesión"
+    (click)="cerrarSesion()"
+  >
+    <mat-icon>logout</mat-icon>
+  </button>
+} @else {
+  <button mat-stroked-button type="button" (click)="cerrarSesion()">
+    <mat-icon>logout</mat-icon>
+    Cerrar sesión
+  </button>
+}

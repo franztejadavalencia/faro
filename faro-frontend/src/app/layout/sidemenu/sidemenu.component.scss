@@ -1,0 +1,42 @@
+.sidemenu-lista {
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+
+.sidemenu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--faro-primario);
+    outline-offset: -2px;
+  }
+}
+
+.sidemenu-nombre {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidemenu-activo {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-weight: 600;
+}

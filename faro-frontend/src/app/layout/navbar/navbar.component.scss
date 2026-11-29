@@ -1,0 +1,16 @@
+@use '../../../styles/pantalla';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navbar-usuario {
+  margin-right: 4px;
+  color: var(--mat-sys-on-surface-variant);
+
+  @include pantalla.celular {
+    display: none;
+  }
+}

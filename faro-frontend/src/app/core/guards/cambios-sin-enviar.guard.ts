@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 
+import { SessionService } from '@services/auth/session.service';
 import { ConfirmacionService } from '@services/sistema/confirmacion.service';
 
 /** Pantalla con un formulario largo o un carrito que puede tener cambios sin guardar. */
@@ -18,6 +19,8 @@ export interface ConDatosSinEnviar {
 export const cambiosSinEnviarGuard: CanDeactivateFn<ConDatosSinEnviar> = (
   componente,
 ) => {
+  // Sin sesión (otra pestaña la cerró o hubo un 401) la salida es forzada: no se pregunta (A3 de F4).
+  if (!inject(SessionService).hasToken()) return true;
   if (!componente.haySinEnviar()) return true;
   return inject(ConfirmacionService).confirmar({
     titulo: 'Hay cambios sin guardar',

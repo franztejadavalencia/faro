@@ -1,0 +1,13 @@
+// Cortes de pantalla (SPEC-45 D1), la misma consulta que `PantallaService` (Breakpoints de CDK):
+// `celular` < 600 px y `angosta` < 960 px. Uso: `@use '../../styles/pantalla'; @include pantalla.celular { … }`
+@mixin celular {
+  @media (max-width: 599.98px) {
+    @content;
+  }
+}
+
+@mixin angosta {
+  @media (max-width: 959.98px) {
+    @content;
+  }
+}

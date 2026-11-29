@@ -260,7 +260,7 @@ faro-frontend/src/
 ├── app/
 │   ├── core/       interceptors, guards, servicios de sesión y auth, modelos HTTP
 │   ├── shared/     componentes, pipes (moneda), utils
-│   ├── layout/
+│   ├── layout/     layout (menú lateral + barra superior), header, navbar, sidebar, sidemenu
 │   └── domains/<módulo>/   mismos módulos que el backend
 ├── environments/   apiUrl (desarrollo: http://localhost:3000/api; producción: /api)
 └── styles/         styles.scss (tema M3), _tokens.scss (--faro-*), _paletas.scss, tailwind.css
@@ -970,7 +970,9 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,
-    `/cambiar-contrasena` y `/acceso-denegado` las crea F4 (`core/constants/rutas.ts`).
+    `/cambiar-contrasena` y `/acceso-denegado` las registra F4 en `app.routes.ts` (`core/constants/rutas.ts`):
+    `/login` con `redirectGuard`; el resto cuelga de `LayoutComponent` (`authGuard`,
+    `debeCambiarClaveGuard`) con el comodín «Página no encontrada» (decisiones 148 a 153).
 - **IP del cliente** (bitácora): `request.ip`. Solo con `TRUST_PROXY` configurado (detrás de un
   proxy confiable) se habilita `trust proxy` y se leen `x-forwarded-for` / `x-real-ip`.
 - `POST /api/registro` (público) crea en **una sola transacción**: el negocio (con `fecha_inicio`,

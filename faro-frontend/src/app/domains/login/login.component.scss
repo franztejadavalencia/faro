@@ -1,0 +1,37 @@
+@use '../../../styles/pantalla';
+
+.login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.login-tarjeta {
+  width: 100%;
+  max-width: 400px;
+  padding: 16px;
+
+  @include pantalla.celular {
+    padding: 8px;
+  }
+}
+
+.login-marca {
+  margin: 8px 0 0;
+  font-size: 2.5rem;
+  text-align: center;
+}
+
+.login-lema {
+  margin: 8px 0 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.login-ingresar {
+  width: 100%;
+  height: 48px;
+}

@@ -13,6 +13,7 @@ import {
   Sesion,
   SesionActual,
 } from '@models/auth/sesion.model';
+import { PantallaService } from '@services/sistema/pantalla.service';
 import { ACCION } from '@shared/constants/accion';
 
 /** Toda la sesión en una sola clave (decisión 122): el evento `storage` llega una vez. */
@@ -49,6 +50,7 @@ function leerSesion(): Sesion | null {
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly router = inject(Router);
+  private readonly pantalla = inject(PantallaService);
   private readonly sesionSignal = signal<Sesion | null>(leerSesion());
 
   readonly sesion = this.sesionSignal.asReadonly();
@@ -58,8 +60,17 @@ export class SessionService {
   readonly debeCambiarClave = computed(
     () => this.usuario()?.debeCambiarClave ?? false,
   );
+  /** Preferencia del menú en pantalla ancha: la única que se guarda en `localStorage`. */
   readonly sidebarAbiertoSignal = signal<boolean>(
     localStorage.getItem(CLAVE_SIDEBAR) !== 'false',
+  );
+  /** Menú en pantalla angosta (va sobre el contenido): solo en memoria, nace cerrado. */
+  private readonly menuAngostoSignal = signal(false);
+  /** Lo que se ve ahora: el menú de la pantalla angosta o la preferencia de la ancha. */
+  readonly sidebarVisible = computed(() =>
+    this.pantalla.angosta()
+      ? this.menuAngostoSignal()
+      : this.sidebarAbiertoSignal(),
   );
 
   /** `modulo|opcion` de los permisos activos. */
@@ -143,21 +154,31 @@ export class SessionService {
   }
 
   /*******************************************
-   *  Sidebar (F4 suma la regla de pantalla angosta de SIAP-Dev)
+   *  Sidebar. En pantalla angosta abrir y cerrar solo cambia la memoria (A5 de F4): no pisa la
+   *  preferencia de la pantalla ancha.
    */
   toggleSidebar(): void {
-    this.setSidebarAbierto(!this.sidebarAbiertoSignal());
+    this.fijarSidebar(!this.sidebarVisible());
   }
 
   mostrarSidebar(): void {
-    this.setSidebarAbierto(true);
+    this.fijarSidebar(true);
   }
 
   ocultarSidebar(): void {
-    this.setSidebarAbierto(false);
+    this.fijarSidebar(false);
   }
 
-  private setSidebarAbierto(abierto: boolean): void {
+  /** Al elegir una opción del menú: en pantalla angosta tapa el contenido, así que se cierra. */
+  ocultarSidebarSiAngosta(): void {
+    if (this.pantalla.angosta()) this.menuAngostoSignal.set(false);
+  }
+
+  private fijarSidebar(abierto: boolean): void {
+    if (this.pantalla.angosta()) {
+      this.menuAngostoSignal.set(abierto);
+      return;
+    }
     localStorage.setItem(CLAVE_SIDEBAR, String(abierto));
     this.sidebarAbiertoSignal.set(abierto);
   }

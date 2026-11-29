@@ -32,6 +32,8 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - **Claves**: longitud con `errorDeClave()` (mín. 8 caracteres, máx. 72 **bytes**) y hash con
   `hashearClave()` (`@seguridad/utils/clave`, bcrypt costo 12); B4 y B7 reutilizan ambas.
 - **Seed del admin de plataforma**: `npm run seed:admin` (idempotente, lee `ADMIN_*` del `.env`).
+- **Dueño de desarrollo**: `npm run seed:dueno` (decisión 154): negocio completo y usuario `dueno` con clave
+  temporal al azar que se muestra una sola vez. Solo con `NODE_ENV=development`; idempotente.
 - **`.env.test` nunca apunta a `faro_dev`**: el setup de los e2e exige que `DB_NAME` termine en
   `_test`. Credenciales reales solo en los `.env.*` ignorados; `.env.example` es la plantilla.
 - Una variable nueva de `.env` va a `src/config/env.validation.ts`, a `.env.example` y a

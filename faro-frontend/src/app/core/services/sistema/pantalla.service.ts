@@ -6,7 +6,7 @@ import { map } from 'rxjs';
 /**
  * Anchos de pantalla de la aplicación (SPEC-45 D1). Hay dos cortes, cada uno con su señal:
  * - `celular` (< 600 px, `Breakpoints.XSmall`): el contenido. Su par en SCSS es el mixin
- *   `celular` de `assets/styles/_pantalla.scss`, con la misma consulta.
+ *   `celular` de `src/styles/_pantalla.scss`, con la misma consulta.
  * - `angosta` (< 960 px, `XSmall` + `Small`): solo el menú lateral, que va sobre el contenido.
  */
 @Injectable({ providedIn: 'root' })

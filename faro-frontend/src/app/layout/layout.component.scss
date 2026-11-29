@@ -1,0 +1,42 @@
+@use '../../styles/pantalla';
+
+.app-container {
+  height: 100vh;
+}
+
+.app-sidenav {
+  width: 272px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-toolbar {
+  flex: none;
+  gap: 8px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+.app-marca {
+  font-size: 1.5rem;
+}
+
+.app-header {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-main {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+
+  @include pantalla.celular {
+    padding: 12px;
+  }
+}

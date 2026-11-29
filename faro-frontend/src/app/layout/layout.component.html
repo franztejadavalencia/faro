@@ -1,0 +1,35 @@
+<mat-drawer-container class="app-container">
+  @if (!reducido()) {
+    <mat-drawer
+      class="app-sidenav"
+      [mode]="angosta() ? 'over' : 'side'"
+      [opened]="menuAbierto()"
+      (closedStart)="alCerrarMenu()"
+    >
+      <app-sidebar />
+    </mat-drawer>
+  }
+
+  <div class="app-content">
+    <mat-toolbar class="app-toolbar">
+      @if (reducido()) {
+        <app-marca class="app-marca" />
+      } @else {
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Menú"
+          [attr.aria-expanded]="menuAbierto()"
+          (click)="alternarMenu()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <app-header class="app-header" />
+      <app-navbar />
+    </mat-toolbar>
+    <main #principal class="app-main">
+      <router-outlet />
+    </main>
+  </div>
+</mat-drawer-container>

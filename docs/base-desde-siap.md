@@ -155,7 +155,7 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `utils/aviso.util.ts` (`leerErrorApi`, `tituloPorMetodo`, `numeroCorto`, `textoParaCopiar`) | = | Lee el error de B9 (decisión 114): `message` texto o arreglo, Nº de la cabecera `X-Request-Id` o del cuerpo, `metodo` y `ruta`; `status 0` = "Sin conexión con el servidor". El texto copiado empieza con "FARO", no "SIAP". Hecho en F2; el texto lleva el nombre del usuario (la sesión no trae el login) y el negocio | F2 |
 | `services/sistema/aviso-historial.service.ts`, `components/historial-avisos/` | ✗ | Deseable de Fase 3 (decisión 118) | — |
 | `services/sistema/carga.service.ts`, `components/cargando/` | ✗ | Sin carga global (decisión 46): bloquea el POS mientras guarda | — |
-| `services/sistema/pantalla.service.ts` | = | Cortes `celular` (< 600 px) y `angosta` (< 960 px) con sus señales y el mixin SCSS (SPEC-45 D1); el POS se usa en tableta. Hecho en F3 el servicio, porque lo usa el combobox (decisión 125); el mixin `_pantalla.scss` queda en F4 | F3 (mixin: F4) |
+| `services/sistema/pantalla.service.ts` | = | Cortes `celular` (< 600 px) y `angosta` (< 960 px) con sus señales y el mixin SCSS (SPEC-45 D1); el POS se usa en tableta. Hecho en F3 el servicio, porque lo usa el combobox (decisión 125); el mixin `_pantalla.scss` queda en F4 | F3 (mixin: F4, hecho en `src/styles/_pantalla.scss`) |
 | `guards/cambios-sin-enviar.guard.ts` | ~ | `canDeactivate` que confirma antes de salir de un formulario con cambios, con `ConfirmacionService`; para formularios largos y el carrito del POS | F3 |
 | `services/sistema/retroceso-dialogos.service.ts`, `directives/` (tabla en celular) | ✗ | Referencia para después (celular), no en F2–F6 | — |
 | `guards/solo-campo.guard.ts`, `servidor-editable.guard.ts`, `interceptors/cambios-servidor.interceptor.ts`, `version-app.interceptor.ts`, `utils/app-campo.util.ts`, `servidor-responde.util.ts` | ✗ | App Android sin conexión (SPEC-51) | — |
@@ -163,7 +163,7 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 ### `layout/`, `shared/` y `domains/`
 | Archivo de SIAP | Cat. | Cambio en FARO | Tarea |
 |---|---|---|---|
-| `layout/` (layout, header, navbar, sidebar, sidemenu) | ~ | Logo de FARO (SIAP: `assets/images/logos/escudo-letras-negras.png`); Material Symbols en lugar de FontAwesome (`faUser`); "Cerrar sesión" siempre visible en el header (decisión 47); tema M3. Se porta la versión de SIAP-Dev (navbar, sidebar y sidemenu cambiados, `sidemenu.component.spec.ts` nuevo), sin la campana del historial (decisión 118) y con `PantallaService` | F4 |
+| `layout/` (layout, header, navbar, sidebar, sidemenu) | ~ | Logo de FARO (SIAP: `assets/images/logos/escudo-letras-negras.png`); Material Symbols en lugar de FontAwesome (`faUser`); "Cerrar sesión" siempre visible en el header (decisión 47); tema M3. Se porta la versión de SIAP-Dev (navbar, sidebar y sidemenu cambiados, `sidemenu.component.spec.ts` nuevo), sin la campana del historial (decisión 118) y con `PantallaService`. Hecho en F4: marca de texto (decisión 149), menú con `ItemMenu` de FARO, layout reducido con clave temporal, «Cerrar sesión» siempre visible (decisiones 151 y 152); mixin en `src/styles/_pantalla.scss` | F4 |
 | `layout/boards/` | ✗ | Componente vacío | — |
 | `shared/constants/accion.ts` | ~ | Opciones de FARO (decisión 49): `ver`, `crear`, `editar`, `eliminar`, `anular`, `cerrar`, `reabrir`, `ver_costos`. Hecho en F2, con `shared/constants/modulos.ts` (decisión 121) | F2 |
 | `shared/permiso/` (modelo y lookup de módulo) | ✗ | FARO no tiene `GET /modulo-sistema`; F6 toma los módulos de `MatrizRolDto` (decisión 126) | — |
@@ -183,8 +183,8 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | — | nuevo | Buscador de persona con alta en el mismo formulario (decisión 43), sobre el `combobox` | F6 |
 | `shared/components/carga-archivo/`, `mapa-punto/` | ✗ | FARO no sube archivos; `mapa-punto` usa leaflet | — |
 | `shared/institucion/`, `shared/proyecto/`, `shared/ciclo-vida/`, `shared/catalogo-base/`, `shared/documento-adjunto/`, `shared/costeo-personal/` | ✗ | Dominios de SIAP | — |
-| `domains/login/login.component.ts`, `models/request-status.model.ts` | ~ | Sin notiflix; sin `components/seleccion-rol-operativo/` | F4 |
-| `domains/usuario/**` (incl. `cambiar-contrasena`) | ~ | Persona de FARO con buscador (no `@institucion`, sin unidad organizacional); clave temporal; restablecer clave; sin notiflix | F6 (`cambiar-contrasena`: F4) |
+| `domains/login/login.component.ts`, `models/request-status.model.ts` | ~ | Sin notiflix; sin `components/seleccion-rol-operativo/`, servidor ni «continuar sin conexión». Hecho en F4: usuario y clave, `?volverA=`, 2FA pendiente con aviso (decisión 148); sin `request-status.model.ts` (señal `enviando`) | F4 |
+| `domains/usuario/**` (incl. `cambiar-contrasena`) | ~ | Persona de FARO con buscador (no `@institucion`, sin unidad organizacional); clave temporal; restablecer clave; sin notiflix | F6 (`cambiar-contrasena`: F4, hecha como página, no diálogo) |
 | `domains/permiso/components/permiso-rol-usuario/` | R | Matriz módulos × opciones con casillas (`mat-table`); el rol Dueño se muestra de solo lectura (decisiones 44 y 45) | F6 |
 | `domains/permiso/components/rol-usuario/` | ~ | Roles del negocio; sin notiflix | F6 |
 | `domains/permiso/components/modulo-sistema/`, `opcion-modulo-sistema/` | ✗ | Módulos y opciones cambian por migración (decisión 45) | — |
