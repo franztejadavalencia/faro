@@ -169,11 +169,14 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
 ## Fase 2: Dominio de FARO (Sonnet; "(Opus)" donde se indica)
 Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después de su D.
 
-- [ ] D1 · Plataforma: `negocio` completo (`fecha_inicio` fija, decisión 59; valuación fija;
+- [x] D1 · Plataforma: `negocio` completo (`fecha_inicio` fija, decisión 59; valuación fija;
         prorrateo), `sucursal` principal, `regimen_tributario` (seed), `negocio_regimen`,
         `periodo` a demanda con reglas de fecha (decisiones 39 y 59, con `Reloj`),
         `correlativo` · unit de validación de fechas con `RelojFijo`; e2e: un documento de
-        prueba crea el periodo; rechazo en mes cerrado, futuro o antes de `fecha_inicio`
+        prueba crea el periodo; rechazo en mes cerrado, futuro o antes de `fecha_inicio` · cerrada
+        2026-11-22 (decisiones 140 a 147; piso por el último mes cerrado, correlativo por `upsert`,
+        `GET`/`PATCH /api/negocio` y catálogo de regímenes; inicialización en
+        `plataforma/utils/negocio-inicial.ts` para D2)
 - [ ] D2 · Plan de cuentas semilla (spec §5.8) + `categoria_gasto` con subcuenta `5.2.1.NN` +
         `POST /api/registro` en una transacción (con `fecha_inicio`) + cambio de régimen (día 1
         de mes abierto, bitácora) · e2e: el registro crea negocio, sucursal, régimen, plan,
@@ -185,7 +188,8 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         e2e: el trigger rechaza UPDATE/DELETE; un asiento descuadrado → 500 y no queda nada
 - [ ] D4 · Catálogo backend: `linea`, `producto`, `proveedor` sobre `persona`, con
         `ver_costos` aplicado · e2e de **aislamiento A/B** (decisión 30): B no lista, no obtiene
-        ni referencia productos ni proveedores de A
+        ni referencia productos ni proveedores de A. Además `prorrateo_linea (id_negocio, id_linea,
+        porcentaje)` y su ruta para el criterio `MANUAL_LINEA` (decisión 143)
 - [ ] D5 · Inventario núcleo: `existencia` (con `fecha_ultimo_movimiento`), `lote`,
         `kardex_movimiento`, `valuacion.ts` puro PPP/PEPS (decisión 58), regla de orden por
         producto y sucursal (decisión 54) (Opus) · unit: secuencia que termina en stock 0 y
@@ -216,7 +220,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         `resultado_mensual_producto`, prorrateo (spec §5.4), bloqueo exclusivo del periodo,
         bitácora (Opus) · unit del prorrateo (3 criterios, mes sin ventas); e2e: cierre OK,
         cierre rechazado sin el anterior cerrado, registro rechazado en mes cerrado, reapertura
-        solo del último y borrado de la foto
+        solo del último y borrado de la foto. Cierra en orden **todos** los meses desde
+        `fecha_inicio`, también los vacíos (decisión 140), y rechaza `MANUAL_LINEA` si los
+        porcentajes no suman 100 (decisión 143)
 - [ ] D12 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
         mes en curso), ranking · e2e: Σ UN_i = resultado contable del mes; sin `ver_costos` no
         hay márgenes
@@ -270,7 +276,7 @@ Fase 2.
 - Recomendaciones por reglas (spec §5.6)
 - Proyección de ventas (spec §5.7)
 - Balance de comprobación
-- Sucursales: UI, inventario por sucursal y traspasos
+- Sucursales: UI, inventario por sucursal y traspasos; `usuario.id_sucursal` (decisión 145)
 - Planes y pago por QR
 - Exportación de reportes a Excel/PDF
 - Historial de avisos: campana con los errores no vistos y panel de avisos (decisión 118, SPEC-44 D4 de SIAP-Dev)

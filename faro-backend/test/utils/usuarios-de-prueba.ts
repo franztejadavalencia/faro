@@ -1,6 +1,18 @@
 import { randomBytes } from 'crypto';
 import { DataSource } from 'typeorm';
+import { fechaDe } from '../../src/common/utils/date.utils';
+import type {
+  CodigoRegimen,
+  MetodoValuacion,
+} from '../../src/plataforma/constants/plataforma.constants';
 import { Negocio } from '../../src/plataforma/entities/negocio.entity';
+import { primerDiaDelMes } from '../../src/plataforma/utils/fechas-periodo';
+import {
+  asignarRegimenInicial,
+  crearCorrelativosIniciales,
+  crearPeriodoInicial,
+  crearSucursalPrincipal,
+} from '../../src/plataforma/utils/negocio-inicial';
 import {
   ROL_DUENO,
   ROL_EMPLEADO,
@@ -51,12 +63,43 @@ let secuencia = 0;
 /** Clave aleatoria que cumple `errorDeClave()`. */
 export const claveAleatoria = (): string => randomBytes(12).toString('hex');
 
+/**
+ * Negocio como lo dejará el registro (D2): con su sucursal principal, el
+ * régimen inicial desde `fecha_inicio`, el primer periodo abierto y los
+ * correlativos, con las funciones de `plataforma/utils/negocio-inicial.ts`.
+ * `fechaInicio` por defecto: el día 1 del mes actual en La Paz (hora real).
+ */
 export async function crearNegocioDePrueba(
   dataSource: DataSource,
   nombre: string,
+  opciones: {
+    metodoValuacion?: MetodoValuacion;
+    fechaInicio?: string;
+    regimen?: CodigoRegimen;
+  } = {},
 ): Promise<Negocio> {
-  const negocios = dataSource.getRepository(Negocio);
-  return negocios.save(negocios.create({ nombre }));
+  const fechaInicio =
+    opciones.fechaInicio ?? primerDiaDelMes(fechaDe(new Date()));
+  return dataSource.transaction(async (manager) => {
+    const negocios = manager.getRepository(Negocio);
+    const negocio = await negocios.save(
+      negocios.create({
+        nombre,
+        metodoValuacion: opciones.metodoValuacion ?? 'PPP',
+        fechaInicio,
+      }),
+    );
+    await crearSucursalPrincipal(manager, negocio.idNegocio);
+    await asignarRegimenInicial(
+      manager,
+      negocio.idNegocio,
+      opciones.regimen ?? 'GENERAL',
+      fechaInicio,
+    );
+    await crearPeriodoInicial(manager, negocio.idNegocio, fechaInicio);
+    await crearCorrelativosIniciales(manager, negocio.idNegocio);
+    return negocio;
+  });
 }
 
 /**

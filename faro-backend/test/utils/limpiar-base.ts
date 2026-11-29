@@ -2,11 +2,12 @@ import { DataSource } from 'typeorm';
 import { asegurarRolPlataforma } from '../../src/seguridad/permiso/utils/roles-iniciales';
 import { asegurarBaseDePrueba } from './base-de-prueba';
 
-/** Catálogo sembrado por migración (decisión 45): no se vacía entre suites. */
+/** Catálogos sembrados por migración (decisión 45, D1): no se vacían entre suites. */
 export const TABLAS_DE_CATALOGO = [
   'modulo_sistema',
   'opcion_modulo_sistema',
   'modulo_opcion_sistema',
+  'regimen_tributario',
 ];
 
 /**
