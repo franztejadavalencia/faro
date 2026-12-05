@@ -404,8 +404,9 @@ completa.
 - `BaseInmutableNegocioEntity` (decisión 168, la crea D5): solo `id_negocio`, `fecha_registro` y
   `usuario_registro`, sin los campos de modificación ni `id_estado`. Para filas que nunca se
   actualizan: `asiento`, `asiento_detalle`, `kardex_movimiento`, los detalles de documentos y la
-  foto del cierre. `NegocioRepository` la acepta para leer (`requireActiveEntity` solo con
-  `id_estado`); se escribe con `insert` y la auditoría a mano.
+  foto del cierre. `NegocioRepository` la acepta para leer (`EntidadDeNegocio`; `requireActiveEntity` no
+  compila con ella). **Hecha en D5**: se inserta con `save(repositorio.create(...))` y
+  `AuditoriaSubscriber` pone `id_negocio` y `usuario_registro` (decisión 188); no tiene updates.
 
 ### Diagrama ER (preliminar)
 ```mermaid
@@ -515,7 +516,8 @@ erDiagram
     abiertos a la vez (decisión 141).
   - **`PeriodoService.asegurarAbierto(manager, fecha)`** (D1) es el paso 1 de §9: valida con
     `errorDeFechaDocumento`, inserta con `ON CONFLICT DO NOTHING`, bloquea con `FOR SHARE` y
-    vuelve a revisar que siga `ABIERTO`. 403 sin negocio en el contexto.
+    vuelve a revisar que siga `ABIERTO`. Antes lee el negocio con `FOR SHARE` (paso 0 de §9,
+    decisión 190). 403 sin negocio en el contexto.
   - **Se cierra en orden** desde `fecha_inicio`: el cierre (D13) crea y cierra también los meses
     sin documentos (sin fila), con resultado cero, para que no quede un mes sin cerrar detrás de
     uno cerrado (decisión 140).
@@ -612,7 +614,12 @@ al implementarse. Convenciones de todas las tablas que siguen:
   (decisión 181, destino de `proveedor`); D5 agrega ese índice a
   `sucursal`, `usuario`, `periodo` y `categoria_gasto`, y a `cuenta`
   `uq_cuenta_referencia (id_cuenta, id_negocio, usa_auxiliar_producto)`. Ninguna tabla existente
-  gana columnas. Plan B si TypeORM no puede declararlas: trigger `BEFORE INSERT` por tabla.
+  gana columnas. TypeORM las declara con `@JoinColumn([...])` y el mismo `foreignKeyConstraintName` en cada
+  elemento (`JoinColumnCompuesta`, `common/utils/columnas.ts`), también las de 3 y 4 columnas que comparten
+  `id_producto` e `id_sucursal`: verificado en D4 y D5, sin plan B.
+- **Hecho en D5** (migración `NucleoEsquema`): existencias, lotes, kardex, los cuatro documentos con sus
+  detalles y los asientos, con los triggers `fn_solo_insercion`, `fn_documento_solo_anulacion` y
+  `fn_asiento_cuadrado`. Columnas de montos con `ColumnaMonto`, `ColumnaCosto` y `ColumnaCantidad`.
 - Montos `numeric(14,2)`, costos y precios unitarios `numeric(14,4)`, cantidades `numeric(12,3)`,
   porcentajes `numeric(5,2)` (§5). Dominios como `varchar` + `CHECK`. Únicos con
   `WHERE id_estado = 1` solo en las tablas que se desactivan.
@@ -648,7 +655,7 @@ devuelve costos hasta D7 (decisión 182).
   completo y exige que sume 100; el cierre lo vuelve a exigir. Es la configuración vigente: rige
   en el próximo cierre, como `negocio.criterio_prorrateo` (decisión 144).
 
-### Documentos (decisión 37; esquema en D5, servicios en D8 a D11)
+### Documentos (decisión 37; esquema hecho en D5, servicios en D8 a D11)
 Una tabla por tipo, con cabecera y detalle: `ajuste_inventario` / `ajuste_inventario_detalle`,
 `compra` / `compra_detalle`, `venta` / `venta_detalle` y `gasto` (sin detalle). **El inventario
 inicial es un ajuste de tipo `INICIAL`.**
@@ -709,7 +716,7 @@ defecto `false`) e `id_gasto_origen` (FK compuesta a sí misma: el gasto del que
 `uq_gasto_origen (id_gasto_origen) WHERE id_gasto_origen IS NOT NULL AND NOT anulado`: copiar los
 recurrentes dos veces no duplica.
 
-### Inventario (esquema en D5, servicios en D7)
+### Inventario (esquema hecho en D5, servicios en D7)
 - `existencia` (`BaseNegocioEntity`; es el saldo): `id_producto`, `id_sucursal` (FK compuestas),
   `cantidad numeric(12,3)` (`>= 0`: no hay stock negativo, spec §7), `valor numeric(14,2)`
   (`>= 0`), `costo_promedio numeric(14,4)` (`>= 0`) y `fecha_ultimo_movimiento date` (nullable).
@@ -783,7 +790,7 @@ recurrentes dos veces no duplica.
     `POST /:id/reactivar` en `/api/categorias-gasto` (permisos del módulo `categorias_gasto`).
   - La seed de cada negocio incluye las categorías por defecto de spec §5.8, cada una con su
     subcuenta: Alquileres, Sueldos, Servicios básicos, Impuesto régimen simplificado y Otros.
-- `asiento` (`BaseInmutableNegocioEntity`; esquema en D5, servicio en D6):
+- `asiento` (`BaseInmutableNegocioEntity`; esquema hecho en D5, servicio en D6):
   - `numero` (correlativo `ASIENTO` continuo, decisión 142; `CHECK > 0`), `fecha`,
     `glosa varchar(300)` (la arma el constructor), `tipo` (`AUTOMATICO` | `REVERSION` | `MANUAL`)
     (decisión 35).
@@ -879,7 +886,8 @@ decisión 39).
   3. resuelve las cuentas por `codigo_sistema` (o `id_cuenta` para gastos) dentro del negocio, en
      una consulta;
   4. valida que haya producto **si y solo si** la cuenta usa auxiliar;
-  5. toma el correlativo `ASIENTO` e inserta asiento y detalle (`insert`, auditoría a mano).
+  5. toma el correlativo `ASIENTO` e inserta asiento y detalle con `save(repositorio.create(...))`
+     (el subscriber pone `id_negocio` y `usuario_registro`, decisión 188).
 
   Si algo falla, lanza error y la transacción revierte todo, documento incluido. Un descuadre
   lanza `AsientoDescuadradoError` (→ 500, §10); la base lo repite al `COMMIT` (decisión 171).
@@ -903,6 +911,10 @@ decisión 39).
 - Los servicios que participan en una transacción reciben `manager` como **primer parámetro** y
   no abren otra.
 - Orden fijo de bloqueos y pasos dentro de una operación (evita deadlocks):
+  0. Leer la fila del **negocio** con `FOR SHARE` (`pessimistic_read`, decisión 190; lo hace
+     `asegurarAbierto`). El cambio de régimen la bloquea con `FOR UPDATE`: espera a los documentos en
+     curso, y un documento que llega durante el cambio espera y lee el régimen nuevo. Los documentos
+     no se bloquean entre sí (`FOR SHARE` es compatible consigo mismo).
   1. Asegurar el `periodo` de la fecha (crearlo `ABIERTO` con `INSERT … ON CONFLICT DO NOTHING`
      si es un mes nuevo, §7 Plataforma), validar la fecha y bloquear la fila en modo compartido
      (`pessimistic_read`). El cierre y la reapertura de mes la bloquean en modo exclusivo
@@ -1195,7 +1207,7 @@ decisión 39).
     `{ regimen, fechaDesde }` y `GET /api/negocio/regimenes` (`negocio.ver`, historial del más reciente al
     primero). `fechaDesde` es el día 1 de un mes **abierto**, sin pasar del mes actual, posterior al último
     mes cerrado y al último cambio, y el régimen debe ser distinto del que rige (400); con documentos desde
-    esa fecha, 409 (`RegimenService.hayDocumentosDesde`, hoy `false`: D9 a D11 la completan). Bloquea la fila
+    esa fecha, 409 (`RegimenService.hayDocumentosDesde`: compras, ventas y gastos, también anulados, decisión 189). Bloquea la fila
     del negocio, **no recalcula** documentos emitidos y deja `CAMBIO_REGIMEN` en la bitácora.
 
 ## 12. Tema Material 3 + Tailwind (decisiones 5 y 23)

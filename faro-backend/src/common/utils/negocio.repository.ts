@@ -8,9 +8,21 @@ import {
   SelectQueryBuilder,
 } from 'typeorm';
 import { BaseConNegocioEntity } from '../entities/base-con-negocio.entity';
+import { BaseInmutableNegocioEntity } from '../entities/base-inmutable-negocio.entity';
 import { RequestContextService } from '../services/request-context.service';
 
 type Where<T> = FindOptionsWhere<T> | FindOptionsWhere<T>[];
+
+/**
+ * Toda entidad de un negocio: las de `BaseEntity` (con `id_estado`) y las inmutables (decisión
+ * 168). El filtro por negocio vale para las dos; `requireActiveEntity` solo para las primeras.
+ */
+export type EntidadDeNegocio =
+  | BaseConNegocioEntity
+  | BaseInmutableNegocioEntity;
+
+/** `never` para una entidad inmutable: `requireActiveEntity` no compila con ella. */
+type ConEstado<T, X> = T extends BaseConNegocioEntity ? X : never;
 
 /** Parámetro del filtro de negocio en los QueryBuilder. */
 const PARAMETRO_NEGOCIO = 'idNegocioContexto';
@@ -32,7 +44,7 @@ const PARAMETRO_NEGOCIO = 'idNegocioContexto';
  * `relations` no se filtran aparte: entran por FK de la misma fila, y las
  * referencias que llegan en un DTO se validan con `requireActiveEntity`.
  */
-export class NegocioRepository<T extends BaseConNegocioEntity> {
+export class NegocioRepository<T extends EntidadDeNegocio> {
   constructor(
     private readonly repositorio: Repository<T>,
     private readonly contexto: RequestContextService,
@@ -90,10 +102,11 @@ export class NegocioRepository<T extends BaseConNegocioEntity> {
    * (también cuando existe en **otro** negocio).
    */
   async requireActiveEntity(
-    where: FindOptionsWhere<T>,
+    where: ConEstado<T, FindOptionsWhere<T>>,
     nombre: string,
     relations?: FindOptionsRelations<T>,
   ): Promise<T> {
+    this.exigirIdEstado();
     const entidad = await this.findOne({
       where: { ...where, idEstado: 1 } as FindOptionsWhere<T>,
       relations,
@@ -105,14 +118,14 @@ export class NegocioRepository<T extends BaseConNegocioEntity> {
   }
 
   async requireActiveEntityIfPresent(
-    id: number | null | undefined,
+    id: ConEstado<T, number | null | undefined>,
     campoId: Extract<keyof T, string>,
     nombre: string,
     relations?: FindOptionsRelations<T>,
   ): Promise<T | null> {
     if (id == null) return null;
     return this.requireActiveEntity(
-      { [campoId]: id } as FindOptionsWhere<T>,
+      { [campoId]: id } as ConEstado<T, FindOptionsWhere<T>>,
       nombre,
       relations,
     );
@@ -142,6 +155,18 @@ export class NegocioRepository<T extends BaseConNegocioEntity> {
         );
       },
     });
+  }
+
+  /**
+   * Defensa en tiempo de ejecución: una entidad inmutable no tiene `id_estado` y el `where` de
+   * «activa» fallaría en SQL. El tipo ya lo impide; esto cubre un `as` que lo esquive.
+   */
+  private exigirIdEstado(): void {
+    if (!this.repositorio.metadata.findColumnWithPropertyPath('idEstado')) {
+      throw new Error(
+        `${this.repositorio.metadata.name} no tiene id_estado: requireActiveEntity no se aplica a una entidad inmutable.`,
+      );
+    }
   }
 
   private idNegocio(): number {

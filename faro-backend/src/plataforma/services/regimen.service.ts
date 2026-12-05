@@ -154,17 +154,23 @@ export class RegimenService {
   }
 
   /**
-   * Punto de control de B5 (D2): ¿el negocio ya tiene ventas, compras, gastos o ajustes con fecha
-   * igual o posterior a `fecha`? Hoy esas tablas no existen y responde `false`; D6 a D9 la
-   * completan, cada una con su tabla y su spec.
+   * ¿El negocio ya tiene compras, ventas o gastos con fecha igual o posterior a `fecha`? (decisiones
+   * 15 y 161; completado en D5). Cuenta **también los anulados**: conservan su `id_regimen` y su
+   * asiento. Los ajustes no entran: no dependen del régimen (decisión 180). SQL con el `manager` de
+   * la transacción del cambio, después del bloqueo de la fila del negocio, y **siempre** con el
+   * `idNegocio` recibido; usa `ix_<doc>_fecha` y no importa entidades de otros módulos.
    */
-  /* eslint-disable @typescript-eslint/no-unused-vars -- los parámetros son el contrato que D6 a D9 completan */
-  hayDocumentosDesde(
-    _manager: EntityManager,
-    _idNegocio: number,
-    _fecha: string,
+  async hayDocumentosDesde(
+    manager: EntityManager,
+    idNegocio: number,
+    fecha: string,
   ): Promise<boolean> {
-    return Promise.resolve(false);
+    const [fila] = await manager.query<{ hay: boolean }[]>(
+      `SELECT EXISTS (SELECT 1 FROM compra WHERE id_negocio = $1 AND fecha >= $2)
+           OR EXISTS (SELECT 1 FROM venta WHERE id_negocio = $1 AND fecha >= $2)
+           OR EXISTS (SELECT 1 FROM gasto WHERE id_negocio = $1 AND fecha >= $2) AS hay`,
+      [idNegocio, fecha],
+    );
+    return fila.hay;
   }
-  /* eslint-enable @typescript-eslint/no-unused-vars */
 }

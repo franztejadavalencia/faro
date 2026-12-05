@@ -20,12 +20,11 @@ describe('PeriodoService.asegurarAbierto', () => {
     periodo?: Partial<Periodo> | null;
   }) {
     const query = jest.fn().mockResolvedValue([]);
+    const leerNegocio = jest
+      .fn()
+      .mockResolvedValue({ idNegocio: 1, fechaInicio: '2026-02-01' });
     const manager = {
-      getRepository: () => ({
-        findOneBy: jest
-          .fn()
-          .mockResolvedValue({ idNegocio: 1, fechaInicio: '2026-02-01' }),
-      }),
+      getRepository: () => ({ findOne: leerNegocio }),
       query,
     } as unknown as EntityManager;
     const findOne = jest.fn((o: { where: { estado?: string } }) =>
@@ -45,7 +44,7 @@ describe('PeriodoService.asegurarAbierto', () => {
       contexto,
       new RelojFijo('2026-05-15'),
     );
-    return { servicio, manager, query, findOne };
+    return { servicio, manager, query, findOne, leerNegocio };
   }
 
   const conNegocio = <T>(fn: () => Promise<T>) =>
@@ -93,6 +92,15 @@ describe('PeriodoService.asegurarAbierto', () => {
     );
     expect(findOne).toHaveBeenLastCalledWith({
       where: { anio: 2026, mes: 4 },
+      lock: { mode: 'pessimistic_read' },
+    });
+  });
+
+  it('lee el negocio con FOR SHARE: el cambio de régimen espera a los documentos (decisión 190)', async () => {
+    const { servicio, manager, leerNegocio } = armar({});
+    await conNegocio(() => servicio.asegurarAbierto(manager, '2026-04-10'));
+    expect(leerNegocio).toHaveBeenCalledWith({
+      where: { idNegocio: 1 },
       lock: { mode: 'pessimistic_read' },
     });
   });

@@ -9,6 +9,7 @@ import {
 import { BaseAnulableEntity } from '../entities/base-anulable.entity';
 import { BaseEntity } from '../entities/base.entity';
 import { BaseConNegocioEntity } from '../entities/base-con-negocio.entity';
+import { BaseInmutableNegocioEntity } from '../entities/base-inmutable-negocio.entity';
 import { NegocioIncorrectoError } from '../errors/negocio-incorrecto.error';
 import { RequestContextService } from '../services/request-context.service';
 
@@ -30,14 +31,24 @@ export class AuditoriaSubscriber implements EntitySubscriberInterface {
 
   beforeInsert(event: InsertEvent<unknown>): void {
     const entidad = event.entity;
-    if (!(entidad instanceof BaseEntity)) return;
+    if (
+      !(entidad instanceof BaseEntity) &&
+      !(entidad instanceof BaseInmutableNegocioEntity)
+    ) {
+      return;
+    }
 
     const idUsuario = this.requestContext.obtenerIdUsuario();
     if (idUsuario) {
       entidad.usuarioRegistro = idUsuario;
     }
 
-    if (entidad instanceof BaseConNegocioEntity) {
+    // Las inmutables (decisión 188) se auditan igual que las de negocio al insertar; no tienen
+    // updates (los impide el trigger de solo inserción).
+    if (
+      entidad instanceof BaseConNegocioEntity ||
+      entidad instanceof BaseInmutableNegocioEntity
+    ) {
       const idNegocio = this.requestContext.obtenerIdNegocio();
       // Sin negocio en el contexto (registro público, seed, plataforma) manda el
       // valor de la entidad; si falta, lo rechaza el NOT NULL.

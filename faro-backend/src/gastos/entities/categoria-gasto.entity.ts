@@ -17,6 +17,10 @@ import { Negocio } from '@plataforma/entities/negocio.entity';
  * (`lower(nombre)`): vive en la migración y aquí va con `synchronize: false`.
  */
 @Entity('categoria_gasto')
+/** Destino de las FK compuestas del núcleo (decisión 169, D5). */
+@Index('uq_categoria_gasto_negocio', ['idCategoriaGasto', 'idNegocio'], {
+  unique: true,
+})
 @Index('uq_categoria_gasto_nombre', { synchronize: false })
 @Index('uq_categoria_gasto_cuenta', ['idCuenta'], { unique: true })
 export class CategoriaGasto extends BaseNegocioEntity {

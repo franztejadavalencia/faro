@@ -18,6 +18,8 @@ import { Negocio } from './negocio.entity';
  * El cierre y la reapertura (D11) llenan sus columnas.
  */
 @Entity('periodo')
+/** Destino de las FK compuestas del núcleo (decisión 169, D5). */
+@Index('uq_periodo_negocio', ['idPeriodo', 'idNegocio'], { unique: true })
 @Index('uq_periodo_mes', ['idNegocio', 'anio', 'mes'], { unique: true })
 @Check('ck_periodo_mes', `"mes" BETWEEN 1 AND 12`)
 @Check('ck_periodo_estado', `"estado" IN ('ABIERTO', 'CERRADO')`)

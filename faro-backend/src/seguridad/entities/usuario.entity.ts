@@ -19,6 +19,8 @@ import { Persona } from './persona.entity';
  * `synchronize: false` lo excluye del `migration:generate`).
  */
 @Entity('usuario')
+/** Destino de las FK compuestas del núcleo (decisión 169, D5). */
+@Index('uq_usuario_negocio', ['idUsuario', 'idNegocio'], { unique: true })
 @Index('uq_usuario_login', { synchronize: false })
 @Index('uq_usuario_persona', ['idPersona'], {
   unique: true,

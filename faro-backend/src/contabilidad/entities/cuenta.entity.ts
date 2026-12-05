@@ -25,6 +25,15 @@ const lista = (valores: readonly string[]) =>
  * §4). Los `CHECK` y el trigger de los asientos son de D3.
  */
 @Entity('cuenta')
+/**
+ * Destino de la FK de `asiento_detalle` (decisión 169, D5): la línea y su cuenta son del mismo
+ * negocio y la línea copia `usa_auxiliar_producto`, que así no cambia en una cuenta con movimientos.
+ */
+@Index(
+  'uq_cuenta_referencia',
+  ['idCuenta', 'idNegocio', 'usaAuxiliarProducto'],
+  { unique: true },
+)
 @Index('uq_cuenta_codigo', ['idNegocio', 'codigo'], { unique: true })
 @Index('uq_cuenta_codigo_sistema', ['idNegocio', 'codigoSistema'], {
   unique: true,

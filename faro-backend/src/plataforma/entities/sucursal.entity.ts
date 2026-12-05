@@ -16,6 +16,8 @@ import { Negocio } from './negocio.entity';
  * `synchronize: false`.
  */
 @Entity('sucursal')
+/** Destino de las FK compuestas del núcleo (decisión 169, D5). */
+@Index('uq_sucursal_negocio', ['idSucursal', 'idNegocio'], { unique: true })
 @Index('uq_sucursal_principal', ['idNegocio'], {
   unique: true,
   where: 'es_principal AND id_estado = 1',

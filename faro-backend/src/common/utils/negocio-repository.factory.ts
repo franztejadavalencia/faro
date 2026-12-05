@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager, EntityTarget } from 'typeorm';
-import { BaseConNegocioEntity } from '../entities/base-con-negocio.entity';
 import { RequestContextService } from '../services/request-context.service';
-import { NegocioRepository } from './negocio.repository';
+import { EntidadDeNegocio, NegocioRepository } from './negocio.repository';
 
 /**
  * Crea `NegocioRepository` sobre la conexión o, dentro de una transacción
@@ -17,7 +16,7 @@ export class NegocioRepositoryFactory {
     private readonly contexto: RequestContextService,
   ) {}
 
-  para<T extends BaseConNegocioEntity>(
+  para<T extends EntidadDeNegocio>(
     entidad: EntityTarget<T>,
     manager?: EntityManager,
   ): NegocioRepository<T> {

@@ -196,7 +196,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         B no lista, no obtiene ni referencia productos ni proveedores de A · cerrada 2026-12-05
         (decisiones 181 a 186; la FK compuesta de `proveedor` y `uq_persona_negocio` nacen aquí; sin
         `ver_costos`, pasa a D7; `/api/negocio/prorrateo-lineas`; persona jurídica)
-- [ ] D5 · Esquema del núcleo (decisión 166): `BaseInmutableNegocioEntity` y `NegocioRepository`
+- [x] D5 · Esquema del núcleo (decisión 166): `BaseInmutableNegocioEntity` y `NegocioRepository`
         para las tres bases (decisión 168); `uq_<tabla>_negocio` en `sucursal`,
         `usuario`, `periodo` y `categoria_gasto` (el de `persona` lo creó D4, decisión 181), y `uq_cuenta_referencia`; `existencia`, `lote`,
         `kardex_movimiento`, `ajuste_inventario`, `compra`, `venta` y `gasto` con sus detalles,
@@ -205,7 +205,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         cabeceras, decisión 174; `fn_asiento_cuadrado` diferido, decisión 171); entidades sin
         servicios (Opus) · `migration:generate` sin cambios; e2e de cada `CHECK`, de las FK
         compuestas entre dos negocios y de cada trigger; e2e del redondeo de
-        `ck_existencia_promedio` con un empate (valor 1,00 y cantidad 32 → 0,0313, decisión 179)
+        `ck_existencia_promedio` con un empate (valor 1,00 y cantidad 32 → 0,0313, decisión 179) ·
+        cerrada 2026-12-05 (decisiones 188 y 189; el subscriber audita la base inmutable;
+        `hayDocumentosDesde` completado aquí, ya no en D9 a D11)
 - [ ] D6 · Contabilidad: `desglosarImpuestos` con mayor resto (decisiones 172 y 173),
         constructores puros (spec §5.9) con `unirAsientos` (decisión 170),
         `AsientoService.registrar`, `revertir` (fecha de la decisión 55) y `delDocumento` (plan
@@ -233,7 +235,6 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         proveedor opcional, decisión 177), anulación solo sin salidas posteriores (decisión 56)
         (Opus) · e2e: compra General con factura (87/13), Simplificado (100); anulación OK y
         anulación rechazada tras una venta
-        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D10 · Ventas: venta del POS y venta manual resumida, costo PPP/PEPS, "no sin stock",
         comprobante interno, anulación (decisión 55), listado por día, mes y empleado
         (`venta.id_usuario`); la venta del POS con `claveEnvio` (decisión 119) (Opus) · e2e: un
@@ -242,11 +243,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         e2e: venta General (un asiento con venta y costo, decisión 170), Simplificado; venta sin
         stock rechazada; anulación repone stock y lotes exactos; anulación rechazada si su fecha
         caería en otro mes
-        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D11 · Gastos con asiento (con y sin factura) y "copiar recurrentes del mes anterior"
         (`es_recurrente`, `id_gasto_origen`) · e2e: gasto General con factura (87/13) y
         Simplificado; copia de recurrentes; copiar dos veces no duplica
-        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D12 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
         por producto, `cuadre.service` (spec §5.10; el stock valorado de un mes pasado sale del
         kardex) · e2e: tras compras, ventas, gastos y ajustes de prueba, las tres igualdades de

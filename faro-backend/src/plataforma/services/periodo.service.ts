@@ -34,6 +34,11 @@ export class PeriodoService {
    * nuevo y lo bloquea en modo compartido (`FOR SHARE`) hasta el fin de la
    * transacción: el cierre (D11) lo bloquea en exclusivo y espera.
    *
+   * Antes lee la fila del **negocio** con `FOR SHARE` (decisión 190): el cambio de régimen la
+   * bloquea en exclusivo, así que espera a los documentos en curso y un documento que llega
+   * durante el cambio espera y lee el régimen nuevo. Varios documentos a la vez no se bloquean
+   * entre sí.
+   *
    * 400 si la fecha es futura, anterior a `fecha_inicio` o de un mes igual o
    * anterior al último cerrado; 403 sin negocio en el contexto.
    */
@@ -42,9 +47,10 @@ export class PeriodoService {
     fecha: string,
   ): Promise<Periodo> {
     const idNegocio = idNegocioDelContexto(this.contexto);
-    const negocio = await manager
-      .getRepository(Negocio)
-      .findOneBy({ idNegocio });
+    const negocio = await manager.getRepository(Negocio).findOne({
+      where: { idNegocio },
+      lock: { mode: 'pessimistic_read' },
+    });
     if (!negocio) {
       throw new InternalServerErrorException(
         `El negocio ${idNegocio} del contexto no existe.`,

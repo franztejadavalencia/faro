@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
   Repository,
 } from 'typeorm';
+import { BaseInmutableNegocioEntity } from '../entities/base-inmutable-negocio.entity';
 import { BaseNegocioEntity } from '../entities/base-negocio.entity';
 import { RequestContextService } from '../services/request-context.service';
 import { NegocioRepository } from './negocio.repository';
@@ -19,6 +20,20 @@ class Articulo extends BaseNegocioEntity {
   @Column({ type: 'varchar' })
   nombre!: string;
 }
+
+/** Una fila inmutable de prueba (decisión 168): sin `id_estado`. */
+@Entity('movimiento_prueba')
+class Movimiento extends BaseInmutableNegocioEntity {
+  @PrimaryGeneratedColumn({ name: 'id_movimiento_prueba' })
+  idMovimiento!: number;
+}
+
+/** Metadata mínima: solo la usa la defensa de `requireActiveEntity`. */
+const metadataCon = (conIdEstado: boolean) => ({
+  name: conIdEstado ? 'Articulo' : 'Movimiento',
+  findColumnWithPropertyPath: (ruta: string) =>
+    ruta === 'idEstado' && conIdEstado ? {} : undefined,
+});
 
 function repositorioFalso() {
   const metodos = {
@@ -33,7 +48,10 @@ function repositorioFalso() {
   };
   return {
     metodos,
-    repositorio: metodos as unknown as Repository<Articulo>,
+    repositorio: {
+      ...metodos,
+      metadata: metadataCon(true),
+    } as unknown as Repository<Articulo>,
   };
 }
 
@@ -160,6 +178,40 @@ describe('NegocioRepository (métodos de lectura)', () => {
       expect(() => negocios.createQueryBuilder('a')).toThrow(
         ForbiddenException,
       );
+    });
+  });
+
+  describe('entidades inmutables (decisión 168)', () => {
+    it('el filtro por negocio vale igual', async () => {
+      const { metodos } = repositorioFalso();
+      const repositorio = {
+        ...metodos,
+        metadata: metadataCon(false),
+      } as unknown as Repository<Movimiento>;
+      const negocios = new NegocioRepository(repositorio, contexto);
+      await conContexto(7, () => negocios.find({ where: { idMovimiento: 1 } }));
+      expect(metodos.find).toHaveBeenCalledWith({
+        where: { idMovimiento: 1, idNegocio: 7 },
+      });
+    });
+
+    it('requireActiveEntity no se aplica: error antes de consultar', async () => {
+      const { metodos } = repositorioFalso();
+      const repositorio = {
+        ...metodos,
+        metadata: metadataCon(false),
+      } as unknown as Repository<Movimiento>;
+      // El tipo ya lo impide (`never`); el `as` simula un descuido.
+      const negocios = new NegocioRepository(
+        repositorio,
+        contexto,
+      ) as unknown as NegocioRepository<Articulo>;
+      await expect(
+        conContexto(7, () =>
+          negocios.requireActiveEntity({ idArticulo: 1 }, 'el movimiento'),
+        ),
+      ).rejects.toThrow('Movimiento no tiene id_estado');
+      expect(metodos.findOne).not.toHaveBeenCalled();
     });
   });
 

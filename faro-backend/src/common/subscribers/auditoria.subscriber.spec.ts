@@ -1,6 +1,7 @@
 import { DataSource, InsertEvent, UpdateEvent } from 'typeorm';
 import { BaseAnulableEntity } from '../entities/base-anulable.entity';
 import { BaseEntity } from '../entities/base.entity';
+import { BaseInmutableNegocioEntity } from '../entities/base-inmutable-negocio.entity';
 import { BaseNegocioEntity } from '../entities/base-negocio.entity';
 import { BaseNegocioOpcionalEntity } from '../entities/base-negocio-opcional.entity';
 import { NegocioIncorrectoError } from '../errors/negocio-incorrecto.error';
@@ -14,6 +15,7 @@ class Simple extends BaseEntity {}
 class DeNegocio extends BaseNegocioEntity {}
 class Anulable extends BaseAnulableEntity {}
 class Opcional extends BaseNegocioOpcionalEntity {}
+class Inmutable extends BaseInmutableNegocioEntity {}
 
 const metadata = { name: 'Prueba' };
 
@@ -102,6 +104,37 @@ describe('AuditoriaSubscriber', () => {
           subscriber.beforeInsert(insertar(e)),
         ),
       ).not.toThrow();
+      expect(e.idNegocio).toBe(8);
+    });
+  });
+
+  describe('beforeInsert de una entidad inmutable (decisión 188)', () => {
+    it('pone usuarioRegistro e idNegocio del contexto', () => {
+      const { subscriber, en } = armar();
+      const e = como(Inmutable);
+      en({ idUsuario: 5, idNegocio: 7 }, () =>
+        subscriber.beforeInsert(insertar(e)),
+      );
+      expect(e.usuarioRegistro).toBe(5);
+      expect(e.idNegocio).toBe(7);
+    });
+
+    it('rechaza una fila de otro negocio', () => {
+      const { subscriber, en } = armar();
+      const e = como(Inmutable, { idNegocio: 8 });
+      expect(() =>
+        en({ idUsuario: 5, idNegocio: 7 }, () =>
+          subscriber.beforeInsert(insertar(e)),
+        ),
+      ).toThrow(NegocioIncorrectoError);
+    });
+
+    it('sin negocio en el contexto respeta el de la entidad', () => {
+      const { subscriber, en } = armar();
+      const e = como(Inmutable, { idNegocio: 8 });
+      en({ idUsuario: 5, idNegocio: null }, () =>
+        subscriber.beforeInsert(insertar(e)),
+      );
       expect(e.idNegocio).toBe(8);
     });
   });

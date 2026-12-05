@@ -187,8 +187,8 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   vive en `plataforma/`.
 - **Todo documento** (D8 a D11) llama `PeriodoService.asegurarAbierto(manager, fecha)` como
   **primer paso** de su transacción: valida la fecha (no futura según `Reloj`, no antes de
-  `fecha_inicio`, mes posterior al último cerrado), crea el periodo si es un mes nuevo y lo
-  bloquea con `FOR SHARE`. Las reglas puras están en `plataforma/utils/fechas-periodo.ts`.
+  `fecha_inicio`, mes posterior al último cerrado), lee el **negocio** con `FOR SHARE` (el cambio de régimen
+  espera a los documentos en curso, decisión 190), crea el periodo si es un mes nuevo y lo bloquea con `FOR SHARE`. Las reglas puras están en `plataforma/utils/fechas-periodo.ts`.
 - El número del documento sale de `CorrelativoService.siguiente(manager, tipo)` (un `upsert` que
   bloquea la fila hasta el `COMMIT`), después de bloquear las existencias.
 - El régimen de un documento es `RegimenService.vigenteEn(fecha, manager)` (copiar su
@@ -214,8 +214,8 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   `codigo_sistema` (`CODIGOS_SISTEMA`), nunca por el código contable.
 - Una categoría de gasto se crea **solo** con `crearCategoriaGasto` (bloquea la agrupadora `5.2.1` y crea
   la subcuenta en la misma transacción).
-- **Cambio de régimen**: `RegimenService.cambiar`; `hayDocumentosDesde` (409) la completa cada tarea de
-  documentos de compra, venta y gasto (D9 a D11; los ajustes no dependen del régimen). Eventos nuevos de bitácora: `NEGOCIO_REGISTRADO`, `REGISTRO_RECHAZADO`,
+- **Cambio de régimen**: `RegimenService.cambiar`; `hayDocumentosDesde` (409) mira compras, ventas y gastos, también
+  anulados, con SQL (D5, decisión 189; los ajustes no dependen del régimen). Eventos nuevos de bitácora: `NEGOCIO_REGISTRADO`, `REGISTRO_RECHAZADO`,
   `CAMBIO_REGIMEN`.
 
 ## Catálogo (D4)
@@ -239,3 +239,21 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   `PersonaNuevaDto.tipo` admite `JURIDICA` (razón social, sin apellidos).
 - E2E: `test/utils/catalogo-de-prueba.ts` (`prepararCatalogo`) deja dos negocios, sus Dueños y un Empleado de A.
   En un e2e no se crean varios `request` a la vez (`ECONNREFUSED`): se encadenan con `await`.
+
+## Núcleo (D5)
+- Esquema: `architecture.md` §7 (decisiones 165 a 180, 188 y 189); migración `NucleoEsquema`. Entidades en
+  `inventario/`, `compras/`, `ventas/`, `gastos/` (`Gasto`) y `contabilidad/` (`Asiento`, `AsientoDetalle`).
+- **Tres bases**: cabeceras `BaseAnulableEntity`; `existencia` y `lote` `BaseNegocioEntity`; detalles, kardex y
+  asientos `BaseInmutableNegocioEntity` (sin `id_estado` ni columnas de modificación). **Las inmutables también se
+  insertan con `save()` sobre instancias** (`repositorio.create`): el subscriber pone `id_negocio` y
+  `usuario_registro` (decisión 188). `requireActiveEntity` no compila con ellas.
+- **Triggers** (la base, no solo el servicio): detalles, kardex y asientos rechazan `UPDATE`/`DELETE` (`23001`); una
+  cabecera solo admite `anularRegistro` (`23001` si cambia otra columna, se desanula o se borra); un asiento con menos
+  de 2 líneas o descuadrado falla **al `COMMIT`** con `P0001` (500). Todos responden 500. `TRUNCATE` no los dispara.
+- **Columnas**: `ColumnaMonto`, `ColumnaCosto`, `ColumnaCantidad` y `JoinColumnCompuesta` (`common/utils/columnas.ts`);
+  dominios en constantes (`MEDIOS_PAGO`, `TIPOS_AJUSTE`, `TIPOS_KARDEX`, `TIPOS_VENTA`, `TIPOS_ASIENTO`).
+- Una migración con muchas tablas: se generó el borrador con `migration:generate`, se revisó y se sumaron los triggers.
+  En un `String.replace` con texto de reemplazo, `$$` se vuelve `$`: los cuerpos `plpgsql` se pegan con una función.
+- E2E: `test/utils/nucleo-de-prueba.ts` inserta filas por SQL (`prepararNegocioNucleo`, `fila<Tabla>`, `asientoCuadrado`,
+  que va en su transacción por el cuadre diferido); `test/utils/controlador-nucleo-prueba.ts` escribe con sesión
+  (asiento por `save(create())`, `anularRegistro`). Un caso de `CHECK` viola **una** regla y compara la restricción.

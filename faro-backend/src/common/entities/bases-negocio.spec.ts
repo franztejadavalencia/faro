@@ -1,5 +1,7 @@
 import { getMetadataArgsStorage } from 'typeorm';
 import { BaseConNegocioEntity } from './base-con-negocio.entity';
+import { BaseEntity } from './base.entity';
+import { BaseInmutableNegocioEntity } from './base-inmutable-negocio.entity';
 import { BaseNegocioOpcionalEntity } from './base-negocio-opcional.entity';
 import { BaseNegocioEntity } from './base-negocio.entity';
 
@@ -25,6 +27,19 @@ describe('bases con negocio (decisión 81)', () => {
 
   it('la base común no declara la columna: ninguna subclase la redeclara', () => {
     expect(columnaIdNegocio(BaseConNegocioEntity)).toHaveLength(0);
+  });
+
+  it('BaseInmutableNegocioEntity: id_negocio, fecha_registro y usuario_registro, sin las de modificación ni id_estado (decisión 168)', () => {
+    const columnas = getMetadataArgsStorage()
+      .columns.filter((c) => c.target === BaseInmutableNegocioEntity)
+      .map((c) => c.options.name)
+      .sort();
+    expect(columnas).toEqual([
+      'fecha_registro',
+      'id_negocio',
+      'usuario_registro',
+    ]);
+    expect(BaseInmutableNegocioEntity.prototype).not.toBeInstanceOf(BaseEntity);
   });
 
   it('las dos bases concretas son BaseConNegocioEntity', () => {
