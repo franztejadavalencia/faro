@@ -257,3 +257,22 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/utils/nucleo-de-prueba.ts` inserta filas por SQL (`prepararNegocioNucleo`, `fila<Tabla>`, `asientoCuadrado`,
   que va en su transacción por el cuadre diferido); `test/utils/controlador-nucleo-prueba.ts` escribe con sesión
   (asiento por `save(create())`, `anularRegistro`). Un caso de `CHECK` viola **una** regla y compara la restricción.
+
+## Contabilidad (D6)
+- Reglas: `architecture.md` §8 (decisiones 170 a 173 y 191 a 193). `AsientoService` lo exporta `ContabilidadModule`.
+- **Un documento registra su asiento así**: `desglosarImpuestos` (con `tasasDelDocumento`) llena el desglose del
+  documento; el constructor puro (`asientoCompra`, `asientoVenta` + `asientoCostoVenta` con `unirAsientos`, `asientoGasto`,
+  `asientoAjuste`, `asientoInventarioInicial`) arma el `AsientoConstruido`; y `AsientoService.registrar(manager, { origen,
+  fecha, construido })` lo inserta **en la transacción del documento**. Un construido sin líneas (valor cero) no se
+  inserta: `registrar` devuelve `null` (decisión 191).
+- **Anular**: `delDocumento(manager, origen)` → `revertir(manager, { idAsiento, fecha })` con la fecha de la decisión 55
+  (en un gasto, la del original). Si `delDocumento` da `null`, el servicio del documento rearma su construido y, si tiene
+  líneas, lanza un `Error` (500): un `null` no esconde un documento con valor y sin asiento. La cabecera se bloquea antes
+  de calcular la fecha, para que dos anulaciones del mismo documento no lleguen al trigger.
+- **Nunca un código contable** (`1.1.4.01`) fuera de `PLAN_DE_CUENTAS_INICIAL`: los constructores usan `codigo_sistema`
+  (o el `id_cuenta` de la categoría de gasto) y una guarda en `constructores-asiento.spec.ts` lo vigila.
+- Errores: un asiento mal armado (`AsientoDescuadradoError`), una cuenta que falta o un auxiliar mal puesto son bugs →
+  500. Las reglas del usuario (fecha de la reversión, mes cerrado) → 400; revertir dos veces o una reversión → 409.
+- E2E: `test/utils/controlador-asiento-prueba.ts` llama al servicio con sesión (`lineasDto` pasa un construido al cuerpo).
+  Para dos transacciones a la vez, dos `QueryRunner` y `ejecutarConContexto`, esperando la espera en `pg_stat_activity`
+  (ver `test/asientos.e2e-spec.ts`). Un mes «cerrado» por `UPDATE` directo lleva también `fecha_cierre` (`ck_periodo_cierre`).

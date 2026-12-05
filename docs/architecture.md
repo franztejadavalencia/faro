@@ -790,7 +790,7 @@ recurrentes dos veces no duplica.
     `POST /:id/reactivar` en `/api/categorias-gasto` (permisos del módulo `categorias_gasto`).
   - La seed de cada negocio incluye las categorías por defecto de spec §5.8, cada una con su
     subcuenta: Alquileres, Sueldos, Servicios básicos, Impuesto régimen simplificado y Otros.
-- `asiento` (`BaseInmutableNegocioEntity`; esquema hecho en D5, servicio en D6):
+- `asiento` (`BaseInmutableNegocioEntity`; esquema hecho en D5, servicio hecho en D6, §8):
   - `numero` (correlativo `ASIENTO` continuo, decisión 142; `CHECK > 0`), `fecha`,
     `glosa varchar(300)` (la arma el constructor), `tipo` (`AUTOMATICO` | `REVERSION` | `MANUAL`)
     (decisión 35).
@@ -858,47 +858,73 @@ decisión 39).
   (C)**: `numero_factura` ya existe. **Alertas, proyección y equilibrio (P+)**: leen la foto y
   `existencia`.
 
-## 8. Servicio de asientos (spec §5.8–5.10; D6)
+## 8. Servicio de asientos (spec §5.8–5.10; hecho en D6)
 
-- **Desglose** (decisiones 172 y 173): `desglosarImpuestos(lineas, tasas)` en
-  `contabilidad/utils/impuestos.ts`, puro y con `Decimal`. Redondea el IVA y el IT **sobre el
-  total** y los reparte entre las líneas **por mayor resto** (cada línea recibe su valor truncado
-  y los centavos que faltan van a las de mayor fracción). Las tasas salen de
-  `regimen_tributario`; Simplificado o sin factura pasa tasas 0. D8 a D11 lo usan para llenar el
-  desglose del documento; los constructores lo reciben ya hecho.
+- **Desglose** (decisiones 172, 173 y 192): `desglosarImpuestos(lineas, tasas)` en
+  `contabilidad/utils/impuestos.ts`, puro y con `Decimal`. La base es `bruto − descuento` (el
+  impuesto está incluido en el precio). Redondea el IVA y el IT **sobre el total** y los reparte
+  entre las líneas **por mayor resto** (`repartirPorMayorResto`): cada línea recibe su valor
+  truncado y los centavos que faltan van, de a uno, a las de mayor fracción; a igual fracción, gana
+  el orden de la línea. Primero el IVA y después el IT, y se salta la línea a la que un centavo
+  dejaría `iva + it > base` (su centavo pasa a la siguiente): el neto nunca es negativo y ninguna
+  línea se aparta más de 1 centavo. Las tasas las da `tasasDelDocumento(operacion, regimen,
+  conFactura)` desde `regimen_tributario`: la venta usa las dos del régimen; la compra y el gasto,
+  IVA solo con factura y nunca IT. D9 a D11 lo usan para llenar el desglose del documento; los
+  constructores lo reciben ya hecho.
 - **Constructores puros** (`contabilidad/utils/constructores-asiento.ts`):
   `asientoInventarioInicial()`, `asientoCompra()`, `asientoVenta()`, `asientoCostoVenta()`,
-  `asientoGasto()`, `asientoAjuste()` (los dos signos), `unirAsientos()` (venta + costo en un
-  asiento, decisión 170) e `invertir()`.
-  - Reciben el documento (con sus líneas ya calculadas) y devuelven
-    `{ glosa, lineas: { cuenta: { codigoSistema } | { idCuenta }, idProducto?, debe, haber }[] }`
-    con `Decimal`. El medio de pago `EFECTIVO` va a `CAJA` y `BANCO` a `BANCOS`.
+  `asientoGasto()`, `asientoAjuste()` (los dos signos; no el `INICIAL`), `unirAsientos()` (venta
+  + costo en un asiento, con la glosa de la venta, decisión 170), `invertir()` y `glosaDeReversion()`.
+  - Reciben lo mínimo del documento ya calculado (`CompraParaAsiento`, `VentaParaAsiento`, …;
+    sin entidades) y devuelven un `AsientoConstruido`
+    `{ glosa, lineas: { cuenta: { codigoSistema } | { idCuenta }, idProducto, debe, haber }[] }`
+    (`contabilidad/types/asiento.types.ts`) con `Decimal`. El medio de pago `EFECTIVO` va a `CAJA`
+    y `BANCO` a `BANCOS`. La glosa se recorta a 300 caracteres.
+  - Los totales de la cabecera dan el lado de caja e impuestos y las líneas del documento el lado
+    con producto: un documento que no cuadra con sus líneas da un asiento descuadrado (500).
+  - Venta: Caja/Bancos `total_bruto − total_descuento` e IT [p] al debe; Ventas [p] `neto + it`,
+    débito fiscal e IT por pagar al haber, así `Ventas[i] − IT[i] = neto_i` (spec §5.10).
   - Sin acceso a base de datos ni a Nest: funciones puras.
   - Las líneas en cero se omiten; las de cuentas con auxiliar van una por línea del documento y
-    las demás, sumadas.
+    las demás, sumadas. **Un documento de valor cero da un asiento sin líneas** (decisión 191).
   - Unit tests con cada fila de spec §5.9 como caso (monto 100, costo 60), casos con centavos,
-    mayor resto con muchas líneas chicas y una guarda que falla si aparece un código contable.
-- **`AsientoService.registrar(manager, { origen, fecha, construido })`** recibe el
+    mayor resto con muchas líneas chicas, un test de propiedades con semilla y una guarda que falla
+    si aparece un código contable.
+- **`AsientoService.registrar(manager, { origen, fecha, construido })`**
+  (`contabilidad/services/asiento.service.ts`, exportado por `ContabilidadModule`) recibe el
   `EntityManager` de quien lo llama, toma el negocio del contexto y:
-  1. asegura el periodo de la fecha (`PeriodoService.asegurarAbierto`);
-  2. valida el asiento construido: al menos 2 líneas, un solo lado por línea, montos `> 0` con
-     escala ≤ 2 y Σ debe = Σ haber (con `Decimal`, exacto);
-  3. resuelve las cuentas por `codigo_sistema` (o `id_cuenta` para gastos) dentro del negocio, en
-     una consulta;
-  4. valida que haya producto **si y solo si** la cuenta usa auxiliar;
-  5. toma el correlativo `ASIENTO` e inserta asiento y detalle con `save(repositorio.create(...))`
+  1. asegura el periodo de la fecha (`PeriodoService.asegurarAbierto`; en un documento repite
+     bloqueos que la transacción ya tiene);
+  2. si el construido **no tiene líneas**, devuelve `null` y no inserta nada (decisión 191);
+  3. valida el asiento construido (`validarAsientoConstruido`, `contabilidad/utils/reglas-asiento.ts`):
+     al menos 2 líneas, un solo lado por línea, montos `> 0` con escala ≤ 2 y Σ debe = Σ haber
+     (con `Decimal`, exacto); si no, `AsientoDescuadradoError`;
+  4. resuelve las cuentas por `codigo_sistema` (o `id_cuenta` para gastos) dentro del negocio, en
+     una consulta, solo activas y **sin hijas** (no se asienta en la agrupadora `5.2.1`);
+  5. valida que haya producto **si y solo si** la cuenta usa auxiliar;
+  6. toma el correlativo `ASIENTO` e inserta asiento y detalle con `save(repositorio.create(...))`
      (el subscriber pone `id_negocio` y `usuario_registro`, decisión 188).
 
   Si algo falla, lanza error y la transacción revierte todo, documento incluido. Un descuadre
-  lanza `AsientoDescuadradoError` (→ 500, §10); la base lo repite al `COMMIT` (decisión 171).
-- **`AsientoService.revertir(manager, { idAsiento, fecha, glosa? })`** bloquea el original
-  (`FOR UPDATE`), rechaza revertir una `REVERSION` y uno ya revertido (409; la última barrera es
-  `uq_asiento_revertido`) y arma el asiento inverso (debe ↔ haber) con `tipo = REVERSION`, el
-  mismo documento e `id_asiento_revertido`. La `fecha` es la de la anulación (§7 Inventario,
-  decisión 55): no anterior a la del original y en el mismo mes (si no, 400). Para un gasto es la
-  del original. El periodo de esa fecha debe estar abierto.
+  lanza `AsientoDescuadradoError`, y una cuenta que falta o un auxiliar mal puesto, un `Error`
+  (→ 500, §10: son bugs del documento); la base repite el cuadre al `COMMIT` (decisión 171).
+- **`AsientoService.revertir(manager, { idAsiento, fecha, glosa? })`**, con el orden de bloqueos de
+  §9 (decisión 193):
+  1. lee el original **sin bloqueo** (sus columnas no cambian nunca; 404 si es de otro negocio) y
+     rechaza una `REVERSION` (409);
+  2. valida la `fecha` de la anulación (§7 Inventario, decisión 55, `errorDeFechaReversion`): no
+     anterior a la del original y en el mismo mes (si no, 400). Para un gasto es la del original;
+  3. `asegurarAbierto(fecha)`: negocio y periodo `FOR SHARE` (400 si el mes está cerrado);
+  4. bloquea el original (`FOR UPDATE`), en el lugar del paso 5 de §9;
+  5. con la fila bloqueada, 409 si ya tiene reversión (la última barrera es `uq_asiento_revertido`);
+  6. inserta el asiento inverso (debe ↔ haber, con la cuenta, la copia del auxiliar y el producto
+     del original) con `tipo = REVERSION`, el mismo documento, `id_asiento_revertido`, su
+     correlativo y la glosa `Reversión del asiento N° X · <glosa original>`.
 - **`AsientoService.delDocumento(manager, origen)`** devuelve el asiento `AUTOMATICO` del
-  documento, para que la anulación sepa qué revertir.
+  documento, sin bloqueo, para que la anulación sepa qué revertir, o `null` si no tiene (valor
+  cero, decisión 191). **Regla para D8 a D11**: al anular, un `null` no debe esconder un bug; el
+  servicio del documento vuelve a armar su construido desde el documento y, si tiene líneas, lanza
+  un `Error` (500).
 - **Control de cuadre (spec §5.10)**: consultas SQL en `contabilidad/services/cuadre.service.ts`
   (D12) que reciben `idNegocio` y periodo. El stock valorado de un mes pasado sale de la última
   fila del kardex con `fecha <=` fin de mes, por producto y sucursal. Las usan el cierre de mes
@@ -925,7 +951,8 @@ decisión 39).
   3. Tomar el correlativo del documento (`upsert` que bloquea la fila, decisión 142) y guardar
      el documento.
   4. Registrar el kardex (y lotes en PEPS) y actualizar `existencia`.
-  5. Registrar el asiento (que toma su propio correlativo).
+  5. Registrar el asiento (que toma su propio correlativo). Al anular, `AsientoService.revertir`
+     bloquea aquí el asiento original (`FOR UPDATE`), después del negocio y el periodo (decisión 193).
 - Anular = mismos pasos: calcular la fecha de la anulación con las `existencia` ya bloqueadas
   (§7 Inventario, decisión 55) y asegurar su periodo, marcar anulado
   (`anularRegistro(manager, …)`), revertir el kardex con los mismos costos y con esa fecha, y

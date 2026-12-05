@@ -208,13 +208,14 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         `ck_existencia_promedio` con un empate (valor 1,00 y cantidad 32 → 0,0313, decisión 179) ·
         cerrada 2026-12-05 (decisiones 188 y 189; el subscriber audita la base inmutable;
         `hayDocumentosDesde` completado aquí, ya no en D9 a D11)
-- [ ] D6 · Contabilidad: `desglosarImpuestos` con mayor resto (decisiones 172 y 173),
+- [x] D6 · Contabilidad: `desglosarImpuestos` con mayor resto (decisiones 172 y 173),
         constructores puros (spec §5.9) con `unirAsientos` (decisión 170),
         `AsientoService.registrar`, `revertir` (fecha de la decisión 55) y `delDocumento` (plan
         en `docs/revisiones/D3.md` §9) (Opus) · unit: cada fila de spec §5.9 + casos con
         centavos + mayor resto con muchas líneas chicas; e2e: el trigger rechaza UPDATE/DELETE;
         un asiento descuadrado → 500 y no queda nada; un asiento se revierte una sola vez;
-        aislamiento A/B
+        aislamiento A/B · cerrada 2026-12-05 (decisiones 191 a 193: un documento de valor cero no
+        tiene asiento, el mayor resto nunca deja un neto negativo, `revertir` con el orden de §9)
 - [ ] D7 · Inventario núcleo: `valuacion.ts` puro PPP/PEPS (decisión 58) y el servicio de
         `existencia` (con `fecha_ultimo_movimiento`), `lote` y `kardex_movimiento`; regla de orden
         por producto y sucursal (decisión 54); **`ver_costos`** (decisión 182): el catálogo de
@@ -227,7 +228,11 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         (decisiones 55 y 56); kardex por producto y stock valorado con aviso de mínimo; el
         inicial en tandas, y un producto una sola vez en un inicial vigente (decisión 178);
         incluye `conUsuarioAnulacion` contra `persona`/`usuario`, con un solo `IN` (no se portó
-        en B2) (Opus) ·
+        en B2); la anulación bloquea la cabecera antes de calcular su fecha, y un `null` de
+        `delDocumento` se comprueba rearmando el construido (decisión 191; vale también para D9 a
+        D11); el documento rechaza con su propio 400 una fecha de anulación fuera del mes antes de
+        llamar a `revertir` (el mensaje de `errorDeFechaReversion` sugiere un ajuste de
+        inventario, que no sirve en una venta; revisión del cierre de D6) (Opus) ·
         e2e: inventario inicial → asiento Inventario/Capital con fecha `fecha_inicio`; dos
         iniciales en tandas; el mismo producto en un segundo inicial vigente → 400; merma y
         sobrante; anulación con asiento inverso; kardex con saldos correctos
