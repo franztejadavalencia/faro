@@ -25,9 +25,10 @@ Se fijan **exactas**, sin `^` ni `~`, con `save-exact=true` en el `.npmrc` de ca
 | @nestjs/cli | 11.0.24 (trae su propio `typescript` 5.9.3 anidado; `nest build` usa el 5.6.3 del proyecto porque resuelve desde `process.cwd()`) |
 | @nestjs/typeorm | 11.0.3 |
 | @nestjs/jwt | **11.0.2** (instalada en B4; con `jsonwebtoken` 9.0.3). No 12.x: desde 12.0.0 es solo ESM y Jest 29 no la carga (decisión 86). Sin `@nestjs/passport` |
+| @nestjs/throttler | **6.8.0** (D2, decisión 158): sin dependencias, CommonJS (carga con Jest 29), admite Nest 11; `npm audit --omit=dev` en 0. Solo en `POST /api/registro` |
 | @nestjs/swagger | **11.4.8** (B8, decisión 111: `js-yaml` 5.5.0) |
 | @nestjs/config | 4.0.4 |
-| typeorm | **0.3.31** (SIAP: 0.3.20). Parche de seguridad del mismo minor (decisión 74, B2): cierra la inyección SQL en `repository.save`/`update` y en `migration:generate`. Desde 0.3.23, `update({}, …)` y `delete({})` con criterio vacío lanzan error. Con `overrides` `{ "typeorm": { "glob": "14.0.6" } }` en `package.json` (B8, decisión 112): 0.3.31 es el último 0.3.x y pide `glob ^10.5.0`, sin parche para GHSA-3g3m-2fjr-6pw4 ni para su `minimatch` 9 (GHSA-g3hv-75wg-m249). Se quita en cuanto `typeorm` acepte una versión corregida |
+| typeorm | **0.3.31** (SIAP: 0.3.20). Parche de seguridad del mismo minor (decisión 74, B2): cierra la inyección SQL en `repository.save`/`update` y en `migration:generate`. Desde 0.3.23, `update({}, …)` y `delete({})` con criterio vacío lanzan error. Con `overrides` `{ "typeorm": { "glob": "14.0.6" } }` en `package.json` (B8, decisión 112); su `minimatch` queda en 11.0.10 (parche de la decisión 164, GHSA-3924-r96c-gp9w): 0.3.31 es el último 0.3.x y pide `glob ^10.5.0`, sin parche para GHSA-3g3m-2fjr-6pw4 ni para su `minimatch` 9 (GHSA-g3hv-75wg-m249). Se quita en cuanto `typeorm` acepte una versión corregida |
 | pg | 8.13.0 |
 | class-validator / class-transformer | 0.14.1 / 0.5.1 |
 | bcrypt / @types/bcrypt | **6.0.0** / 6.0.0 (SIAP: 5.1.1; decisión 80). Instaladas en B3. 6.0.0 trae binarios precompilados (incluye `win32-x64`) y deja `@mapbox/node-pre-gyp`, cuya `tar` vulnerable dejaba 5 hallazgos (1 crítica) en `npm audit`; mismo formato `$2b$`, así que los hashes son compatibles con SIAP. Costo 12 (`seguridad/constants/clave.constants.ts`) |
@@ -112,7 +113,13 @@ tarea que lo instala.
   el `debe_cambiar_clave = true` de `production` solo está probado por el e2e. Antes de desplegar:
   una variante compilada (`dist/…/seed-admin.js`, entidades de `dist/`) que respete el
   `NODE_ENV` del servidor.
-- **Pendiente para el despliegue: límite de peticiones por IP** (decisión 92). El bloqueo por
+- **Límite del registro hecho en D2** (decisión 158): `@nestjs/throttler` con el `ThrottlerGuard` solo en
+  `RegistroController` (no global, para no afectar el login ni el bloqueo por cuenta). `REGISTRO_LIMITE`
+  (5) y `REGISTRO_VENTANA_SEGUNDOS` (3600) en `.env`; la IP depende de `TRUST_PROXY` (decisión 51). El
+  almacenamiento es **en memoria**: vale para **una sola instancia** del API; con varias, el límite
+  debe ir en el proxy o en un almacén compartido.
+- **Pendiente para el despliegue: límite de peticiones por IP** (decisión 92) en `POST /api/auth/*` y en las
+  rutas inexistentes; el del registro ya está. El bloqueo por
   cuenta (decisión 53) no frena probar una clave común contra muchas cuentas (password
   spraying; OWASP Authentication Cheat Sheet, ASVS V2.2.1). Antes de publicar: `limit_req` del
   proxy (nginx) o `@nestjs/throttler` sobre `POST /api/auth/*`. Con un proxy delante, la IP real
@@ -634,6 +641,11 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   `naturaleza` (deudora | acreedora), `usa_auxiliar_producto`, `codigo_sistema` (nullable;
   único por negocio) e `id_cuenta_padre`. Se crea por negocio desde la seed (spec §5.8); solo
   lectura en la preliminar, con la excepción de las subcuentas de gasto que siguen.
+  **Hecha en D2** (migración `RegistroPlanCuentas`, decisión 156): `tipo` y `naturaleza` en mayúsculas con
+  `CHECK`, único `(id_negocio, codigo)` y único parcial `(id_negocio, codigo_sistema)`. Se siembra con
+  `crearPlanDeCuentasInicial` (`contabilidad/utils/plan-inicial.ts`, datos en
+  `contabilidad/constants/plan-cuentas.constants.ts`): las 12 hojas de spec §5.8 más la agrupadora `5.2.1`
+  (`codigo_sistema` `GASTOS_OPERACION`, decisión 157). Los `CHECK` y el trigger de los asientos son de D3.
 - `categoria_gasto (id_negocio, nombre, id_cuenta)` (spec §4.3) (decisión 40):
   - Crear una categoría crea, **en la misma transacción**, su subcuenta `5.2.1.NN` (el siguiente
     número bajo la cuenta padre 5.2.1 del negocio, tomado con bloqueo sobre la cuenta padre) y la
@@ -641,6 +653,10 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     `codigo_sistema`.
   - Desactivar la categoría (`id_estado = 0`) no borra ni desactiva la cuenta: sus asientos
     siguen apuntando a ella.
+  - **Hecho en D2** (decisión 162): `crearCategoriaGasto(manager, idNegocio, nombre)` en
+    `gastos/utils/categorias-gasto.ts` (bloqueo `FOR UPDATE` de la agrupadora, tope 99, nombre único entre las
+    activas con 409) y los endpoints `GET`, `POST`, `PATCH /:id`, `DELETE /:id` (desactiva) y
+    `POST /:id/reactivar` en `/api/categorias-gasto` (permisos del módulo `categorias_gasto`).
   - La seed de cada negocio incluye las categorías por defecto de spec §5.8, cada una con su
     subcuenta: Alquileres, Sueldos, Servicios básicos, Impuesto régimen simplificado y Otros.
 - `asiento`:
@@ -981,7 +997,19 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   subcuentas 5.2.1.xx (§7), los roles Dueño (fijo) y Empleado con sus permisos, la `persona` y
   el usuario del dueño (su correo como `usuario`), los correlativos y el primer periodo (mes de
   `fecha_inicio`, abierto). El inventario inicial se carga después como ajuste `INICIAL` con
-  fecha `fecha_inicio`.
+  fecha `fecha_inicio`. **Hecho en D2** (decisiones 158 a 160):
+  - Cuerpo `{ negocio: { nombre, nit?, metodoValuacion, regimen, fechaInicio }, dueno: { nombre, paterno?,
+    materno?, correo, clave } }`. El correo se normaliza (sin espacios, en minúsculas) y es el login; la clave
+    la elige el dueño (`errorDeClave`) y el usuario nace con `debe_cambiar_clave = false`. Sin verificar el
+    correo ni activar la 2FA.
+  - Responde **201 sin sesión** `{ idNegocio, usuario }`: el dueño entra por `POST /api/auth/login`.
+  - **No revela si un correo existe**: un correo repetido (también la carrera de dos registros, `23505` en
+    `uq_usuario_login`) da siempre 409 «No se pudo completar el registro con esos datos.»; el motivo va a
+    la bitácora de plataforma (`REGISTRO_RECHAZADO`, correo truncado, sin clave). `hashearClave` corre
+    **antes** de consultar el correo para que el tiempo de respuesta no lo delate.
+  - Bitácora: `NEGOCIO_REGISTRADO` (actor: el dueño, en la bitácora del negocio). Límite por IP: §2.
+  - `RegistroService.registrar(datos, { debeCambiarClave })` recibe datos ya validados: el controlador valida
+    el DTO y `seed:dueno` lo reutiliza (decisión 163).
 - **Datos del negocio** (D1, decisión 144), con el negocio del contexto (403 sin él):
   - `GET /api/negocio` (`negocio.ver`): `idNegocio`, `nombre`, `nit`, `metodoValuacion`,
     `criterioProrrateo`, `fechaInicio` y `regimenVigente` (`codigo`, `nombre`, `factura`,
@@ -989,6 +1017,12 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   - `PATCH /api/negocio` (`negocio.editar`): solo `nombre`, `nit` (5 a 20 dígitos o `null`) y
     `criterioProrrateo`; enviar `metodoValuacion` o `fechaInicio` da 400 (son fijos).
   - `GET /api/regimenes-tributarios` (`@SoloAutenticado()`): el catálogo, con las mismas tasas.
+  - **Cambio de régimen** (D2, decisión 161): `POST /api/negocio/regimen` (`negocio.editar`) con
+    `{ regimen, fechaDesde }` y `GET /api/negocio/regimenes` (`negocio.ver`, historial del más reciente al
+    primero). `fechaDesde` es el día 1 de un mes **abierto**, sin pasar del mes actual, posterior al último
+    mes cerrado y al último cambio, y el régimen debe ser distinto del que rige (400); con documentos desde
+    esa fecha, 409 (`RegimenService.hayDocumentosDesde`, hoy `false`: D6 a D9 la completan). Bloquea la fila
+    del negocio, **no recalcula** documentos emitidos y deja `CAMBIO_REGIMEN` en la bitácora.
 
 ## 12. Tema Material 3 + Tailwind (decisiones 5 y 23)
 

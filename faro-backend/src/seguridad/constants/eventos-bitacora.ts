@@ -37,10 +37,24 @@ export const EVENTOS_BITACORA = {
   ROL_CREADO: 'ROL_CREADO',
   ROL_ACTUALIZADO: 'ROL_ACTUALIZADO',
   ROL_ELIMINADO: 'ROL_ELIMINADO',
+  /** Un dueño se registró (D2): negocio y usuario nuevos; `detalle.idNegocio`. */
+  NEGOCIO_REGISTRADO: 'NEGOCIO_REGISTRADO',
+  /**
+   * El registro público se rechazó (D2, B1). `detalle.motivo` con un `MOTIVOS_REGISTRO_RECHAZADO` y
+   * el correo truncado a `MAX_USUARIO_EN_BITACORA`, en la bitácora de **plataforma**. Nunca la
+   * clave.
+   */
+  REGISTRO_RECHAZADO: 'REGISTRO_RECHAZADO',
+  /** El régimen tributario cambió desde una fecha (D2): anterior, nuevo y `fechaDesde`. */
+  CAMBIO_REGIMEN: 'CAMBIO_REGIMEN',
 } as const;
 
 export type EventoBitacora =
   (typeof EVENTOS_BITACORA)[keyof typeof EVENTOS_BITACORA];
+
+export const MOTIVOS_REGISTRO_RECHAZADO = {
+  CORREO_EXISTENTE: 'CORREO_EXISTENTE',
+} as const;
 
 export const MOTIVOS_LOGIN_FALLIDO = {
   USUARIO_INEXISTENTE: 'USUARIO_INEXISTENTE',

@@ -102,6 +102,23 @@ export class VariablesEntorno {
   TRUST_PROXY?: string;
 
   /**
+   * Límite de `POST /api/registro` por IP (D2, decisión 92): pedidos por ventana. La IP depende de
+   * `TRUST_PROXY`. El almacenamiento es en memoria: vale para una sola instancia.
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  REGISTRO_LIMITE: number = 5;
+
+  /** Ventana del límite del registro, en segundos. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  REGISTRO_VENTANA_SEGUNDOS: number = 3600;
+
+  /**
    * Admin de plataforma (`npm run seed:admin`). Opcionales para la app: solo las
    * exige el seed. En producción se borra `ADMIN_CLAVE` del `.env` tras sembrar.
    */

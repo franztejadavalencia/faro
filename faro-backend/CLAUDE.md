@@ -32,8 +32,9 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - **Claves**: longitud con `errorDeClave()` (mín. 8 caracteres, máx. 72 **bytes**) y hash con
   `hashearClave()` (`@seguridad/utils/clave`, bcrypt costo 12); B4 y B7 reutilizan ambas.
 - **Seed del admin de plataforma**: `npm run seed:admin` (idempotente, lee `ADMIN_*` del `.env`).
-- **Dueño de desarrollo**: `npm run seed:dueno` (decisión 154): negocio completo y usuario `dueno` con clave
-  temporal al azar que se muestra una sola vez. Solo con `NODE_ENV=development`; idempotente.
+- **Dueño de desarrollo**: `npm run seed:dueno` (decisiones 154 y 163): negocio completo (por `RegistroService`) y
+  usuario `dueno` con clave temporal al azar que se muestra una sola vez. Solo con `NODE_ENV=development`;
+  idempotente. Un `dueno` anterior a D2 no tiene plan: se borra a mano y se vuelve a correr.
 - **`.env.test` nunca apunta a `faro_dev`**: el setup de los e2e exige que `DB_NAME` termine en
   `_test`. Credenciales reales solo en los `.env.*` ignorados; `.env.example` es la plantilla.
 - Una variable nueva de `.env` va a `src/config/env.validation.ts`, a `.env.example` y a
@@ -199,3 +200,20 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   `crearApp(extras, { reloj: new RelojFijo('AAAA-MM-DD') })` fija el reloj; el documento de
   prueba es `test/utils/controlador-documento-prueba.ts`. Un mes «cerrado» se marca con un
   `UPDATE` directo hasta D11. `regimen_tributario` está en `TABLAS_DE_CATALOGO`.
+
+## Registro, plan de cuentas y régimen (D2)
+- Contrato y reglas: `architecture.md` §7 y §11 (decisiones 156 a 163).
+- **`POST /api/registro`** (`@Publico()`, `RegistroService`): una transacción; recibe datos ya validados
+  y `{ debeCambiarClave }`. **No revela si un correo existe**: 409 genérico siempre y el motivo en la
+  bitácora de plataforma (`REGISTRO_RECHAZADO`); `hashearClave` va antes de consultar el correo.
+  `ThrottlerGuard` solo en este controlador (`REGISTRO_LIMITE`, `REGISTRO_VENTANA_SEGUNDOS`).
+- `ConfigModule.forRoot` valida el entorno **al cargar `AppModule`**: un e2e que cambie una variable de
+  `.env` la fija antes y carga `crearApp` con `await import` (ver `test/registro-limite.e2e-spec.ts`).
+- El plan de cuentas y las categorías de un negocio nuevo: `crearPlanDeCuentasInicial` y
+  `crearCategoriasGastoIniciales` (los mismos que usa `crearNegocioDePrueba`). Las cuentas se resuelven por
+  `codigo_sistema` (`CODIGOS_SISTEMA`), nunca por el código contable.
+- Una categoría de gasto se crea **solo** con `crearCategoriaGasto` (bloquea la agrupadora `5.2.1` y crea
+  la subcuenta en la misma transacción).
+- **Cambio de régimen**: `RegimenService.cambiar`; `hayDocumentosDesde` (409) la completa cada tarea de
+  documentos (D6 a D9). Eventos nuevos de bitácora: `NEGOCIO_REGISTRADO`, `REGISTRO_RECHAZADO`,
+  `CAMBIO_REGIMEN`.

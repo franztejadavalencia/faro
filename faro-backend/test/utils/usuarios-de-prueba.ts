@@ -1,6 +1,8 @@
 import { randomBytes } from 'crypto';
 import { DataSource } from 'typeorm';
 import { fechaDe } from '../../src/common/utils/date.utils';
+import { crearPlanDeCuentasInicial } from '../../src/contabilidad/utils/plan-inicial';
+import { crearCategoriasGastoIniciales } from '../../src/gastos/utils/categorias-gasto';
 import type {
   CodigoRegimen,
   MetodoValuacion,
@@ -64,9 +66,10 @@ let secuencia = 0;
 export const claveAleatoria = (): string => randomBytes(12).toString('hex');
 
 /**
- * Negocio como lo dejará el registro (D2): con su sucursal principal, el
- * régimen inicial desde `fecha_inicio`, el primer periodo abierto y los
- * correlativos, con las funciones de `plataforma/utils/negocio-inicial.ts`.
+ * Negocio como lo deja el registro (D2): con su sucursal principal, el
+ * régimen inicial desde `fecha_inicio`, el primer periodo abierto, los
+ * correlativos, el plan de cuentas y las categorías de gasto, con las funciones de
+ * `plataforma/utils/negocio-inicial.ts`, `plan-inicial.ts` y `categorias-gasto.ts`.
  * `fechaInicio` por defecto: el día 1 del mes actual en La Paz (hora real).
  */
 export async function crearNegocioDePrueba(
@@ -98,6 +101,8 @@ export async function crearNegocioDePrueba(
     );
     await crearPeriodoInicial(manager, negocio.idNegocio, fechaInicio);
     await crearCorrelativosIniciales(manager, negocio.idNegocio);
+    await crearPlanDeCuentasInicial(manager, negocio.idNegocio);
+    await crearCategoriasGastoIniciales(manager, negocio.idNegocio);
     return negocio;
   });
 }

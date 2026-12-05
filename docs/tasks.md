@@ -178,12 +178,14 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         2026-11-22 (decisiones 140 a 147; piso por el último mes cerrado, correlativo por `upsert`,
         `GET`/`PATCH /api/negocio` y catálogo de regímenes; inicialización en
         `plataforma/utils/negocio-inicial.ts` para D2)
-- [ ] D2 · Plan de cuentas semilla (spec §5.8) + `categoria_gasto` con subcuenta `5.2.1.NN` +
+- [x] D2 · Plan de cuentas semilla (spec §5.8) + `categoria_gasto` con subcuenta `5.2.1.NN` +
         `POST /api/registro` en una transacción (con `fecha_inicio`) + cambio de régimen (día 1
         de mes abierto, bitácora) · e2e: el registro crea negocio, sucursal, régimen, plan,
         categorías, roles, persona, usuario, correlativos y primer periodo (mes de
-        `fecha_inicio`); si algo falla no queda nada
-- [ ] D3 · Contabilidad núcleo: `cuenta`, `asiento`, `asiento_detalle`, CHECKs y trigger de
+        `fecha_inicio`); si algo falla no queda nada · cerrada 2026-11-29 (decisiones 156 a 163;
+        `cuenta` y `categoria_gasto` nacen aquí, endpoints de categorías, `@nestjs/throttler` solo en
+        `/registro`, registro sin revelar correos, `seed:dueno` por `RegistroService`)
+- [ ] D3 · Contabilidad núcleo (la tabla `cuenta` ya la creó D2, decisión 156): `asiento`, `asiento_detalle`, CHECKs y trigger de
         inmutabilidad, constructores puros (spec §5.9), `AsientoService.registrar` y `revertir`
         (fecha de la decisión 55) (Opus) · unit: cada fila de spec §5.9 + casos con centavos;
         e2e: el trigger rechaza UPDATE/DELETE; un asiento descuadrado → 500 y no queda nada
@@ -202,9 +204,11 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         (Opus) ·
         e2e: inventario inicial → asiento Inventario/Capital con fecha `fecha_inicio`; merma y
         sobrante; anulación con asiento inverso; kardex con saldos correctos
+        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D7 · Compras con kardex y asiento (con y sin factura, por régimen, medio de pago),
         anulación solo sin salidas posteriores (decisión 56) (Opus) · e2e: compra General con
         factura (87/13), Simplificado (100); anulación OK y anulación rechazada tras una venta
+        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D8 · Ventas: venta del POS y venta manual resumida, costo PPP/PEPS, "no sin stock",
         comprobante interno, anulación (decisión 55), listado por día, mes y empleado; la venta
         del POS con `claveEnvio` (decisión 119) (Opus) · e2e: un reenvío con la misma clave
@@ -212,8 +216,10 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         e2e: venta General (asientos de venta y de costo), Simplificado; venta sin stock
         rechazada; anulación repone stock y lotes exactos; anulación rechazada si su fecha
         caería en otro mes
+        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D9 · Gastos con asiento (con y sin factura) y "copiar recurrentes del mes anterior" ·
         e2e: gasto General con factura (87/13) y Simplificado; copia de recurrentes
+        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
 - [ ] D10 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
         por producto, `cuadre.service` (spec §5.10) · e2e: tras compras, ventas, gastos y
         ajustes de prueba, las tres igualdades de §5.10 se cumplen

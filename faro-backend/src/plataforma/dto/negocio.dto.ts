@@ -88,3 +88,18 @@ export class ActualizarNegocioDto {
   @ApiProperty({ enum: CRITERIOS_PRORRATEO, required: false })
   criterioProrrateo?: CriterioProrrateo;
 }
+
+/** `POST /api/negocio/regimen`: el régimen rige desde el día 1 de un mes abierto (decisión 15). */
+export class CambiarRegimenDto {
+  @ApiProperty({ enum: CODIGOS_REGIMEN })
+  @IsIn(CODIGOS_REGIMEN)
+  regimen!: CodigoRegimen;
+
+  /** Día 1 de un mes abierto, sin pasar del mes actual (`AAAA-MM-DD`). */
+  @ApiProperty({ example: '2026-12-01' })
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'La fecha debe tener el formato AAAA-MM-DD.',
+  })
+  fechaDesde!: string;
+}
