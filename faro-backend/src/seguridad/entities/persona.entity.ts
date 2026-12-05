@@ -22,6 +22,8 @@ export type TipoDocumento = (typeof TIPOS_DOCUMENTO)[number];
  * negocio.
  */
 @Entity('persona')
+/** Destino de la FK compuesta de `proveedor` (decisión 169). */
+@Index('uq_persona_negocio', ['idPersona', 'idNegocio'], { unique: true })
 @Index('uq_persona_documento', ['idNegocio', 'tipoDocumento', 'documento'], {
   unique: true,
   where: 'documento IS NOT NULL AND id_estado = 1',

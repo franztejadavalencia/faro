@@ -5,6 +5,7 @@ import { validarEntorno, VariablesEntorno } from './config/env.validation';
 import { opcionesTypeOrm } from '@database/typeorm.config';
 import { CommonModule } from './common/common.module';
 import { SaludModule } from './salud/salud.module';
+import { CatalogoModule } from '@catalogo/catalogo.module';
 import { ContabilidadModule } from '@contabilidad/contabilidad.module';
 import { GastosModule } from '@gastos/gastos.module';
 import { PlataformaModule } from '@plataforma/plataforma.module';
@@ -35,6 +36,7 @@ import { UsuarioModule } from '@seguridad/usuario/usuario.module';
     CommonModule,
     SaludModule,
     PlataformaModule,
+    CatalogoModule,
     ContabilidadModule,
     GastosModule,
     SeguridadModule,

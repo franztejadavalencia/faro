@@ -217,3 +217,25 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - **Cambio de régimen**: `RegimenService.cambiar`; `hayDocumentosDesde` (409) la completa cada tarea de
   documentos de compra, venta y gasto (D9 a D11; los ajustes no dependen del régimen). Eventos nuevos de bitácora: `NEGOCIO_REGISTRADO`, `REGISTRO_RECHAZADO`,
   `CAMBIO_REGIMEN`.
+
+## Catálogo (D4)
+- Contrato y reglas: `architecture.md` §7 Catálogo (decisiones 181 a 186). Todo vive en `catalogo/`
+  (`linea`, `producto`, `proveedor`, `prorrateo_linea`).
+- **FK compuestas** (decisión 169): `@JoinColumn([...])` con las dos columnas, **el nombre de la FK en cada
+  elemento** (no en un segundo argumento). Destino: `@Index('uq_<tabla>_negocio', [id, 'idNegocio'], { unique: true })`.
+  Un e2e inserta por SQL una fila que apunta a otro negocio y espera `23503`.
+- **Un alta con `save()` va con `repositorio.create({...})`**: `AuditoriaSubscriber` solo pone `id_negocio` y
+  `usuario_registro` en instancias de entidad; un objeto plano da `id_negocio` nulo (500). **Un update con
+  `save()` va sobre una instancia, nunca un objeto plano**: `repositorio.save(repositorio.create({ id, ... }))` (o la
+  entidad leída). Con un objeto plano el update se guarda, pero sin `usuario_modificacion` ni la verificación de negocio
+  de `beforeUpdate`. Con `update()`/`insert()`/QueryBuilder, la auditoría va a mano.
+- Con `innerJoinAndSelect` y `skip/take`, `orderBy('lower(p.nombre)')` falla en TypeORM: se ordena por la
+  columna (`p.nombre`).
+- Listados paginados con `datosDePagina` (`catalogo/utils/numeros.ts`); montos y cantidades como string con su
+  escala (`aMonto`, `aCantidad`); entradas con `FORMATO_MONTO`, `FORMATO_CANTIDAD` y `FORMATO_PORCENTAJE`.
+- **Prorrateo por línea**: `GET`/`PUT /api/negocio/prorrateo-lineas`; `errorDePorcentajes` (pura) es la regla
+  «suma 100 exacto con `Decimal`» y la reutiliza el cierre (D13).
+- **Proveedor**: nombre y contacto viven en `persona`; el alta crea persona y proveedor en una transacción.
+  `PersonaNuevaDto.tipo` admite `JURIDICA` (razón social, sin apellidos).
+- E2E: `test/utils/catalogo-de-prueba.ts` (`prepararCatalogo`) deja dos negocios, sus Dueños y un Empleado de A.
+  En un e2e no se crean varios `request` a la vez (`ECONNREFUSED`): se encadenan con `await`.

@@ -190,14 +190,15 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         `id_negocio`, índices y la tarea que crea cada tabla; nuevo orden de D3 a D13 · cerrada
         2026-12-05 (decisiones 165 a 180; diseño en `architecture.md` §7 y §8; tablas propuestas
         en celeste en `faro-docs/db.drawio`; renumeración en la tabla de abajo)
-- [ ] D4 · Catálogo backend: `linea`, `producto`, `proveedor` sobre `persona` y
+- [x] D4 · Catálogo backend: `linea`, `producto`, `proveedor` sobre `persona` y
         `prorrateo_linea` (tablas, servicios y rutas; el `PUT` de porcentajes exige que sumen 100 y
-        rige en el próximo cierre, decisiones 143 y 175), con `ver_costos` aplicado · e2e de
-        **aislamiento A/B** (decisión 30): B no lista, no obtiene ni referencia productos ni
-        proveedores de A
+        rige en el próximo cierre, decisiones 143 y 175) · e2e de **aislamiento A/B** (decisión 30):
+        B no lista, no obtiene ni referencia productos ni proveedores de A · cerrada 2026-12-05
+        (decisiones 181 a 186; la FK compuesta de `proveedor` y `uq_persona_negocio` nacen aquí; sin
+        `ver_costos`, pasa a D7; `/api/negocio/prorrateo-lineas`; persona jurídica)
 - [ ] D5 · Esquema del núcleo (decisión 166): `BaseInmutableNegocioEntity` y `NegocioRepository`
-        para las tres bases (decisión 168); `uq_<tabla>_negocio` en `sucursal`, `persona`,
-        `usuario`, `periodo` y `categoria_gasto`, y `uq_cuenta_referencia`; `existencia`, `lote`,
+        para las tres bases (decisión 168); `uq_<tabla>_negocio` en `sucursal`,
+        `usuario`, `periodo` y `categoria_gasto` (el de `persona` lo creó D4, decisión 181), y `uq_cuenta_referencia`; `existencia`, `lote`,
         `kardex_movimiento`, `ajuste_inventario`, `compra`, `venta` y `gasto` con sus detalles,
         `asiento` y `asiento_detalle`, con `CHECK`s, FK compuestas (decisión 169) y triggers
         (`fn_solo_insercion` en detalles, kardex y asientos; `fn_documento_solo_anulacion` en
@@ -214,7 +215,10 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         aislamiento A/B
 - [ ] D7 · Inventario núcleo: `valuacion.ts` puro PPP/PEPS (decisión 58) y el servicio de
         `existencia` (con `fecha_ultimo_movimiento`), `lote` y `kardex_movimiento`; regla de orden
-        por producto y sucursal (decisión 54) (Opus) · unit: secuencia que termina en stock 0 y
+        por producto y sucursal (decisión 54); **`ver_costos`** (decisión 182): el catálogo de
+        productos devuelve costo promedio, valor y stock con `@OmitirSinVerCostos` (decisión 100);
+        desactivar un producto con existencia exige ajustarla antes (decisión 183) (Opus) · unit:
+        secuencia que termina en stock 0 y
         valor 0,00 (PPP y PEPS) + test de propiedades con semilla; la regla de orden rechaza
         una fecha anterior al último movimiento del producto
 - [ ] D8 · Inventario inicial y ajustes (`ajuste_inventario`) con kardex y asiento; anulación

@@ -224,4 +224,60 @@ describe('Categorías de gasto (e2e)', () => {
       .send({ nombre: 'x'.repeat(101) })
       .expect(400);
   });
+
+  it('renombrar, desactivar y reactivar dejan usuario_modificacion en categoría y cuenta (C1)', async () => {
+    const res = await http()
+      .post('/api/categorias-gasto')
+      .set(en(tokenA))
+      .send({ nombre: 'Auditada' })
+      .expect(201);
+    const { idCategoriaGasto, cuenta } = res.body as CategoriaRespuesta;
+    const modificaciones = async () =>
+      (
+        await dataSource.query<
+          { categoria: number | null; cuenta: number | null }[]
+        >(
+          `SELECT c.usuario_modificacion AS categoria, u.usuario_modificacion AS cuenta
+             FROM categoria_gasto c JOIN cuenta u ON u.id_cuenta = c.id_cuenta
+            WHERE c.id_categoria_gasto = $1`,
+          [idCategoriaGasto],
+        )
+      )[0];
+    const borrar = async () => {
+      await dataSource.query(
+        'UPDATE categoria_gasto SET usuario_modificacion = NULL WHERE id_categoria_gasto = $1',
+        [idCategoriaGasto],
+      );
+      await dataSource.query(
+        'UPDATE cuenta SET usuario_modificacion = NULL WHERE id_cuenta = $1',
+        [cuenta.idCuenta],
+      );
+    };
+    await borrar();
+    await http()
+      .patch(`/api/categorias-gasto/${idCategoriaGasto}`)
+      .set(en(tokenA))
+      .send({ nombre: 'Auditada 2' })
+      .expect(200);
+    const tras = await modificaciones();
+    expect(tras.categoria).not.toBeNull();
+    expect(tras.cuenta).not.toBeNull();
+    await borrar();
+    await http()
+      .delete(`/api/categorias-gasto/${idCategoriaGasto}`)
+      .set(en(tokenA))
+      .expect(200);
+    expect((await modificaciones()).categoria).not.toBeNull();
+    await borrar();
+    await http()
+      .post(`/api/categorias-gasto/${idCategoriaGasto}/reactivar`)
+      .set(en(tokenA))
+      .expect(201);
+    expect((await modificaciones()).categoria).not.toBeNull();
+    // Se deja como estaba para los casos siguientes.
+    await http()
+      .delete(`/api/categorias-gasto/${idCategoriaGasto}`)
+      .set(en(tokenA))
+      .expect(200);
+  });
 });

@@ -9,13 +9,26 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { TIPOS_DOCUMENTO, TipoDocumento } from '../../entities/persona.entity';
+import {
+  TIPOS_DOCUMENTO,
+  TIPOS_PERSONA,
+  TipoDocumento,
+  TipoPersona,
+} from '../../entities/persona.entity';
 
 const recortar = ({ value }: { value: unknown }): unknown =>
   typeof value === 'string' ? value.trim() : value;
 
-/** Alta de una persona (natural) en el mismo formulario del usuario (decisión 43). */
+/**
+ * Alta de una persona en el mismo formulario del usuario o del proveedor (decisión 43). Por
+ * defecto es natural; una jurídica (empresa) lleva la razón social en `nombre` y no tiene
+ * apellidos (D4, decisión 184).
+ */
 export class PersonaNuevaDto {
+  @IsOptional()
+  @IsIn(TIPOS_PERSONA)
+  tipo?: TipoPersona;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)

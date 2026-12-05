@@ -67,8 +67,15 @@ export class CategoriaGastoService {
       await this.exigirNombreLibre(nombre);
     }
     await this.dataSource.transaction(async (manager) => {
-      await manager.save(CategoriaGasto, { idCategoriaGasto: id, nombre });
-      await manager.save(Cuenta, { idCuenta: categoria.idCuenta, nombre });
+      const categorias = manager.getRepository(CategoriaGasto);
+      const cuentas = manager.getRepository(Cuenta);
+      // `create()`: el subscriber solo audita instancias de entidad, no objetos planos.
+      await categorias.save(
+        categorias.create({ idCategoriaGasto: id, nombre }),
+      );
+      await cuentas.save(
+        cuentas.create({ idCuenta: categoria.idCuenta, nombre }),
+      );
     });
     return this.obtener(id);
   }
@@ -76,20 +83,20 @@ export class CategoriaGastoService {
   /** Desactiva: la cuenta y sus asientos siguen donde están. */
   async desactivar(id: number): Promise<CategoriaGastoDto> {
     await this.encontrar(id);
-    await this.dataSource.manager.save(CategoriaGasto, {
-      idCategoriaGasto: id,
-      idEstado: 0,
-    });
+    const repositorio = this.dataSource.getRepository(CategoriaGasto);
+    await repositorio.save(
+      repositorio.create({ idCategoriaGasto: id, idEstado: 0 }),
+    );
     return this.obtener(id);
   }
 
   async reactivar(id: number): Promise<CategoriaGastoDto> {
     const categoria = await this.encontrar(id);
     await this.exigirNombreLibre(categoria.nombre);
-    await this.dataSource.manager.save(CategoriaGasto, {
-      idCategoriaGasto: id,
-      idEstado: 1,
-    });
+    const repositorio = this.dataSource.getRepository(CategoriaGasto);
+    await repositorio.save(
+      repositorio.create({ idCategoriaGasto: id, idEstado: 1 }),
+    );
     return this.obtener(id);
   }
 

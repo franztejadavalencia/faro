@@ -608,8 +608,9 @@ al implementarse. Convenciones de todas las tablas que siguen:
   nunca se actualizan (asientos, kardex, detalles, foto del cierre).
 - **FK compuestas** (decisión 169): toda FK a una tabla de un negocio va como
   `(id_<tabla>, id_negocio)` contra `uq_<tabla>_negocio (id_<tabla>, id_negocio)` de la tabla
-  destino; las FK a `negocio` y a `regimen_tributario` son simples. D5 agrega ese índice a
-  `sucursal`, `persona`, `usuario`, `periodo` y `categoria_gasto`, y a `cuenta`
+  destino; las FK a `negocio` y a `regimen_tributario` son simples. D4 creó el de `persona`
+  (decisión 181, destino de `proveedor`); D5 agrega ese índice a
+  `sucursal`, `usuario`, `periodo` y `categoria_gasto`, y a `cuenta`
   `uq_cuenta_referencia (id_cuenta, id_negocio, usa_auxiliar_producto)`. Ninguna tabla existente
   gana columnas. Plan B si TypeORM no puede declararlas: trigger `BEFORE INSERT` por tabla.
 - Montos `numeric(14,2)`, costos y precios unitarios `numeric(14,4)`, cantidades `numeric(12,3)`,
@@ -618,7 +619,13 @@ al implementarse. Convenciones de todas las tablas que siguen:
 - `periodo`, `negocio`, `correlativo` (ya tiene `COMPRA`, `VENTA`, `GASTO`, `AJUSTE_INVENTARIO` y
   `ASIENTO`; el inventario inicial usa `AJUSTE_INVENTARIO`) y `regimen_tributario` no cambian.
 
-### Catálogo (D4)
+### Catálogo (D4, hecho; decisiones 181 a 186)
+Migración `CatalogoBase`; código en `catalogo/`. Rutas (todas con `@RequierePermiso`; `DELETE` desactiva y
+`POST /:id/reactivar` reactiva, decisión 183; listados paginados con `pagina` y `tamano`):
+`/api/lineas` (módulo `lineas`), `/api/productos` (`productos`; `?q=` busca por código o nombre, `?idLinea=`),
+`/api/proveedores` (`proveedores`; `GET /personas?q=` busca la persona, decisión 184) y
+`/api/negocio/prorrateo-lineas` (`negocio.ver` / `negocio.editar`, decisión 185). El producto no
+devuelve costos hasta D7 (decisión 182).
 - `linea` (`BaseNegocioEntity`): `id_linea`, `id_negocio`, `nombre varchar(100)`.
   `uq_linea_nombre (id_negocio, lower(nombre)) WHERE id_estado = 1` (índice de expresión,
   `synchronize: false`) y `uq_linea_negocio`. La usan D4, D13 y D14.

@@ -45,6 +45,32 @@ describe('PersonaService.crear', () => {
     });
   });
 
+  it('crea una persona JURIDICA con su razón social y sin apellidos (D4)', async () => {
+    const { servicio, save } = armar();
+    await servicio.crear({
+      tipo: 'JURIDICA',
+      nombre: 'Distribuidora Andina S.R.L.',
+      tipoDocumento: 'NIT',
+      documento: '102030405',
+    });
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tipo: 'JURIDICA',
+        nombre: 'Distribuidora Andina S.R.L.',
+        paterno: null,
+        materno: null,
+      }),
+    );
+  });
+
+  it('una persona JURIDICA con apellidos es 400 y no guarda', async () => {
+    const { servicio, save } = armar();
+    await expect(
+      servicio.crear({ tipo: 'JURIDICA', nombre: 'X S.A.', paterno: 'Pérez' }),
+    ).rejects.toThrow(BadRequestException);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('el tipo de documento y el documento van juntos', async () => {
     const { servicio } = armar();
     await expect(

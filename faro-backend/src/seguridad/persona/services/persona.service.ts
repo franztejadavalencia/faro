@@ -36,8 +36,8 @@ export class PersonaService {
     private readonly personas: Repository<Persona>,
   ) {}
 
-  /** Personas activas por documento o nombre, con la marca `tieneUsuario`. */
-  async buscar(texto: string): Promise<PersonaBuscadaDto[]> {
+  /** Personas activas del negocio por documento o nombre (máx. 20). */
+  async buscarPersonas(texto: string): Promise<Persona[]> {
     const patron = `%${escaparLike(texto.trim())}%`;
     const encontradas = await this.negocios
       .para(Persona)
@@ -58,6 +58,12 @@ export class PersonaService {
       .addOrderBy('p.idPersona', 'ASC')
       .take(MAX_PERSONAS_BUSCADAS)
       .getMany();
+    return encontradas;
+  }
+
+  /** Personas activas por documento o nombre, con la marca `tieneUsuario`. */
+  async buscar(texto: string): Promise<PersonaBuscadaDto[]> {
+    const encontradas = await this.buscarPersonas(texto);
     if (encontradas.length === 0) return [];
 
     const conUsuario = new Set(
@@ -82,8 +88,14 @@ export class PersonaService {
     }));
   }
 
-  /** Alta de una persona natural. Documento repetido en el negocio: 409. */
+  /** Alta de una persona. Documento repetido en el negocio: 409. */
   async crear(dto: PersonaNuevaDto, manager?: EntityManager): Promise<Persona> {
+    const tipo = dto.tipo ?? 'NATURAL';
+    if (tipo === 'JURIDICA' && (dto.paterno || dto.materno)) {
+      throw new BadRequestException(
+        'Una persona jurídica no lleva apellidos: use la razón social como nombre.',
+      );
+    }
     if ((dto.tipoDocumento === undefined) !== (dto.documento === undefined)) {
       throw new BadRequestException(
         'El tipo de documento y el documento van juntos.',
@@ -108,7 +120,7 @@ export class PersonaService {
       : this.personas;
     return repositorio.save(
       repositorio.create({
-        tipo: 'NATURAL',
+        tipo,
         nombre: dto.nombre,
         paterno: dto.paterno ?? null,
         materno: dto.materno ?? null,
