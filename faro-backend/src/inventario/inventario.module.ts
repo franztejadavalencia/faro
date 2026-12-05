@@ -5,8 +5,12 @@ import { AjusteInventario } from './entities/ajuste-inventario.entity';
 import { Existencia } from './entities/existencia.entity';
 import { KardexMovimiento } from './entities/kardex-movimiento.entity';
 import { Lote } from './entities/lote.entity';
+import { InventarioService } from './services/inventario.service';
 
-/** Inventario: en D5, solo el esquema (existencias, lotes, kardex y ajustes); los servicios llegan en D7 y D8. */
+/**
+ * Inventario: el esquema (D5) y `InventarioService` (D7), que mueve existencias, lotes y kardex
+ * dentro de la transacción de los documentos de D8 a D10. Los ajustes llegan en D8.
+ */
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -17,6 +21,7 @@ import { Lote } from './entities/lote.entity';
       AjusteInventarioDetalle,
     ]),
   ],
-  exports: [TypeOrmModule],
+  providers: [InventarioService],
+  exports: [TypeOrmModule, InventarioService],
 })
 export class InventarioModule {}

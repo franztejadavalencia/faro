@@ -33,6 +33,12 @@ export class ProductoDto {
   stockMinimo!: string;
   activo!: boolean;
   linea!: LineaDeProductoDto;
+  /** Cantidad en la sucursal principal (3 decimales). Visible sin `ver_costos` (decisión 197). */
+  stock!: string;
+  /** Costo promedio (4 decimales). Se omite sin `productos.ver_costos`. */
+  costoPromedio?: string;
+  /** Valor del inventario (2 decimales). Se omite sin `productos.ver_costos`. */
+  valor?: string;
 }
 
 export class CrearProductoDto {

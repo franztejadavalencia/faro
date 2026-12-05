@@ -21,6 +21,7 @@ import {
 import { PaginaDe } from '@common/dto/paginacion.dto';
 import { MODULOS } from '@seguridad/permiso/constants/modulos';
 import { OPCIONES } from '@seguridad/permiso/constants/opciones';
+import { OmitirSinVerCostos } from '@seguridad/permiso/decorators/omitir-sin-ver-costos.decorator';
 import { RequierePermiso } from '@seguridad/permiso/decorators/requiere-permiso.decorator';
 import {
   ActualizarProductoDto,
@@ -30,8 +31,13 @@ import {
 } from '../dto/producto.dto';
 import { ProductoService } from '../services/producto.service';
 
-/** Productos del catálogo del negocio de la sesión (spec §4.4). La búsqueda del POS es `GET ?q=`. */
+/**
+ * Productos del catálogo del negocio de la sesión (spec §4.4). La búsqueda del POS es `GET ?q=`.
+ * Toda respuesta trae el stock; el costo promedio y el valor, solo con `productos.ver_costos`
+ * (decisiones 100 y 197).
+ */
 @ApiTags('productos')
+@OmitirSinVerCostos(MODULOS.PRODUCTOS, ['costoPromedio', 'valor'])
 @ApiBearerAuth()
 @Controller('productos')
 export class ProductoController {

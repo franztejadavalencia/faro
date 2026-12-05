@@ -276,3 +276,24 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/utils/controlador-asiento-prueba.ts` llama al servicio con sesión (`lineasDto` pasa un construido al cuerpo).
   Para dos transacciones a la vez, dos `QueryRunner` y `ejecutarConContexto`, esperando la espera en `pg_stat_activity`
   (ver `test/asientos.e2e-spec.ts`). Un mes «cerrado» por `UPDATE` directo lleva también `fecha_cierre` (`ck_periodo_cierre`).
+
+## Inventario (D7)
+- Reglas: `architecture.md` §5 (redondeo), §7 Inventario y §9 (decisiones 29, 54 a 56, 58 y 194 a 198).
+  `InventarioService` lo exporta `InventarioModule`; la valuación pura está en `inventario/utils/valuacion.ts`.
+- **Un documento mueve stock así** (en su transacción, después de `asegurarAbierto`):
+  `bloquearExistencias(manager, { idSucursal, idProductos, fecha })` → `registrarEntrada` / `registrarSalida` con el
+  objeto bloqueado → el asiento con el **valor devuelto** (`registrarSalida` da el costo de la venta). Solo
+  `ExistenciasBloqueadas` mueve stock: no se arma a mano.
+- **Anular**: `asegurarAbierto(fechaOriginal)` → `bloquearParaAnular` (calcula la fecha de la decisión 55; 400 si cae en
+  otro mes) → `revertirMovimientos(manager, bloqueadas, origen)` por cada línea → `AsientoService.revertir` con
+  `bloqueadas.fecha`. Una entrada con salidas vigentes posteriores (PPP) o con su lote consumido (PEPS) → 400.
+- El bloqueo también lee los productos `FOR SHARE` (400 si uno está desactivado, también al anular), valida la sucursal
+  y exige todas las existencias pedidas (500 si falta una: `uq_existencia` no lleva `id_negocio`).
+- `ProductoDto` trae `stock`, `costoPromedio` y `valor`; el controlador omite los dos últimos sin `productos.ver_costos`.
+  `DELETE` de un producto con stock → 409.
+- E2E: `test/utils/controlador-inventario-prueba.ts` (`mover`, `anular`) sobre líneas de documento insertadas por SQL.
+  **Para probar un bloqueo con dos transacciones**, la primera solo bloquea antes de que la segunda empiece: si la
+  primera ya escribió la fila, el `INSERT … ON CONFLICT` de la segunda espera por su cuenta y oculta la falta del
+  `FOR UPDATE`. Comprobar que el e2e falla sin el bloqueo.
+- Un test de propiedades con miles de pasos no lleva `expect` dentro del bucle (tardaba 20 s): una función que lanza con
+  la secuencia y el paso (ver `valuacion.spec.ts`).

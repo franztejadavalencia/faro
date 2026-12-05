@@ -5,10 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { Brackets, DataSource } from 'typeorm';
+import { Brackets, DataSource, EntityManager } from 'typeorm';
 import { Decimal } from 'decimal.js';
 import { PaginaDe } from '@common/dto/paginacion.dto';
 import { NegocioRepositoryFactory } from '@common/utils/negocio-repository.factory';
+import { Existencia } from '@inventario/entities/existencia.entity';
 import { escaparLike } from '@seguridad/persona/services/persona.service';
 import {
   ActualizarProductoDto,
@@ -18,10 +19,13 @@ import {
 } from '../dto/producto.dto';
 import { Linea } from '../entities/linea.entity';
 import { Producto, UnidadProducto } from '../entities/producto.entity';
-import { aCantidad, aMonto, datosDePagina } from '../utils/numeros';
+import { aCantidad, aCosto, aMonto, datosDePagina } from '../utils/numeros';
 import { errorDeStockMinimo } from '../utils/producto';
 
-function aDto(producto: Producto): ProductoDto {
+const CERO = new Decimal(0);
+
+/** El producto con su existencia de la sucursal principal (sin fila: todo en 0). */
+function aDto(producto: Producto, existencia?: Existencia): ProductoDto {
   const linea = producto.linea!;
   return {
     idProducto: producto.idProducto,
@@ -36,12 +40,16 @@ function aDto(producto: Producto): ProductoDto {
       nombre: linea.nombre,
       activa: linea.idEstado === 1,
     },
+    stock: aCantidad(existencia?.cantidad ?? CERO),
+    costoPromedio: aCosto(existencia?.costoPromedio ?? CERO),
+    valor: aMonto(existencia?.valor ?? CERO),
   };
 }
 
 /**
  * Productos del catálogo del negocio de la sesión (spec §4.4). El producto no guarda costos: el
- * costo, el stock y el valor del inventario nacen con `existencia` y el kardex (decisión 182).
+ * stock, el costo promedio y el valor salen de su `existencia` en la sucursal principal (D7,
+ * decisiones 182 y 197); el controlador omite los dos últimos sin `ver_costos`.
  */
 @Injectable()
 export class ProductoService {
@@ -76,11 +84,22 @@ export class ProductoService {
       .skip(saltar)
       .take(tamano)
       .getManyAndCount();
-    return { items: productos.map(aDto), total, pagina, tamano };
+    // Segunda consulta, sin join: con `skip/take` y joins TypeORM pagina mal (D4).
+    const existencias = await this.existenciasDe(
+      productos.map((p) => p.idProducto),
+    );
+    return {
+      items: productos.map((p) => aDto(p, existencias.get(p.idProducto))),
+      total,
+      pagina,
+      tamano,
+    };
   }
 
   async obtener(id: number): Promise<ProductoDto> {
-    return aDto(await this.encontrar(id));
+    const producto = await this.encontrar(id);
+    const existencias = await this.existenciasDe([id]);
+    return aDto(producto, existencias.get(id));
   }
 
   async crear(dto: CrearProductoDto): Promise<ProductoDto> {
@@ -143,13 +162,31 @@ export class ProductoService {
   }
 
   /**
-   * Desactiva el producto. Todavía no hay stock que mirar (D4): D7 y D8 agregan que un producto
-   * con existencia no se desactiva sin ajustarla, y D9 a D11 que no entra en documentos nuevos.
+   * Desactiva el producto si no tiene stock (decisión 183): 409 si lo tiene, para que se ajuste a 0
+   * antes. Bloquea el producto (`FOR UPDATE`): `InventarioService` lo lee `FOR SHARE` en todo
+   * movimiento, así un documento en curso y la desactivación se esperan (decisión 198).
    */
   async desactivar(id: number): Promise<ProductoDto> {
-    await this.encontrar(id);
-    const repositorio = this.dataSource.getRepository(Producto);
-    await repositorio.save(repositorio.create({ idProducto: id, idEstado: 0 }));
+    await this.dataSource.transaction(async (manager: EntityManager) => {
+      const producto = await this.negocios.para(Producto, manager).findOne({
+        where: { idProducto: id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!producto) throw new NotFoundException('No se encontró el producto.');
+      const existencias = await this.negocios
+        .para(Existencia, manager)
+        .find({ where: { idProducto: id } });
+      const stock = existencias.reduce((s, e) => s.plus(e.cantidad), CERO);
+      if (stock.gt(0)) {
+        throw new ConflictException(
+          `El producto tiene stock (${stock.toFixed(3).replace('.', ',')}): ajústelo a 0 antes de desactivarlo.`,
+        );
+      }
+      const repositorio = manager.getRepository(Producto);
+      await repositorio.save(
+        repositorio.create({ idProducto: id, idEstado: 0 }),
+      );
+    });
     return this.obtener(id);
   }
 
@@ -165,6 +202,21 @@ export class ProductoService {
     const repositorio = this.dataSource.getRepository(Producto);
     await repositorio.save(repositorio.create({ idProducto: id, idEstado: 1 }));
     return this.obtener(id);
+  }
+
+  /** Existencias de la sucursal principal de los productos dados, por `idProducto`. */
+  private async existenciasDe(
+    ids: readonly number[],
+  ): Promise<Map<number, Existencia>> {
+    if (ids.length === 0) return new Map();
+    const filas = await this.negocios
+      .para(Existencia)
+      .createQueryBuilder('e')
+      .innerJoin('e.sucursal', 's')
+      .andWhere('s.esPrincipal = true')
+      .andWhere('e.idProducto IN (:...ids)', { ids: [...ids] })
+      .getMany();
+    return new Map(filas.map((e) => [e.idProducto, e]));
   }
 
   private exigirStockMinimo(unidad: UnidadProducto, stock: Decimal): void {

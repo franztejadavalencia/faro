@@ -216,23 +216,27 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         un asiento descuadrado → 500 y no queda nada; un asiento se revierte una sola vez;
         aislamiento A/B · cerrada 2026-12-05 (decisiones 191 a 193: un documento de valor cero no
         tiene asiento, el mayor resto nunca deja un neto negativo, `revertir` con el orden de §9)
-- [ ] D7 · Inventario núcleo: `valuacion.ts` puro PPP/PEPS (decisión 58) y el servicio de
+- [x] D7 · Inventario núcleo: `valuacion.ts` puro PPP/PEPS (decisión 58) y el servicio de
         `existencia` (con `fecha_ultimo_movimiento`), `lote` y `kardex_movimiento`; regla de orden
         por producto y sucursal (decisión 54); **`ver_costos`** (decisión 182): el catálogo de
         productos devuelve costo promedio, valor y stock con `@OmitirSinVerCostos` (decisión 100);
         desactivar un producto con existencia exige ajustarla antes (decisión 183) (Opus) · unit:
         secuencia que termina en stock 0 y
         valor 0,00 (PPP y PEPS) + test de propiedades con semilla; la regla de orden rechaza
-        una fecha anterior al último movimiento del producto
+        una fecha anterior al último movimiento del producto · cerrada 2026-12-05 (decisiones 194 a
+        198: salidas vigentes para anular una entrada, la reversión del kardex
+        —`bloquearParaAnular`, `revertirMovimientos`— entra aquí, tope de la salida, el catálogo
+        omite costo y valor sin `ver_costos`, un producto desactivado no se mueve)
 - [ ] D8 · Inventario inicial y ajustes (`ajuste_inventario`) con kardex y asiento; anulación
-        (decisiones 55 y 56); kardex por producto y stock valorado con aviso de mínimo; el
+        con `InventarioService.bloquearParaAnular` y `revertirMovimientos` (D7, decisión 195);
+        kardex por producto y stock valorado con aviso de mínimo; el
         inicial en tandas, y un producto una sola vez en un inicial vigente (decisión 178);
         incluye `conUsuarioAnulacion` contra `persona`/`usuario`, con un solo `IN` (no se portó
         en B2); la anulación bloquea la cabecera antes de calcular su fecha, y un `null` de
         `delDocumento` se comprueba rearmando el construido (decisión 191; vale también para D9 a
-        D11); el documento rechaza con su propio 400 una fecha de anulación fuera del mes antes de
-        llamar a `revertir` (el mensaje de `errorDeFechaReversion` sugiere un ajuste de
-        inventario, que no sirve en una venta; revisión del cierre de D6) (Opus) ·
+        D11); D8 a D10 calculan la fecha de la anulación con `bloquearParaAnular` (su 400 trae el
+        mensaje de spec §7, decisión 195) antes de `AsientoService.revertir` (revisión del cierre
+        de D6) (Opus) ·
         e2e: inventario inicial → asiento Inventario/Capital con fecha `fecha_inicio`; dos
         iniciales en tandas; el mismo producto en un segundo inicial vigente → 400; merma y
         sobrante; anulación con asiento inverso; kardex con saldos correctos

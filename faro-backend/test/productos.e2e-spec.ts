@@ -12,6 +12,9 @@ interface Producto {
   stockMinimo: string;
   activo: boolean;
   linea: { idLinea: number; nombre: string; activa: boolean };
+  stock: string;
+  costoPromedio?: string;
+  valor?: string;
 }
 interface Pagina<T> {
   items: T[];
@@ -350,5 +353,96 @@ describe('Productos (e2e)', () => {
     await expect(
       insertar('precio_venta, unidad', "1, 'DOCENA'"),
     ).rejects.toMatchObject({ code: '23514' });
+  });
+
+  describe('stock y costos (D7, decisiones 183, 197 y 198)', () => {
+    /** Un producto nuevo de A con su existencia en la sucursal principal (por SQL). */
+    const conStock = async (
+      codigo: string,
+      cantidad: string,
+      valor: string,
+      promedio: string,
+    ) => {
+      const producto = (
+        await crear(e.tokenA, {
+          codigo,
+          nombre: codigo,
+          idLinea: idLineaA,
+          precioVenta: '10',
+        }).expect(201)
+      ).body as Producto;
+      await e.dataSource.query(
+        `INSERT INTO existencia (id_negocio, id_producto, id_sucursal, cantidad, valor, costo_promedio)
+         SELECT $1, $2, id_sucursal, $3, $4, $5 FROM sucursal WHERE id_negocio = $1 AND es_principal`,
+        [e.negocioA.idNegocio, producto.idProducto, cantidad, valor, promedio],
+      );
+      return producto;
+    };
+
+    it('sin existencia: stock, costo y valor en 0 con su escala', async () => {
+      const res = await crear(e.tokenA, {
+        codigo: 'SIN-STOCK',
+        nombre: 'Sin stock',
+        idLinea: idLineaA,
+        precioVenta: '1',
+      }).expect(201);
+      expect(res.body).toMatchObject({
+        stock: '0.000',
+        costoPromedio: '0.0000',
+        valor: '0.00',
+      });
+    });
+
+    it('el Dueño ve stock, costo promedio y valor; el Empleado (sin ver_costos) solo el stock', async () => {
+      const producto = await conStock('STK-1', '3', '10.00', '3.3333');
+      const dueno = await e
+        .http()
+        .get(`/api/productos/${producto.idProducto}`)
+        .set(e.en(e.tokenA))
+        .expect(200);
+      expect(dueno.body).toMatchObject({
+        stock: '3.000',
+        costoPromedio: '3.3333',
+        valor: '10.00',
+      });
+      const empleado = await e
+        .http()
+        .get(`/api/productos/${producto.idProducto}`)
+        .set(e.en(e.tokenEmpleadoA))
+        .expect(200);
+      expect(empleado.body.stock).toBe('3.000');
+      expect(empleado.body).not.toHaveProperty('costoPromedio');
+      expect(empleado.body).not.toHaveProperty('valor');
+      const listaEmpleado = await lista(e.tokenEmpleadoA, '?q=STK-1');
+      expect(listaEmpleado.items[0].stock).toBe('3.000');
+      expect(listaEmpleado.items[0]).not.toHaveProperty('costoPromedio');
+      const listaDueno = await lista(e.tokenA, '?q=STK-1');
+      expect(listaDueno.items[0]).toMatchObject({
+        costoPromedio: '3.3333',
+        valor: '10.00',
+      });
+    });
+
+    it('desactivar con stock → 409; con stock 0 se desactiva', async () => {
+      const producto = await conStock('STK-2', '1.5', '4.50', '3.0000');
+      const res = await e
+        .http()
+        .delete(`/api/productos/${producto.idProducto}`)
+        .set(e.en(e.tokenA))
+        .expect(409);
+      expect(res.body.message).toBe(
+        'El producto tiene stock (1,500): ajústelo a 0 antes de desactivarlo.',
+      );
+      await e.dataSource.query(
+        'UPDATE existencia SET cantidad = 0, valor = 0 WHERE id_producto = $1',
+        [producto.idProducto],
+      );
+      const desactivado = await e
+        .http()
+        .delete(`/api/productos/${producto.idProducto}`)
+        .set(e.en(e.tokenA))
+        .expect(200);
+      expect(desactivado.body).toMatchObject({ activo: false, stock: '0.000' });
+    });
   });
 });

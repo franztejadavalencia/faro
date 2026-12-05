@@ -12,6 +12,8 @@ export const FORMATO_PORCENTAJE = /^\d{1,3}(\.\d{1,2})?$/;
 
 /** Monto con 2 decimales, como lo devuelve la API. */
 export const aMonto = (valor: Decimal): string => valor.toFixed(2);
+/** Costo unitario con 4 decimales. */
+export const aCosto = (valor: Decimal): string => valor.toFixed(4);
 /** Cantidad con 3 decimales. */
 export const aCantidad = (valor: Decimal): string => valor.toFixed(3);
 

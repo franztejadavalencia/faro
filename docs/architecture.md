@@ -328,11 +328,15 @@ se cumpla siempre:
   al asiento (la línea de Inventario).
 - `costo_promedio = valor / cantidad`, redondeado a 4 decimales, se **recalcula en cada
   movimiento**; nunca se acumula por separado. Es un dato derivado, no la fuente del valor.
-- Valor de una salida PPP = `redondearMonto(cantidad × costo_promedio)`, salvo que la salida
-  deje la cantidad en 0: entonces la salida se lleva **todo el `valor` restante** (el residuo de
-  centavos).
-- PEPS: lo mismo por lote (`lote.cantidad_saldo`, `lote.valor_saldo`); el consumo que agota un
-  lote se lleva su valor restante.
+- Valor de una salida PPP = `min(redondearMonto(cantidad × costo_promedio), valor del saldo)`
+  (el **tope**, decisión 196: con el promedio redondeado a 4 decimales, el producto podía superar
+  el valor del saldo sin agotar la cantidad), salvo que la salida deje la cantidad en 0: entonces
+  se lleva **todo el `valor` restante** (el residuo de centavos). Con el tope puede quedar
+  cantidad con valor 0 y promedio 0, que los `CHECK` admiten.
+- PEPS: lo mismo por lote (`lote.cantidad_saldo`, `lote.valor_saldo`), con el tope del lote; el
+  consumo que agota un lote se lleva su valor restante.
+- Hecho en D7: `inventario/utils/valuacion.ts` (unit con la secuencia obligatoria y un test de
+  propiedades con semilla sobre 1 000 secuencias en cada método).
 - Unit test obligatorio: una secuencia de compras y ventas con costos que no dividen exacto
   termina en stock 0 y valor 0,00, y Σ valores de salida = Σ valores de entrada.
 
@@ -632,7 +636,12 @@ Migración `CatalogoBase`; código en `catalogo/`. Rutas (todas con `@RequierePe
 `/api/lineas` (módulo `lineas`), `/api/productos` (`productos`; `?q=` busca por código o nombre, `?idLinea=`),
 `/api/proveedores` (`proveedores`; `GET /personas?q=` busca la persona, decisión 184) y
 `/api/negocio/prorrateo-lineas` (`negocio.ver` / `negocio.editar`, decisión 185). El producto no
-devuelve costos hasta D7 (decisión 182).
+devuelve costos hasta D7 (decisión 182). **Desde D7** (decisión 197), todo `ProductoDto` trae
+`stock` (3 decimales), `costoPromedio` (4) y `valor` (2) de su `existencia` en la sucursal
+principal (en 0 sin fila); el controlador lleva `@OmitirSinVerCostos(MODULOS.PRODUCTOS,
+['costoPromedio', 'valor'])`: sin `productos.ver_costos`, el stock sigue visible (el POS lo
+necesita) y el costo y el valor no salen. `DELETE` de un producto con stock responde 409
+(decisión 183): bloquea el producto `FOR UPDATE` y lee su existencia.
 - `linea` (`BaseNegocioEntity`): `id_linea`, `id_negocio`, `nombre varchar(100)`.
   `uq_linea_nombre (id_negocio, lower(nombre)) WHERE id_estado = 1` (índice de expresión,
   `synchronize: false`) y `uq_linea_negocio`. La usan D4, D13 y D14.
@@ -716,7 +725,26 @@ defecto `false`) e `id_gasto_origen` (FK compuesta a sí misma: el gasto del que
 `uq_gasto_origen (id_gasto_origen) WHERE id_gasto_origen IS NOT NULL AND NOT anulado`: copiar los
 recurrentes dos veces no duplica.
 
-### Inventario (esquema hecho en D5, servicios en D7)
+### Inventario (esquema hecho en D5, servicio hecho en D7)
+`InventarioService` (`inventario/services/inventario.service.ts`, exportado por `InventarioModule`;
+decisiones 194 a 198). Recibe el `manager` del documento y toma el negocio del contexto:
+- `bloquearExistencias(manager, { idSucursal, idProductos, fecha })`, el paso 2 de §9: valida que
+  la sucursal sea del negocio; crea las existencias que faltan (`INSERT … ON CONFLICT DO NOTHING`,
+  en orden de `id_producto`); las bloquea `FOR UPDATE` en ese orden y exige haberlas bloqueado
+  todas (`uq_existencia` no lleva `id_negocio`); lee sus productos `FOR SHARE` (400 si uno está
+  desactivado, decisión 198); aplica la regla de orden (400); y lee `metodo_valuacion`. Devuelve
+  `ExistenciasBloqueadas` (con la fecha de los movimientos), lo único que aceptan los demás métodos.
+- `bloquearParaAnular(manager, { idSucursal, idProductos, fechaOriginal })`: el mismo bloqueo, y la
+  fecha de la decisión 55 (`fechaDeAnulacion`, `inventario/utils/orden-fechas.ts`): 400 si cae en
+  otro mes, con el mensaje que sugiere el ajuste de inventario (spec §7).
+- `registrarEntrada` (kardex `ENTRADA` y, en PEPS, su lote) y `registrarSalida` (400 sin stock; en
+  PEPS una fila por lote consumido) devuelven el valor del movimiento, que va al asiento.
+- `revertirMovimientos(manager, bloqueadas, origen)`: una fila inversa por cada original de la
+  línea (409 si ya se revirtió; `uq_kardex_revertido`). Una salida se repone (en PEPS, los lotes
+  exactos). Una entrada solo se revierte con su lote sin consumir (PEPS) o sin **salidas vigentes**
+  posteriores (PPP: una `SALIDA` original sin reversión, decisión 194); si no, 400.
+- Los lotes no se bloquean aparte: todo lo que escribe un lote tiene bloqueada su existencia.
+
 - `existencia` (`BaseNegocioEntity`; es el saldo): `id_producto`, `id_sucursal` (FK compuestas),
   `cantidad numeric(12,3)` (`>= 0`: no hay stock negativo, spec §7), `valor numeric(14,2)`
   (`>= 0`), `costo_promedio numeric(14,4)` (`>= 0`) y `fecha_ultimo_movimiento date` (nullable).
@@ -947,16 +975,20 @@ decisión 39).
      (`pessimistic_write`); el cierre bloquea también el periodo anterior para verificar que esté
      cerrado.
   2. Bloquear las `existencia` involucradas con `pessimistic_write`, **ordenadas por
-     `id_producto`**, y validar la regla de orden de fechas (§7 Inventario) y el stock.
+     `id_producto`**, después sus `producto` con `pessimistic_read` (400 si uno está desactivado:
+     `DELETE` de un producto lo toma `FOR UPDATE`, así se esperan, decisión 198) y validar la regla
+     de orden de fechas (§7 Inventario) y el stock (`InventarioService.bloquearExistencias`). Los
+     `lote` no se bloquean aparte: los protege su existencia.
   3. Tomar el correlativo del documento (`upsert` que bloquea la fila, decisión 142) y guardar
      el documento.
   4. Registrar el kardex (y lotes en PEPS) y actualizar `existencia`.
   5. Registrar el asiento (que toma su propio correlativo). Al anular, `AsientoService.revertir`
      bloquea aquí el asiento original (`FOR UPDATE`), después del negocio y el periodo (decisión 193).
-- Anular = mismos pasos: calcular la fecha de la anulación con las `existencia` ya bloqueadas
-  (§7 Inventario, decisión 55) y asegurar su periodo, marcar anulado
-  (`anularRegistro(manager, …)`), revertir el kardex con los mismos costos y con esa fecha, y
-  `AsientoService.revertir()` con la misma fecha. `fecha_anulacion` es la hora real del
+- Anular = mismos pasos: `asegurarAbierto` con la fecha original (la anulación queda en su mismo
+  mes, así que es el mismo periodo), `InventarioService.bloquearParaAnular` (bloquea y calcula la
+  fecha de la anulación, decisión 55), marcar anulado (`anularRegistro(manager, …)`),
+  `revertirMovimientos` con los mismos costos y esa fecha, y `AsientoService.revertir()` con la
+  misma fecha. `fecha_anulacion` es la hora real del
   servidor (dato técnico, §13), distinta de la fecha de negocio de la anulación.
 
 ## 10. Manejo de errores
