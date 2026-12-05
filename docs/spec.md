@@ -143,7 +143,7 @@ de §6; **C** = versión completa.
 ### 4.5 Compras e inventario
 | Caso de uso | Nivel |
 |---|---|
-| Registrar una compra: proveedor, fecha, con o sin factura, medio de pago (efectivo o banco), detalle de productos, cantidad y costo unitario | P |
+| Registrar una compra: proveedor (opcional), fecha, con o sin factura, medio de pago (efectivo o banco), detalle de productos, cantidad y costo unitario | P |
 | Anular una compra con motivo (solo en mes abierto y si no hubo salidas de esos productos en la sucursal después de ella, §5.2) | P |
 | Ajuste de inventario con motivo | P |
 | Kardex por producto: movimientos, saldo y costo | P |
@@ -346,8 +346,9 @@ Reglas:
 - Los asientos **nunca se borran ni se editan**: una corrección es un asiento inverso.
 - El asiento se genera en la misma transacción de base de datos que el documento. Si no cuadra
   (Σ debe ≠ Σ haber), la operación entera falla.
-- Los redondeos de IVA/IT se calculan por línea de producto; la diferencia de centavos con el
-  total se ajusta en la última línea.
+- El IVA y el IT se redondean sobre el total del documento y se reparten entre las líneas por
+  **mayor resto**: cada línea recibe su valor truncado y los centavos que faltan van a las de
+  mayor fracción, así ninguna se aparta más de 1 centavo (decisión 173).
 
 *Versión completa*: devolución (Devoluciones sobre ventas e Inventario al debe; Caja/Bancos y
 Costo de mercaderías vendidas al haber, en el mes en que ocurre), pago de IVA e IT al SIN,

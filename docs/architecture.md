@@ -104,7 +104,7 @@ tarea que lo instala.
     `faro_dev`. El setup de los e2e se niega a correr si `DB_NAME` no termina en `_test`.
 - Usuario de base: en desarrollo, `postgres` local. **Pendiente para el despliegue**: un usuario
   propio `faro` con permisos solo sobre sus bases (B1). Ese usuario **no es dueño de las tablas** y no
-  tiene `TRUNCATE` ni `ALTER` sobre `bitacora` (B3) ni sobre `asiento` y `asiento_detalle` (D3): el
+  tiene `TRUNCATE` ni `ALTER` sobre `bitacora` (B3) ni sobre `asiento` y `asiento_detalle` (D5): el
   trigger de solo inserción no protege del dueño de la tabla, que puede desactivarlo. En
   desarrollo y prueba sigue `postgres`, porque `limpiarBase()` necesita `TRUNCATE`.
 - **Pendiente para el despliegue: `seed:admin`** (B3, decisión 82). Hoy el script fija
@@ -131,7 +131,7 @@ tarea que lo instala.
   el admin enrola, su clave sola permite configurar la 2FA (pasa en todo primer enrolamiento).
   Tras `seed:admin`, el admin entra y enrola **inmediatamente**; la bitácora registra
   `CONFIGURAR_2FA` y `ACTIVACION_2FA` con la IP para poder revisarlo.
-- **Pendiente para el despliegue: restablecer la 2FA del admin a mano** (decisión 97; D14 lo hace
+- **Pendiente para el despliegue: restablecer la 2FA del admin a mano** (decisión 97; D16 lo hace
   por API para el dueño). Si el admin pierde el teléfono y los códigos de respaldo, en una sola
   transacción sobre su fila: `totp_activo = false`, `totp_secreto = NULL`,
   `totp_ultimo_paso = NULL`, borrar sus filas de `usuario_codigo_respaldo`,
@@ -184,7 +184,7 @@ tarea que lo instala.
   - `TRUST_PROXY`: vacío = sin proxy (`request.ip`); con valor va a `trust proxy` de Express
     (número de proxies, `loopback`, IPs o subredes). `true` y `false` se rechazan (decisión 51).
   - `SWAGGER`: solo cuenta en `production` (ver abajo).
-  - Las variables de tareas futuras (`DEMO_CLAVE` en D15) las agrega cada tarea.
+  - Las variables de tareas futuras (`DEMO_CLAVE` en D17) las agrega cada tarea.
   - `ADMIN_USUARIO`, `ADMIN_CLAVE` y `ADMIN_NOMBRE` (B3): opcionales para la app, las exige solo
     `npm run seed:admin`. `ADMIN_CLAVE`: mínimo 8 caracteres y máximo 72 **bytes** (bcrypt ignora el
     resto); vacía en `.env.example` (B4: un valor de ejemplo sería una clave conocida). El admin se siembra con un script, no con una migración (decisión 82): es idempotente
@@ -361,7 +361,7 @@ completa.
       (`a AND b OR c` trae filas de cualquier negocio): las condiciones OR van en
       `andWhere(new Brackets(...))`. Un builder obtenido con `clone()` ya no lleva esas
       protecciones, pero conserva el filtro.
-    - El módulo de plataforma (D14), que sí lee varios negocios, usa repositorios normales
+    - El módulo de plataforma (D16), que sí lee varios negocios, usa repositorios normales
       **solo dentro de `plataforma/`**, con consultas propias y sin datos comerciales.
   - `AuditoriaSubscriber` (solo con `save()`): en inserciones pone `id_negocio` del contexto si
     la entidad no lo trae y lanza `NegocioIncorrectoError` (→ 500) si trae uno distinto. En
@@ -401,8 +401,11 @@ completa.
   `usuario_anulacion`, `motivo_anulacion varchar(500)`.
 - Se importan de `@common/entities` (barrel); la regla de ESLint prohíbe `BaseEntity` de
   `typeorm`.
-- `asiento` y `asiento_detalle` **no** heredan los campos de modificación: solo `id_negocio`,
-  `fecha_registro` y `usuario_registro` (son inmutables, §8).
+- `BaseInmutableNegocioEntity` (decisión 168, la crea D5): solo `id_negocio`, `fecha_registro` y
+  `usuario_registro`, sin los campos de modificación ni `id_estado`. Para filas que nunca se
+  actualizan: `asiento`, `asiento_detalle`, `kardex_movimiento`, los detalles de documentos y la
+  foto del cierre. `NegocioRepository` la acepta para leer (`requireActiveEntity` solo con
+  `id_estado`); se escribe con `insert` y la auditoría a mano.
 
 ### Diagrama ER (preliminar)
 ```mermaid
@@ -428,12 +431,13 @@ erDiagram
 
     negocio ||--o{ linea : ""
     linea ||--o{ producto : ""
+    linea ||--o{ prorrateo_linea : ""
     negocio ||--o{ proveedor : ""
     persona ||--o| proveedor : ""
     negocio ||--o{ categoria_gasto : ""
     cuenta ||--o{ categoria_gasto : "cuenta 5.2.1.xx"
 
-    proveedor ||--o{ compra : ""
+    proveedor |o--o{ compra : "opcional"
     compra ||--|{ compra_detalle : ""
     venta ||--|{ venta_detalle : ""
     ajuste_inventario ||--|{ ajuste_inventario_detalle : ""
@@ -444,6 +448,8 @@ erDiagram
     sucursal ||--o{ venta : ""
     sucursal ||--o{ compra : ""
     sucursal ||--o{ ajuste_inventario : ""
+    usuario ||--o{ venta : vendedor
+    gasto |o--o{ gasto : "copia de recurrente"
 
     producto ||--o{ compra_detalle : ""
     producto ||--o{ venta_detalle : ""
@@ -453,6 +459,12 @@ erDiagram
     producto ||--o{ lote : "solo PEPS"
     producto ||--o{ kardex_movimiento : ""
     lote |o--o{ kardex_movimiento : "lote consumido"
+    compra_detalle |o--o{ kardex_movimiento : origen
+    venta_detalle |o--o{ kardex_movimiento : origen
+    ajuste_inventario_detalle |o--o{ kardex_movimiento : origen
+    kardex_movimiento |o--o| kardex_movimiento : revertido
+    compra_detalle |o--o{ lote : origen
+    ajuste_inventario_detalle |o--o{ lote : origen
 
     compra |o--o{ asiento : ""
     venta |o--o{ asiento : ""
@@ -463,7 +475,9 @@ erDiagram
     cuenta ||--o{ asiento_detalle : ""
     producto |o--o{ asiento_detalle : "auxiliar"
 
+    periodo ||--o| resultado_mensual : "foto al cerrar"
     periodo ||--o{ resultado_mensual_producto : "foto al cerrar"
+    linea ||--o{ resultado_mensual_producto : "línea al cerrar"
     producto ||--o{ resultado_mensual_producto : ""
 ```
 
@@ -502,11 +516,11 @@ erDiagram
   - **`PeriodoService.asegurarAbierto(manager, fecha)`** (D1) es el paso 1 de §9: valida con
     `errorDeFechaDocumento`, inserta con `ON CONFLICT DO NOTHING`, bloquea con `FOR SHARE` y
     vuelve a revisar que siga `ABIERTO`. 403 sin negocio en el contexto.
-  - **Se cierra en orden** desde `fecha_inicio`: el cierre (D11) crea y cierra también los meses
+  - **Se cierra en orden** desde `fecha_inicio`: el cierre (D13) crea y cierra también los meses
     sin documentos (sin fila), con resultado cero, para que no quede un mes sin cerrar detrás de
     uno cerrado (decisión 140).
   - **Solo se reabre el último mes cerrado** (spec §4.9), con motivo. Al reabrir se borra la foto
-    `resultado_mensual_producto` de ese periodo; se regenera al volver a cerrar.
+    (`resultado_mensual` y `resultado_mensual_producto`) de ese periodo; se regenera al volver a cerrar.
 - `correlativo (id_negocio, tipo_documento, ultimo_numero)`: un correlativo **por tipo de
   documento y por negocio** (`COMPRA`, `VENTA`, `GASTO`, `AJUSTE_INVENTARIO`, `ASIENTO`)
   (decisión 37), continuo, sin reinicio por año. Se toma con `CorrelativoService.siguiente`:
@@ -577,39 +591,149 @@ erDiagram
   (nullable: login fallido), `evento`, `detalle` (`jsonb`), `ip`, `user_agent`, `url`,
   `metodo` y `fecha`. **Solo inserción**: mismo trigger `BEFORE UPDATE OR DELETE` que los
   asientos (§7 Contabilidad): la función genérica `fn_solo_insercion()` (SQLSTATE `23001`, que el
-  filtro global responde 500) la reutiliza D3. No hereda de ninguna base, así que
+  filtro global responde 500) la reutilizan los asientos, el kardex y los detalles de documentos (D5). No hereda de ninguna base, así que
   `NegocioRepository` no la acepta (decisión 84): toda lectura y escritura pasa por un único
   `BitacoraService` (`registrar` en B4, `consultar` en B7) que toma `idNegocio` e `idUsuario` **del
   contexto**, nunca del DTO ni de la ruta, y falla cerrado (403) sin `idNegocio` en `consultar`.
   Excepción (decisión 88): `registrarAcceso(evento, actor, detalle)`, solo para eventos previos a
   la sesión (login en B4, verificación 2FA en B5), con `actor` leído de la fila de `usuario` en el
-  servidor o `null`. Solo `plataforma/` lee la bitácora de varios negocios (D14).
+  servidor o `null`. Solo `plataforma/` lee la bitácora de varios negocios (D16).
 
-### Catálogo
-- `proveedor`: `id_persona` (único por negocio) y solo los datos comerciales (p. ej. notas).
-  Nombre, documento y contacto viven en `persona` (decisión 43). El futuro `cliente` (versión
-  completa) seguirá el mismo patrón.
+### Esquema de dominio de la Fase 2 (D3, decisiones 165 a 180)
+Diseñado en D3 (`docs/revisiones/D3.md`), sin código. Cada tabla la crea la tarea que se indica,
+con su migración; en `faro-docs/db.drawio` las tablas propuestas están en celeste y pasan a blanco
+al implementarse. Convenciones de todas las tablas que siguen:
+- **Bases** (decisión 168): `BaseNegocioEntity` para filas que cambian (catálogo, saldos);
+  `BaseAnulableEntity` para cabeceras de documento; `BaseInmutableNegocioEntity` para filas que
+  nunca se actualizan (asientos, kardex, detalles, foto del cierre).
+- **FK compuestas** (decisión 169): toda FK a una tabla de un negocio va como
+  `(id_<tabla>, id_negocio)` contra `uq_<tabla>_negocio (id_<tabla>, id_negocio)` de la tabla
+  destino; las FK a `negocio` y a `regimen_tributario` son simples. D5 agrega ese índice a
+  `sucursal`, `persona`, `usuario`, `periodo` y `categoria_gasto`, y a `cuenta`
+  `uq_cuenta_referencia (id_cuenta, id_negocio, usa_auxiliar_producto)`. Ninguna tabla existente
+  gana columnas. Plan B si TypeORM no puede declararlas: trigger `BEFORE INSERT` por tabla.
+- Montos `numeric(14,2)`, costos y precios unitarios `numeric(14,4)`, cantidades `numeric(12,3)`,
+  porcentajes `numeric(5,2)` (§5). Dominios como `varchar` + `CHECK`. Únicos con
+  `WHERE id_estado = 1` solo en las tablas que se desactivan.
+- `periodo`, `negocio`, `correlativo` (ya tiene `COMPRA`, `VENTA`, `GASTO`, `AJUSTE_INVENTARIO` y
+  `ASIENTO`; el inventario inicial usa `AJUSTE_INVENTARIO`) y `regimen_tributario` no cambian.
 
-### Documentos (decisión 37)
-Una tabla por tipo, con cabecera y detalle:
-- `compra` / `compra_detalle`
-- `venta` / `venta_detalle`
-- `gasto`
-- `ajuste_inventario` / `ajuste_inventario_detalle`, con `tipo` (`INICIAL`, `MERMA`, `ROTURA`,
-  `CONTEO`, …) y signo por línea. **El inventario inicial es un ajuste de tipo `INICIAL`.**
+### Catálogo (D4)
+- `linea` (`BaseNegocioEntity`): `id_linea`, `id_negocio`, `nombre varchar(100)`.
+  `uq_linea_nombre (id_negocio, lower(nombre)) WHERE id_estado = 1` (índice de expresión,
+  `synchronize: false`) y `uq_linea_negocio`. La usan D4, D13 y D14.
+- `producto` (`BaseNegocioEntity`): `id_producto`, `id_negocio`, `id_linea` (NOT NULL, FK
+  compuesta: el prorrateo y el estado por línea la necesitan), `codigo varchar(30)`,
+  `nombre varchar(150)`, `unidad varchar(10)` (por defecto `UNIDAD`; `CHECK IN ('UNIDAD',
+  'KILOGRAMO', 'LITRO', 'METRO')`; con `UNIDAD` la cantidad es entera, lo valida el servicio),
+  `precio_venta numeric(14,2)` (`>= 0`, impuestos incluidos), `stock_minimo numeric(12,3)`
+  (por defecto 0, `>= 0`). `uq_producto_codigo (id_negocio, lower(codigo)) WHERE id_estado = 1`,
+  `uq_producto_negocio`, `ix_producto_linea (id_negocio, id_linea)`. La búsqueda del POS es un
+  `ILIKE` sin índice trigram. Engancha a futuro: `codigo_barras`.
+- `proveedor` (`BaseNegocioEntity`, decisión 43): `id_proveedor`, `id_negocio`, `id_persona`
+  (FK compuesta) y solo los datos comerciales (`notas varchar(500)`). Nombre, documento y
+  contacto viven en `persona`. `uq_proveedor_persona (id_negocio, id_persona) WHERE
+  id_estado = 1`, `uq_proveedor_negocio`. El futuro `cliente` (versión completa) seguirá el mismo
+  patrón.
+- `prorrateo_linea` (`BaseNegocioEntity`, decisiones 143 y 175): `id_prorrateo_linea`,
+  `id_negocio`, `id_linea` (FK compuesta), `porcentaje numeric(5,2)` (`> 0 AND <= 100`).
+  `uq_prorrateo_linea (id_negocio, id_linea) WHERE id_estado = 1`. Un `PUT` reemplaza el juego
+  completo y exige que sume 100; el cierre lo vuelve a exigir. Es la configuración vigente: rige
+  en el próximo cierre, como `negocio.criterio_prorrateo` (decisión 144).
 
-Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
-- `numero` (correlativo por tipo y negocio; único `(id_negocio, numero)`), `fecha`,
-  `id_sucursal`;
-- el desglose completo por cabecera y por línea: bruto, descuento (0 en la preliminar), IVA, IT,
-  neto y costo (decisión 14);
-- `id_regimen`: copia del régimen vigente en su fecha (no se recalcula si cambia después);
-- `con_factura` (compra y gasto) y `medio_pago` (`EFECTIVO` | `BANCO`/`QR`).
+### Documentos (decisión 37; esquema en D5, servicios en D8 a D11)
+Una tabla por tipo, con cabecera y detalle: `ajuste_inventario` / `ajuste_inventario_detalle`,
+`compra` / `compra_detalle`, `venta` / `venta_detalle` y `gasto` (sin detalle). **El inventario
+inicial es un ajuste de tipo `INICIAL`.**
 
-### Inventario
-- `existencia (id_producto, id_sucursal, cantidad, costo_promedio, valor,
-  fecha_ultimo_movimiento)`: el saldo actual. Única por `(id_producto, id_sucursal)`. Se
-  bloquea al registrar (§9).
+Todas las cabeceras:
+- heredan de `BaseAnulableEntity` (`anulado`, `fecha_anulacion`, `usuario_anulacion`,
+  `motivo_anulacion`);
+- llevan `numero` (correlativo por tipo y negocio, `uq_<doc>_numero (id_negocio, numero)`),
+  `fecha`, `id_sucursal` (FK compuesta; la principal, decisión 145) e
+  `ix_<doc>_fecha (id_negocio, fecha)` (listados, `hayDocumentosDesde` y el mes de D12 y D13);
+- **solo se anulan, nunca se editan ni se borran** (decisión 174): el trigger
+  `fn_documento_solo_anulacion` rechaza `DELETE` y solo deja pasar `anulado` de `false` a `true`
+  con sus tres campos y la auditoría (compara `to_jsonb(NEW)` y `to_jsonb(OLD)` sin esos campos);
+  responde `23001` → 500. `anularRegistro(manager, …)` es el único `UPDATE`.
+
+Los detalles son `BaseInmutableNegocioEntity`, de solo inserción (`fn_solo_insercion`), con
+`uq_<detalle>_producto (id_<doc>, id_producto)` (un producto una vez por documento) y
+`uq_<detalle>_negocio`. Compra, venta y gasto guardan además (decisiones 14 y 180):
+- `id_regimen` (FK simple): el régimen vigente en su fecha (no se recalcula si cambia después);
+- el desglose por cabecera y por línea, con `CHECK` de la resta y `descuento = 0` hasta la
+  versión completa (spec §7, pregunta cerrada 3);
+- `medio_pago` `EFECTIVO` | `BANCO` (`CHECK`; el QR del POS es `BANCO`).
+
+**`ajuste_inventario`** (D8): `tipo varchar(15)` (`CHECK IN ('INICIAL', 'MERMA', 'ROTURA',
+'VENCIMIENTO', 'CONTEO', 'SOBRANTE')`), `motivo varchar(500)` NOT NULL. **Sin `id_regimen` ni
+totales** (decisión 180): no tiene impuestos. Puede haber varios `INICIAL`, todos con fecha
+`fecha_inicio`; un producto entra una sola vez en un inicial vigente (decisión 178, lo valida D8).
+- `ajuste_inventario_detalle`: `id_ajuste_inventario`, `id_producto`, `signo smallint`
+  (`CHECK IN (1, -1)`), `cantidad numeric(12,3)` (`> 0`), `costo_unitario numeric(14,4)` (`>= 0`;
+  en una entrada lo da el usuario o el costo vigente, en una salida la valuación) y
+  `valor numeric(14,2)` (`>= 0`, el monto del asiento, decisión 29).
+
+**`compra`** (D9): `id_proveedor` **nullable** (decisión 177, «sin proveedor»), `id_regimen`,
+`con_factura boolean`, `numero_factura varchar(30)` (`CHECK (con_factura OR numero_factura IS
+NULL)`; para el libro de compras de la versión completa), `medio_pago`, `total_bruto`,
+`total_descuento`, `total_iva`, `total_neto` (`ck_compra_neto`: `total_neto = total_bruto −
+total_descuento − total_iva`; neto = costo; sin IT), `observacion varchar(500)`. `con_factura`
+solo si el régimen factura (lo valida el servicio).
+- `compra_detalle`: `id_compra`, `id_producto`, `cantidad`, `precio_unitario numeric(14,4)` (lo
+  pagado por unidad), `bruto`, `descuento`, `iva`, `neto` (`ck_compra_detalle_neto`) y
+  `costo_unitario numeric(14,4)` = `round(neto / cantidad, 4)`, lo que entra al kardex.
+
+**`venta`** (D10): `tipo varchar(10)` (`CHECK IN ('POS', 'RESUMEN')`), `id_usuario` (el vendedor,
+FK compuesta a `usuario`; el listado por empleado, decisión 180), `id_regimen`, `medio_pago`,
+`clave_envio uuid` (decisión 119; `uq_venta_clave_envio (id_negocio, clave_envio) WHERE
+clave_envio IS NOT NULL`), `total_bruto`, `total_descuento`, `total_iva`, `total_it`,
+`total_neto` (= VN; `ck_venta_neto`: `total_neto = total_bruto − total_descuento − total_iva −
+total_it`) y `total_costo`. `ix_venta_usuario (id_negocio, id_usuario, fecha)`. El `numero` es
+el del comprobante interno.
+- `venta_detalle`: `id_venta`, `id_producto`, `cantidad` (las unidades del prorrateo),
+  `precio_unitario numeric(14,4)`, `bruto`, `descuento`, `iva`, `it`, `neto` (VN_i) y `costo`
+  (CV_i), con `ck_venta_detalle_neto`.
+
+**`gasto`** (D11): `id_categoria_gasto` (FK compuesta; de ahí sale la cuenta `5.2.1.NN`),
+`descripcion varchar(300)`, `id_regimen`, `con_factura`, `numero_factura`, `medio_pago`, `bruto`
+(`> 0`), `iva`, `neto` (`ck_gasto_neto`: `neto = bruto − iva`), `es_recurrente boolean` (por
+defecto `false`) e `id_gasto_origen` (FK compuesta a sí misma: el gasto del que se copió).
+`uq_gasto_origen (id_gasto_origen) WHERE id_gasto_origen IS NOT NULL AND NOT anulado`: copiar los
+recurrentes dos veces no duplica.
+
+### Inventario (esquema en D5, servicios en D7)
+- `existencia` (`BaseNegocioEntity`; es el saldo): `id_producto`, `id_sucursal` (FK compuestas),
+  `cantidad numeric(12,3)` (`>= 0`: no hay stock negativo, spec §7), `valor numeric(14,2)`
+  (`>= 0`), `costo_promedio numeric(14,4)` (`>= 0`) y `fecha_ultimo_movimiento date` (nullable).
+  - `ck_existencia_cero`: `cantidad > 0 OR valor = 0`.
+  - `ck_existencia_promedio`: `cantidad = 0 OR costo_promedio = round(valor / cantidad, 4)`. El
+    `round()` de PostgreSQL redondea los empates igual que `redondearCosto` (decisión 179; e2e en
+    D5: 1,00 / 32 → 0,0313). Con stock 0 conserva el último promedio, para valuar un sobrante.
+  - `uq_existencia (id_producto, id_sucursal)`, `uq_existencia_negocio`,
+    `ix_existencia_sucursal (id_negocio, id_sucursal)` (stock valorado).
+  - Se crea a demanda en el primer movimiento (`INSERT … ON CONFLICT DO NOTHING`) y se bloquea al
+    registrar (§9).
+- `lote` (`BaseNegocioEntity`; solo PEPS; es una **capa de valoración**, no un lote de
+  trazabilidad): `id_producto`, `id_sucursal`, `fecha` (la de la entrada; ordena el consumo),
+  origen `id_compra_detalle` o `id_ajuste_inventario_detalle` (`ck_lote_origen`: exactamente
+  uno), `cantidad_inicial` (`> 0`), `costo_unitario`, `valor_inicial` (el valor exacto que entró),
+  `cantidad_saldo` (`BETWEEN 0 AND cantidad_inicial`) y `valor_saldo` (`BETWEEN 0 AND
+  valor_inicial`), con `ck_lote_cero` (`cantidad_saldo > 0 OR valor_saldo = 0`).
+  `uq_lote_referencia (id_lote, id_negocio, id_producto, id_sucursal)` (destino del kardex) e
+  `ix_lote_consumo (id_producto, id_sucursal, fecha, id_lote) WHERE cantidad_saldo > 0`. Anular
+  una entrada sin consumir deja sus saldos en 0.
+- `kardex_movimiento` (`BaseInmutableNegocioEntity`, solo inserción): una fila por movimiento **y
+  por lote consumido**, con `id_producto`, `id_sucursal`, `fecha`, `tipo` (`ENTRADA` |
+  `SALIDA`), la línea de origen (`id_compra_detalle`, `id_venta_detalle` o
+  `id_ajuste_inventario_detalle`; `ck_kardex_origen`: exactamente una), `id_lote` (PEPS; FK
+  `(id_lote, id_negocio, id_producto, id_sucursal)`), `id_kardex_movimiento_revertido` (la
+  anulación; `uq_kardex_revertido`), `cantidad` (`> 0`), `costo_unitario`, `valor`, y el saldo de
+  cantidad y de valor después del movimiento (`ck_kardex_saldo_cero`). Por eso una anulación
+  repone los lotes exactos y con el mismo costo (spec §5.2).
+  `ix_kardex_producto (id_producto, id_sucursal, fecha, id_kardex_movimiento)`: kardex por
+  producto, «hay salidas después de esta entrada» (decisión 56) y el **stock valorado a fin de
+  mes** para el cuadre de un mes pasado (D12).
 - **Orden de fechas** (decisión 54, spec §5.2): un documento que mueve stock exige
   `fecha ≥ existencia.fecha_ultimo_movimiento` de cada uno de sus productos en la sucursal; el
   mismo día se permite y dentro del día manda el orden de registro (`id`). Se valida en el paso 2
@@ -628,13 +752,6 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   - Una entrada (compra, ajuste positivo, `INICIAL`) solo se anula si no hay salidas de esos
     productos en la sucursal posteriores a ella (en PEPS: `cantidad_saldo = cantidad_inicial`
     en sus lotes). Una salida siempre se puede anular.
-- `lote` (solo PEPS): documento de origen, fecha, `cantidad_inicial`, `costo_unitario`,
-  `cantidad_saldo`, `valor_saldo`.
-- `kardex_movimiento`: una fila por movimiento **y por lote consumido**, con tipo (entrada o
-  salida), cantidad, costo unitario, valor, saldo de cantidad y de valor después del
-  movimiento, `id_lote` (PEPS) y la referencia a la línea del documento que lo originó
-  (`id_compra_detalle`, `id_venta_detalle`, `id_ajuste_inventario_detalle`). Por eso una
-  anulación repone los lotes exactos y con el mismo costo (spec §5.2).
 
 ### Contabilidad
 - `cuenta`: `codigo`, `nombre`, `tipo` (activo, pasivo, patrimonio, ingreso, costo, gasto),
@@ -645,7 +762,7 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   `CHECK`, único `(id_negocio, codigo)` y único parcial `(id_negocio, codigo_sistema)`. Se siembra con
   `crearPlanDeCuentasInicial` (`contabilidad/utils/plan-inicial.ts`, datos en
   `contabilidad/constants/plan-cuentas.constants.ts`): las 12 hojas de spec §5.8 más la agrupadora `5.2.1`
-  (`codigo_sistema` `GASTOS_OPERACION`, decisión 157). Los `CHECK` y el trigger de los asientos son de D3.
+  (`codigo_sistema` `GASTOS_OPERACION`, decisión 157). D5 le agrega `uq_cuenta_referencia`.
 - `categoria_gasto (id_negocio, nombre, id_cuenta)` (spec §4.3) (decisión 40):
   - Crear una categoría crea, **en la misma transacción**, su subcuenta `5.2.1.NN` (el siguiente
     número bajo la cuenta padre 5.2.1 del negocio, tomado con bloqueo sobre la cuenta padre) y la
@@ -659,12 +776,14 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     `POST /:id/reactivar` en `/api/categorias-gasto` (permisos del módulo `categorias_gasto`).
   - La seed de cada negocio incluye las categorías por defecto de spec §5.8, cada una con su
     subcuenta: Alquileres, Sueldos, Servicios básicos, Impuesto régimen simplificado y Otros.
-- `asiento`:
-  - `numero`, `fecha`, `glosa`, `tipo` (`AUTOMATICO` | `REVERSION` | `MANUAL`) (decisión 35).
-  - Una FK opcional por tipo de documento: `id_compra`, `id_venta`, `id_gasto`,
-    `id_ajuste_inventario`. Las devoluciones (versión completa) agregarán su propia FK con una
-    migración.
-  - `id_asiento_revertido` (FK a `asiento`).
+- `asiento` (`BaseInmutableNegocioEntity`; esquema en D5, servicio en D6):
+  - `numero` (correlativo `ASIENTO` continuo, decisión 142; `CHECK > 0`), `fecha`,
+    `glosa varchar(300)` (la arma el constructor), `tipo` (`AUTOMATICO` | `REVERSION` | `MANUAL`)
+    (decisión 35).
+  - Una FK compuesta por tipo de documento, que nace con la tabla: `id_compra`, `id_venta`,
+    `id_gasto`, `id_ajuste_inventario`. Las devoluciones (versión completa) agregarán su propia FK
+    con una migración.
+  - `id_asiento_revertido` (FK compuesta a `asiento`).
   - Restricciones:
     ```sql
     -- exactamente un documento, salvo MANUAL, que no tiene ninguno
@@ -675,52 +794,100 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     -- solo la reversión apunta al asiento revertido
     CHECK ((tipo = 'REVERSION') = (id_asiento_revertido IS NOT NULL))
     ```
-  - El asiento de reversión apunta **al mismo documento** que el original y además lleva
-    `id_asiento_revertido`. Índice único parcial en `id_asiento_revertido` (un asiento se
-    revierte una sola vez).
-- `asiento_detalle`: `id_cuenta`, `id_producto` (el auxiliar, nullable), `debe`, `haber`, con
-  `CHECK ((debe > 0 AND haber = 0) OR (haber > 0 AND debe = 0))`.
-- **Inmutabilidad** (decisiones 18 y 36): trigger `BEFORE UPDATE OR DELETE` en `asiento` y
-  `asiento_detalle` que hace `RAISE EXCEPTION`. Anular un documento y reabrir un mes se resuelven
-  con asientos nuevos, nunca editando. Los tests e2e limpian `faro_test` con
+  - **Un asiento por documento** (decisión 170): `uq_asiento_<doc>_automatico (id_<doc>) WHERE
+    tipo = 'AUTOMATICO'`; la venta y su costo van juntos. El asiento de reversión apunta **al
+    mismo documento** que el original y además lleva `id_asiento_revertido`;
+    `uq_asiento_revertido` (un asiento se revierte una sola vez).
+  - `uq_asiento_numero (id_negocio, numero)`, `uq_asiento_negocio` e
+    `ix_asiento_fecha (id_negocio, fecha, numero)`: el libro diario (D12).
+- `asiento_detalle` (`BaseInmutableNegocioEntity`): `id_asiento` (FK compuesta), `id_cuenta` con
+  la FK `(id_cuenta, id_negocio, usa_auxiliar_producto)` → `cuenta` y la copia
+  `usa_auxiliar_producto` (decisión 169), `id_producto` (el auxiliar, nullable, FK compuesta),
+  `debe`, `haber` (por defecto 0).
+  - `ck_asiento_detalle_monto`: `(debe > 0 AND haber = 0) OR (haber > 0 AND debe = 0)`.
+  - `ck_asiento_detalle_auxiliar`: `usa_auxiliar_producto = (id_producto IS NOT NULL)`.
+  - `ix_asiento_detalle_asiento (id_asiento)` e
+    `ix_asiento_detalle_cuenta (id_negocio, id_cuenta, id_producto)` (mayor, auxiliar y cuadre).
+    La fecha no se copia en la línea: si D12 la necesita, se agrega con una FK compuesta.
+- **Inmutabilidad** (decisiones 18 y 36): trigger `BEFORE UPDATE OR DELETE` con
+  `fn_solo_insercion()` (B3) en `asiento` y `asiento_detalle`. Anular un documento y reabrir un
+  mes se resuelven con asientos nuevos, nunca editando. Los tests e2e limpian `faro_test` con
   `TRUNCATE … CASCADE` (que no dispara triggers de fila).
+- **Cuadre en la base** (decisión 171): constraint trigger diferido `fn_asiento_cuadrado()` en las
+  dos tablas: al `COMMIT`, cada asiento tocado tiene al menos 2 líneas y `Σ debe = Σ haber`; si no,
+  `P0001` → 500.
 
-### Cierre
-- `resultado_mensual_producto (id_periodo, id_producto, …)`: la foto del estado de resultados
-  al cerrar el mes: unidades, VN, CV, pérdida de inventario, MC, G asignado, UN (spec §5.3–5.5).
-  No es contable: no le aplica el trigger de inmutabilidad. Al reabrir el mes se borran sus filas
-  de ese periodo y se regeneran al volver a cerrar (§7 Plataforma, decisión 39).
+### Cierre (D13)
+Las dos tablas son `BaseInmutableNegocioEntity` **sin** trigger de solo inserción: no son
+contables. El cierre las inserta y la reapertura borra las de ese periodo (§7 Plataforma,
+decisión 39).
+- `resultado_mensual` (decisión 176): `id_periodo` (FK compuesta,
+  `uq_resultado_mensual_periodo`), `criterio_prorrateo varchar(20)` (el usado),
+  `gasto_total numeric(14,2)` (G, spec §5.4) y `gasto_sin_asignar` (G de un mes sin ventas;
+  `CHECK <= gasto_total`). Los porcentajes de `MANUAL_LINEA` usados van a la bitácora del cierre
+  (decisión 175).
+- `resultado_mensual_producto`: la foto del estado de resultados por producto al cerrar:
+  `id_periodo`, `id_producto`, `id_linea` (la línea **al cerrar**), `unidades`, `venta_neta`,
+  `costo_venta`, `perdida_inventario` (pérdidas − sobrantes; puede ser negativa),
+  `margen_contribucion` (`CHECK = venta_neta − costo_venta − perdida_inventario`, spec §5.3),
+  `gasto_asignado` y `utilidad_neta` (`CHECK = margen_contribucion − gasto_asignado`, spec §5.5).
+  `uq_resultado_producto (id_periodo, id_producto)`: ranking (D14) y evolución mensual (D15). Solo
+  hay filas de productos con ventas o ajustes en el mes.
 
-## 8. Servicio de asientos (spec §5.8–5.10)
+### Dónde engancharían P+ y la versión completa
+- **Sucursales y traspasos (P+)**: todo lleva `id_sucursal`; `traspaso` y su detalle agregarían un
+  origen de kardex y de lote (con el `CHECK` de `num_nonnulls` ampliado) y `usuario.id_sucursal`
+  (decisión 145).
+- **Devoluciones (C)**: `devolucion_venta` y su detalle, `asiento.id_devolucion_venta` y un origen
+  de kardex. **Descuentos (C)**: quitar el `CHECK` de `descuento = 0`. **Asientos manuales (C)**:
+  `MANUAL` ya está. **Cliente (C)**: `venta.id_cliente` sobre `persona`. **Libro de compras e IVA
+  (C)**: `numero_factura` ya existe. **Alertas, proyección y equilibrio (P+)**: leen la foto y
+  `existencia`.
 
-- **Constructores puros por operación** (`contabilidad/services/constructores/`):
+## 8. Servicio de asientos (spec §5.8–5.10; D6)
+
+- **Desglose** (decisiones 172 y 173): `desglosarImpuestos(lineas, tasas)` en
+  `contabilidad/utils/impuestos.ts`, puro y con `Decimal`. Redondea el IVA y el IT **sobre el
+  total** y los reparte entre las líneas **por mayor resto** (cada línea recibe su valor truncado
+  y los centavos que faltan van a las de mayor fracción). Las tasas salen de
+  `regimen_tributario`; Simplificado o sin factura pasa tasas 0. D8 a D11 lo usan para llenar el
+  desglose del documento; los constructores lo reciben ya hecho.
+- **Constructores puros** (`contabilidad/utils/constructores-asiento.ts`):
   `asientoInventarioInicial()`, `asientoCompra()`, `asientoVenta()`, `asientoCostoVenta()`,
-  `asientoGasto()`, `asientoAjuste()`.
-  - Reciben el documento (con sus líneas ya calculadas) y el régimen; devuelven
-    `{ glosa, lineas: { codigoSistema | idCuenta, idProducto?, debe, haber }[] }` con `Decimal`.
+  `asientoGasto()`, `asientoAjuste()` (los dos signos), `unirAsientos()` (venta + costo en un
+  asiento, decisión 170) e `invertir()`.
+  - Reciben el documento (con sus líneas ya calculadas) y devuelven
+    `{ glosa, lineas: { cuenta: { codigoSistema } | { idCuenta }, idProducto?, debe, haber }[] }`
+    con `Decimal`. El medio de pago `EFECTIVO` va a `CAJA` y `BANCO` a `BANCOS`.
   - Sin acceso a base de datos ni a Nest: funciones puras.
-  - Los redondeos de IVA/IT se calculan por línea de producto; el ajuste de centavos contra el
-    total va en la última línea (spec §5.9).
-  - Unit tests con cada fila de spec §5.9 como caso (monto 100, costo 60) más casos con
-    centavos.
-- **`AsientoService.registrar(manager, origen, construido)`** recibe el `EntityManager` de
-  quien lo llama y:
-  1. verifica que el periodo de la fecha esté `ABIERTO`;
-  2. resuelve las cuentas por `codigo_sistema` (o `id_cuenta` para gastos) dentro del negocio;
-  3. valida que haya producto **si y solo si** la cuenta usa auxiliar;
-  4. valida que Σ debe = Σ haber (con `Decimal`, exacto);
-  5. toma el correlativo `ASIENTO` e inserta asiento y detalle.
+  - Las líneas en cero se omiten; las de cuentas con auxiliar van una por línea del documento y
+    las demás, sumadas.
+  - Unit tests con cada fila de spec §5.9 como caso (monto 100, costo 60), casos con centavos,
+    mayor resto con muchas líneas chicas y una guarda que falla si aparece un código contable.
+- **`AsientoService.registrar(manager, { origen, fecha, construido })`** recibe el
+  `EntityManager` de quien lo llama, toma el negocio del contexto y:
+  1. asegura el periodo de la fecha (`PeriodoService.asegurarAbierto`);
+  2. valida el asiento construido: al menos 2 líneas, un solo lado por línea, montos `> 0` con
+     escala ≤ 2 y Σ debe = Σ haber (con `Decimal`, exacto);
+  3. resuelve las cuentas por `codigo_sistema` (o `id_cuenta` para gastos) dentro del negocio, en
+     una consulta;
+  4. valida que haya producto **si y solo si** la cuenta usa auxiliar;
+  5. toma el correlativo `ASIENTO` e inserta asiento y detalle (`insert`, auditoría a mano).
 
   Si algo falla, lanza error y la transacción revierte todo, documento incluido. Un descuadre
-  lanza `AsientoDescuadradoError` (→ 500, §10).
-- **`AsientoService.revertir(manager, idAsiento, fecha, glosa)`** arma el asiento inverso
-  (debe ↔ haber) con `tipo = REVERSION`, el mismo documento e `id_asiento_revertido`. La
-  `fecha` es la de la anulación (§7 Inventario, decisión 55): la del original salvo que el orden
-  de fechas obligue a una posterior, y siempre en el mismo mes que el original (si no, lanza
-  error). Para un gasto es la del original. El periodo de esa fecha debe estar abierto.
+  lanza `AsientoDescuadradoError` (→ 500, §10); la base lo repite al `COMMIT` (decisión 171).
+- **`AsientoService.revertir(manager, { idAsiento, fecha, glosa? })`** bloquea el original
+  (`FOR UPDATE`), rechaza revertir una `REVERSION` y uno ya revertido (409; la última barrera es
+  `uq_asiento_revertido`) y arma el asiento inverso (debe ↔ haber) con `tipo = REVERSION`, el
+  mismo documento e `id_asiento_revertido`. La `fecha` es la de la anulación (§7 Inventario,
+  decisión 55): no anterior a la del original y en el mismo mes (si no, 400). Para un gasto es la
+  del original. El periodo de esa fecha debe estar abierto.
+- **`AsientoService.delDocumento(manager, origen)`** devuelve el asiento `AUTOMATICO` del
+  documento, para que la anulación sepa qué revertir.
 - **Control de cuadre (spec §5.10)**: consultas SQL en `contabilidad/services/cuadre.service.ts`
-  que reciben `idNegocio` y periodo. Las usan el cierre de mes (si no cuadra, no cierra) y la
-  vista de contabilidad.
+  (D12) que reciben `idNegocio` y periodo. El stock valorado de un mes pasado sale de la última
+  fila del kardex con `fecha <=` fin de mes, por producto y sucursal. Las usan el cierre de mes
+  (si no cuadra, no cierra) y la vista de contabilidad.
 
 ## 9. Transacciones
 
@@ -771,7 +938,7 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
   | Postgres 23505 (único) | 409, "Ya existe un registro con esos datos." |
   | Postgres 23503 (FK) | 409, "El registro está relacionado con otros datos o referencia uno que no existe." |
   | Postgres 23514 (CHECK) | 400, "Los datos no cumplen una regla de validación." |
-  | `AsientoDescuadradoError`, `NegocioIncorrectoError` y el resto | 500, "Error interno del servidor. Informe el Nº de solicitud al administrador." (`MENSAJE_ERROR_INTERNO`) |
+  | `AsientoDescuadradoError`, `NegocioIncorrectoError`, los triggers de integridad (`23001` de solo inserción y solo anulación, `P0001` del cuadre diferido) y el resto | 500, "Error interno del servidor. Informe el Nº de solicitud al administrador." (`MENSAJE_ERROR_INTERNO`) |
 
   - `ruta` es la URL **sin el texto de consulta**.
   - La respuesta **nunca** trae la restricción, la tabla ni el detalle de Postgres: van al
@@ -865,7 +1032,7 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     con `detalle.metodo` (`TOTP` | `RESPALDO`, con `restantes`) o `ACTIVACION_2FA`.
   - TOTP siempre con la **hora real** (decisión 61); otplib en `seguridad/utils/totp.ts`.
   - La 2FA opcional del dueño (activar, desactivar con clave + código, regenerar códigos) llegó
-    con B7 (más abajo) y "restablecer 2FA" llega con D14 (decisión 97).
+    con B7 (más abajo) y "restablecer 2FA" llega con D16 (decisión 97).
   - **Bloqueo temporal** (decisión 53): fallos de clave y de código suman en
     `intentos_fallidos`; con 5 seguidos, `bloqueado_hasta = ahora + 15 min`. El mensaje es
     siempre "Credenciales inválidas"; el motivo real va a la bitácora. El dueño (para sus
@@ -965,7 +1132,7 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     `{ items, total, pagina, tamano }`. Cada ítem trae
     `{ id, fecha, usuario: { id, nombre } | null, metodo, ruta, modulo, opcion, estadoHttp, ip,
     idSolicitud }`, del más reciente al más antiguo. Solo el negocio de la sesión (403 sin
-    negocio); las filas sin negocio (plataforma o sin sesión) las lee D14. Qué se registra: §10.
+    negocio); las filas sin negocio (plataforma o sin sesión) las lee D16. Qué se registra: §10.
   - **2FA del dueño con sesión** (B7, decisión 103; `@SoloAutenticado` y rol fijo en el servicio):
     `GET /api/cuenta/2fa` → `{ activo, codigosRespaldoRestantes }`; `POST configurar` `{ clave }` →
     `{ qr, uri, claveManual }`; `POST activar` `{ codigo }` → la sesión nueva (la versión sube) +
@@ -1021,7 +1188,7 @@ Todas las cabeceras heredan de `BaseAnulableEntity` y guardan:
     `{ regimen, fechaDesde }` y `GET /api/negocio/regimenes` (`negocio.ver`, historial del más reciente al
     primero). `fechaDesde` es el día 1 de un mes **abierto**, sin pasar del mes actual, posterior al último
     mes cerrado y al último cambio, y el régimen debe ser distinto del que rige (400); con documentos desde
-    esa fecha, 409 (`RegimenService.hayDocumentosDesde`, hoy `false`: D6 a D9 la completan). Bloquea la fila
+    esa fecha, 409 (`RegimenService.hayDocumentosDesde`, hoy `false`: D9 a D11 la completan). Bloquea la fila
     del negocio, **no recalcula** documentos emitidos y deja `CAMBIO_REGIMEN` en la bitácora.
 
 ## 12. Tema Material 3 + Tailwind (decisiones 5 y 23)

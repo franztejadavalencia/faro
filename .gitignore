@@ -10,3 +10,4 @@ coverage/
 
 # Claude Code: permisos locales de cada equipo
 .claude/settings.local.json
+.$db.drawio.bkp

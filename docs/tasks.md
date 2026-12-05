@@ -98,7 +98,7 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         el rol Dueño; una respuesta de prueba omite el costo sin `ver_costos` · cerrada
         2026-10-18 (decisiones 99 a 101; incluye las rutas `/api/roles` y `GET /auth/sesion`)
 - [x] B7 · Usuarios del negocio: CRUD de empleados sobre `persona` (buscar o crear), clave
-        temporal, restablecer clave y desbloquear (dueño → empleados; admin → dueño: ver D14), bitácora;
+        temporal, restablecer clave y desbloquear (dueño → empleados; admin → dueño: ver D16), bitácora;
         **consulta de la bitácora del negocio** para el dueño (filtro por usuario, evento y
         fecha); **2FA opcional del dueño** (decisión 97), con sesión: activar (configurar +
         primer código), desactivar con clave + código y regenerar códigos de respaldo; activar y
@@ -111,7 +111,7 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         rol asignado, y nadie cambia su propio rol; e2e: un empleado con `usuarios.editar` no se
         asigna ni asigna a otro un rol con más permisos que el suyo · cerrada 2026-10-18
         (decisiones 102 a 105; restablecer y desbloquear quedan como operaciones con actor en
-        `UsuarioClaveService`, la ruta del admin es de D14; la 2FA del dueño pide clave también
+        `UsuarioClaveService`, la ruta del admin es de D16; la 2FA del dueño pide clave también
         para configurar)
 - [x] B8 · Parches de seguridad del backend por el audit del 2026-11-15 (8 hallazgos: 3 altas,
         5 moderadas, sin cambio de código desde B7): `@nestjs/*` 11.2.10 (`multer` 2.5.0),
@@ -185,95 +185,140 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         `fecha_inicio`); si algo falla no queda nada · cerrada 2026-11-29 (decisiones 156 a 163;
         `cuenta` y `categoria_gasto` nacen aquí, endpoints de categorías, `@nestjs/throttler` solo en
         `/registro`, registro sin revelar correos, `seed:dueno` por `RegistroService`)
-- [ ] D3 · Contabilidad núcleo (la tabla `cuenta` ya la creó D2, decisión 156): `asiento`, `asiento_detalle`, CHECKs y trigger de
-        inmutabilidad, constructores puros (spec §5.9), `AsientoService.registrar` y `revertir`
-        (fecha de la decisión 55) (Opus) · unit: cada fila de spec §5.9 + casos con centavos;
-        e2e: el trigger rechaza UPDATE/DELETE; un asiento descuadrado → 500 y no queda nada
-- [ ] D4 · Catálogo backend: `linea`, `producto`, `proveedor` sobre `persona`, con
-        `ver_costos` aplicado · e2e de **aislamiento A/B** (decisión 30): B no lista, no obtiene
-        ni referencia productos ni proveedores de A. Además `prorrateo_linea (id_negocio, id_linea,
-        porcentaje)` y su ruta para el criterio `MANUAL_LINEA` (decisión 143)
-- [ ] D5 · Inventario núcleo: `existencia` (con `fecha_ultimo_movimiento`), `lote`,
-        `kardex_movimiento`, `valuacion.ts` puro PPP/PEPS (decisión 58), regla de orden por
-        producto y sucursal (decisión 54) (Opus) · unit: secuencia que termina en stock 0 y
+- [x] D3 · Diseño del esquema de dominio de la Fase 2 (Opus, sin código): catálogo, inventario,
+        documentos, contabilidad y cierre, con columnas, bases, `CHECK`s, FK compuestas con
+        `id_negocio`, índices y la tarea que crea cada tabla; nuevo orden de D3 a D13 · cerrada
+        2026-12-05 (decisiones 165 a 180; diseño en `architecture.md` §7 y §8; tablas propuestas
+        en celeste en `faro-docs/db.drawio`; renumeración en la tabla de abajo)
+- [ ] D4 · Catálogo backend: `linea`, `producto`, `proveedor` sobre `persona` y
+        `prorrateo_linea` (tablas, servicios y rutas; el `PUT` de porcentajes exige que sumen 100 y
+        rige en el próximo cierre, decisiones 143 y 175), con `ver_costos` aplicado · e2e de
+        **aislamiento A/B** (decisión 30): B no lista, no obtiene ni referencia productos ni
+        proveedores de A
+- [ ] D5 · Esquema del núcleo (decisión 166): `BaseInmutableNegocioEntity` y `NegocioRepository`
+        para las tres bases (decisión 168); `uq_<tabla>_negocio` en `sucursal`, `persona`,
+        `usuario`, `periodo` y `categoria_gasto`, y `uq_cuenta_referencia`; `existencia`, `lote`,
+        `kardex_movimiento`, `ajuste_inventario`, `compra`, `venta` y `gasto` con sus detalles,
+        `asiento` y `asiento_detalle`, con `CHECK`s, FK compuestas (decisión 169) y triggers
+        (`fn_solo_insercion` en detalles, kardex y asientos; `fn_documento_solo_anulacion` en
+        cabeceras, decisión 174; `fn_asiento_cuadrado` diferido, decisión 171); entidades sin
+        servicios (Opus) · `migration:generate` sin cambios; e2e de cada `CHECK`, de las FK
+        compuestas entre dos negocios y de cada trigger; e2e del redondeo de
+        `ck_existencia_promedio` con un empate (valor 1,00 y cantidad 32 → 0,0313, decisión 179)
+- [ ] D6 · Contabilidad: `desglosarImpuestos` con mayor resto (decisiones 172 y 173),
+        constructores puros (spec §5.9) con `unirAsientos` (decisión 170),
+        `AsientoService.registrar`, `revertir` (fecha de la decisión 55) y `delDocumento` (plan
+        en `docs/revisiones/D3.md` §9) (Opus) · unit: cada fila de spec §5.9 + casos con
+        centavos + mayor resto con muchas líneas chicas; e2e: el trigger rechaza UPDATE/DELETE;
+        un asiento descuadrado → 500 y no queda nada; un asiento se revierte una sola vez;
+        aislamiento A/B
+- [ ] D7 · Inventario núcleo: `valuacion.ts` puro PPP/PEPS (decisión 58) y el servicio de
+        `existencia` (con `fecha_ultimo_movimiento`), `lote` y `kardex_movimiento`; regla de orden
+        por producto y sucursal (decisión 54) (Opus) · unit: secuencia que termina en stock 0 y
         valor 0,00 (PPP y PEPS) + test de propiedades con semilla; la regla de orden rechaza
         una fecha anterior al último movimiento del producto
-- [ ] D6 · Inventario inicial y ajustes (`ajuste_inventario`) con kardex y asiento; anulación
-        (decisiones 55 y 56); kardex por producto y stock valorado con aviso de mínimo; incluye
-        `conUsuarioAnulacion` contra `persona`/`usuario`, con un solo `IN` (no se portó en B2)
-        (Opus) ·
-        e2e: inventario inicial → asiento Inventario/Capital con fecha `fecha_inicio`; merma y
+- [ ] D8 · Inventario inicial y ajustes (`ajuste_inventario`) con kardex y asiento; anulación
+        (decisiones 55 y 56); kardex por producto y stock valorado con aviso de mínimo; el
+        inicial en tandas, y un producto una sola vez en un inicial vigente (decisión 178);
+        incluye `conUsuarioAnulacion` contra `persona`/`usuario`, con un solo `IN` (no se portó
+        en B2) (Opus) ·
+        e2e: inventario inicial → asiento Inventario/Capital con fecha `fecha_inicio`; dos
+        iniciales en tandas; el mismo producto en un segundo inicial vigente → 400; merma y
         sobrante; anulación con asiento inverso; kardex con saldos correctos
+- [ ] D9 · Compras con kardex y asiento (con y sin factura, por régimen, medio de pago,
+        proveedor opcional, decisión 177), anulación solo sin salidas posteriores (decisión 56)
+        (Opus) · e2e: compra General con factura (87/13), Simplificado (100); anulación OK y
+        anulación rechazada tras una venta
         **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
-- [ ] D7 · Compras con kardex y asiento (con y sin factura, por régimen, medio de pago),
-        anulación solo sin salidas posteriores (decisión 56) (Opus) · e2e: compra General con
-        factura (87/13), Simplificado (100); anulación OK y anulación rechazada tras una venta
-        **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
-- [ ] D8 · Ventas: venta del POS y venta manual resumida, costo PPP/PEPS, "no sin stock",
-        comprobante interno, anulación (decisión 55), listado por día, mes y empleado; la venta
-        del POS con `claveEnvio` (decisión 119) (Opus) · e2e: un reenvío con la misma clave
-        devuelve la venta guardada con 200 y no duplica stock ni asientos;
-        e2e: venta General (asientos de venta y de costo), Simplificado; venta sin stock
-        rechazada; anulación repone stock y lotes exactos; anulación rechazada si su fecha
+- [ ] D10 · Ventas: venta del POS y venta manual resumida, costo PPP/PEPS, "no sin stock",
+        comprobante interno, anulación (decisión 55), listado por día, mes y empleado
+        (`venta.id_usuario`); la venta del POS con `claveEnvio` (decisión 119) (Opus) · e2e: un
+        reenvío con la misma clave devuelve la venta guardada con 200 y no duplica stock ni
+        asientos;
+        e2e: venta General (un asiento con venta y costo, decisión 170), Simplificado; venta sin
+        stock rechazada; anulación repone stock y lotes exactos; anulación rechazada si su fecha
         caería en otro mes
         **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
-- [ ] D9 · Gastos con asiento (con y sin factura) y "copiar recurrentes del mes anterior" ·
-        e2e: gasto General con factura (87/13) y Simplificado; copia de recurrentes
+- [ ] D11 · Gastos con asiento (con y sin factura) y "copiar recurrentes del mes anterior"
+        (`es_recurrente`, `id_gasto_origen`) · e2e: gasto General con factura (87/13) y
+        Simplificado; copia de recurrentes; copiar dos veces no duplica
         **Cambio de régimen (decisión 161)**: completa `RegimenService.hayDocumentosDesde` con su tabla y su spec.
-- [ ] D10 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
-        por producto, `cuadre.service` (spec §5.10) · e2e: tras compras, ventas, gastos y
-        ajustes de prueba, las tres igualdades de §5.10 se cumplen
-- [ ] D11 · Cierre y reapertura de mes: orden, cuadre obligatorio, foto
-        `resultado_mensual_producto`, prorrateo (spec §5.4), bloqueo exclusivo del periodo,
-        bitácora (Opus) · unit del prorrateo (3 criterios, mes sin ventas); e2e: cierre OK,
-        cierre rechazado sin el anterior cerrado, registro rechazado en mes cerrado, reapertura
-        solo del último y borrado de la foto. Cierra en orden **todos** los meses desde
+- [ ] D12 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
+        por producto, `cuadre.service` (spec §5.10; el stock valorado de un mes pasado sale del
+        kardex) · e2e: tras compras, ventas, gastos y ajustes de prueba, las tres igualdades de
+        §5.10 se cumplen
+- [ ] D13 · Cierre y reapertura de mes: orden, cuadre obligatorio, crea `resultado_mensual` y
+        `resultado_mensual_producto` (decisión 176), prorrateo (spec §5.4) con los porcentajes
+        vigentes al cerrar, que guarda la bitácora del cierre (decisión 175), bloqueo exclusivo
+        del periodo, bitácora (Opus) · unit del prorrateo (3 criterios, mes sin ventas); e2e:
+        cierre OK, cierre rechazado sin el anterior cerrado, registro rechazado en mes cerrado,
+        reapertura solo del último y borrado de la foto. Cierra en orden **todos** los meses desde
         `fecha_inicio`, también los vacíos (decisión 140), y rechaza `MANUAL_LINEA` si los
         porcentajes no suman 100 (decisión 143)
-- [ ] D12 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
+- [ ] D14 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
         mes en curso), ranking · e2e: Σ UN_i = resultado contable del mes; sin `ver_costos` no
         hay márgenes
-- [ ] D13 · Dashboard (backend): evolución mensual de ventas, MC y utilidad, mes contra mes,
+- [ ] D15 · Dashboard (backend): evolución mensual de ventas, MC y utilidad, mes contra mes,
         marca del cambio de régimen · e2e con 3 meses cerrados
-- [ ] D14 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y
+- [ ] D16 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y
         desbloquear al dueño (con `UsuarioClaveService` de B7 y un actor `PLATAFORMA`; el evento
         va a la bitácora **del negocio del dueño**, no a la de plataforma), **restablecer la 2FA del dueño** (decisión 97: `totp_activo =
         false`, sin secreto ni códigos, `version_sesion + 1`, bitácora), **consulta de la
         bitácora de plataforma**, sin acceso a datos comerciales · e2e: el admin no entra a rutas
         de negocio; un negocio suspendido no entra; la bitácora de plataforma no expone datos
         comerciales; tras restablecer la 2FA el dueño entra con `OK` y sus sesiones previas dan 401
-- [ ] D15 · Seed de demostración (decisión 60): `npm run seed:demo`, 7 meses por los servicios
+- [ ] D17 · Seed de demostración (decisión 60): `npm run seed:demo`, 7 meses por los servicios
         reales con `RelojFijo`, cierre de cada mes, historias del mockup de A6, dueño sin 2FA,
         admin sin 2FA configurada, claves desde `.env.development` · `npm run seed:demo` sobre
         `faro_dev` vacío termina con 6 meses cerrados y el cuadre OK en todos; se niega si el
         negocio demo ya existe o fuera de `development`
-- [ ] D16 · Guion de la defensa `docs/defensa.md` (solo documentación): recorrido de la demo
+- [ ] D18 · Guion de la defensa `docs/defensa.md` (solo documentación): recorrido de la demo
         (login con enrolamiento 2FA del admin, dashboard, la leche que pierde, POS en vivo,
         anulación, cierre con cuadre) para ensayarlo · recorrido ensayado completo sobre los
-        datos de D15
+        datos de D17
 - [ ] V1 · Registro autoservicio (con `fecha_inicio`) + configuración del negocio (régimen con
         historial, prorrateo, categorías de gasto) · flujo contra D1 y D2
 - [ ] V2 · Catálogo: líneas, productos, proveedores (buscador de persona) · CRUD contra D4
 - [ ] V3 · Inventario: carga de inventario inicial, ajustes, kardex, stock valorado con aviso de
-        mínimo · contra D5 y D6
-- [ ] V4 · Compras: registro y anulación · contra D7
+        mínimo · contra D7 y D8
+- [ ] V4 · Compras: registro y anulación · contra D9
 - [ ] V5 · POS: buscar producto, carrito, cobro, comprobante imprimible (diseño del mockup de
-        A6) · venta real contra D8 en menos de 4 interacciones por ítem
-- [ ] V6 · Ventas manuales resumidas y listado de ventas; anulación · contra D8
-- [ ] V7 · Gastos y copia de recurrentes · contra D9
+        A6) · venta real contra D10 en menos de 4 interacciones por ítem
+- [ ] V6 · Ventas manuales resumidas y listado de ventas; anulación · contra D10
+- [ ] V7 · Gastos y copia de recurrentes · contra D11
 - [ ] V8 · Contabilidad: plan de cuentas (lectura), diario, mayor con filtro por producto,
-        vista del cuadre · contra D10
-- [ ] V9 · Cierre y reapertura de mes · contra D11
-- [ ] V10 · Estado de resultados (cerrado y preliminar) y ranking · contra D12
-- [ ] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D13 con
-        los datos de D15
+        vista del cuadre · contra D12
+- [ ] V9 · Cierre y reapertura de mes · contra D13
+- [ ] V10 · Estado de resultados (cerrado y preliminar) y ranking · contra D14
+- [ ] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D15 con
+        los datos de D17
 - [ ] V12 · Admin de plataforma: negocios, suspender, restablecer y desbloquear, **restablecer la
-        2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D14
+        2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D16
 
 **Orden sugerido**: B1, B2, B2b, B3–B8, A7 → B9 → F2–F6 (en paralelo con D1 cuando haya
-contrato) → D1, D2, V1 → D3 → D4, V2
-→ D5, D6, V3 → D7, V4 → D8, V5, V6 → D9, V7 → D10, V8 → D11, V9 → D12, V10 → D13, V11 → D14,
-V12 → D15 → D16.
+contrato) → D1, D2, V1 → D3 → D4, V2 → D5 → D6 → D7, D8, V3 → D9, V4 → D10, V5, V6 → D11, V7
+→ D12, V8 → D13, V9 → D14, V10 → D15, V11 → D16, V12 → D17 → D18.
+
+**Renumeración del 2026-12-05** (D3, decisión 167). Las decisiones y las revisiones cerradas
+conservan los ID de antes; esta tabla los traduce.
+
+| Antes | Ahora | Tarea |
+|---|---|---|
+| D3 | D6 | Contabilidad (desglose, constructores, `AsientoService`); D3 pasó a ser el diseño del esquema |
+| — | D5 | Esquema del núcleo (nueva) |
+| D4 | D4 | Catálogo |
+| D5 | D7 | Inventario núcleo |
+| D6 | D8 | Inventario inicial y ajustes |
+| D7 | D9 | Compras |
+| D8 | D10 | Ventas |
+| D9 | D11 | Gastos |
+| D10 | D12 | Libros y cuadre |
+| D11 | D13 | Cierre y reapertura |
+| D12 | D14 | Análisis |
+| D13 | D15 | Dashboard |
+| D14 | D16 | Admin de plataforma |
+| D15 | D17 | Seed de demostración |
+| D16 | D18 | Guion de la defensa |
 
 ## Fase 3: Deseables de la preliminar (P+)
 Una línea por grupo, en el orden de spec §6. Se desglosan en tareas (con su ID) al terminar la

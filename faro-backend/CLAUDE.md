@@ -166,9 +166,9 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   rol fijo no se asigna. Toda ruta nueva que cambie el rol, la clave o el estado de otro usuario
   pasa por esta regla; `UsuarioService.objetivoGestionable` / `rolAsignable` son el punto único.
 - **Restablecer y desbloquear** son `UsuarioClaveService` (operaciones con el actor, `UPDATE`
-  explícito con `usuario_modificacion`): D14 las reusa desde plataforma. Un evento de plataforma
+  explícito con `usuario_modificacion`): D16 las reusa desde plataforma. Un evento de plataforma
   sobre un usuario de un negocio debe quedar en la bitácora **de ese negocio** (hoy `registrar` usa
-  el negocio del contexto: D14 agrega la variante que lo recibe).
+  el negocio del contexto: D16 agrega la variante que lo recibe).
 - Una persona o un usuario se leen con `NegocioRepository`; una referencia de otro negocio
   (`idPersona`, `idRolUsuario`) responde 404. La salida de usuarios es un DTO explícito: nunca la
   clave ni el secreto TOTP. El login repetido responde siempre el mismo mensaje (decisión 105).
@@ -185,7 +185,7 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 ## Plataforma (D1)
 - Modelo y reglas: `architecture.md` §7 Plataforma y §9 (decisiones 39, 59 y 140 a 147). Todo
   vive en `plataforma/`.
-- **Todo documento** (D6 a D9) llama `PeriodoService.asegurarAbierto(manager, fecha)` como
+- **Todo documento** (D8 a D11) llama `PeriodoService.asegurarAbierto(manager, fecha)` como
   **primer paso** de su transacción: valida la fecha (no futura según `Reloj`, no antes de
   `fecha_inicio`, mes posterior al último cerrado), crea el periodo si es un mes nuevo y lo
   bloquea con `FOR SHARE`. Las reglas puras están en `plataforma/utils/fechas-periodo.ts`.
@@ -199,7 +199,7 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   el negocio como el registro (sucursal, régimen, primer periodo, correlativos);
   `crearApp(extras, { reloj: new RelojFijo('AAAA-MM-DD') })` fija el reloj; el documento de
   prueba es `test/utils/controlador-documento-prueba.ts`. Un mes «cerrado» se marca con un
-  `UPDATE` directo hasta D11. `regimen_tributario` está en `TABLAS_DE_CATALOGO`.
+  `UPDATE` directo hasta D13. `regimen_tributario` está en `TABLAS_DE_CATALOGO`.
 
 ## Registro, plan de cuentas y régimen (D2)
 - Contrato y reglas: `architecture.md` §7 y §11 (decisiones 156 a 163).
@@ -215,5 +215,5 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - Una categoría de gasto se crea **solo** con `crearCategoriaGasto` (bloquea la agrupadora `5.2.1` y crea
   la subcuenta en la misma transacción).
 - **Cambio de régimen**: `RegimenService.cambiar`; `hayDocumentosDesde` (409) la completa cada tarea de
-  documentos (D6 a D9). Eventos nuevos de bitácora: `NEGOCIO_REGISTRADO`, `REGISTRO_RECHAZADO`,
+  documentos de compra, venta y gasto (D9 a D11; los ajustes no dependen del régimen). Eventos nuevos de bitácora: `NEGOCIO_REGISTRADO`, `REGISTRO_RECHAZADO`,
   `CAMBIO_REGIMEN`.
