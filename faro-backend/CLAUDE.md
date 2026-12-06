@@ -332,4 +332,24 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
     `tasasDelDocumento('COMPRA', …)` y `desglosarImpuestos`; el kardex recibe el `neto` exacto y su `costo_unitario`.
 - Sin `compras.ver_costos` se omiten todos los montos (`@OmitirSinVerCostos` a nivel de clase).
 - E2E: `test/compras.e2e-spec.ts`; la venta que bloquea una anulación se hace con `controlador-inventario-prueba`
-  hasta que exista el servicio de ventas (D10).
+  (desde D10 hay servicio de ventas: `test/ventas.e2e-spec.ts` lo prueba por la API).
+
+## Ventas (D10)
+- Reglas: `architecture.md` §7 Documentos y §10 (decisiones 119, 170 y 206 a 209). Sigue el molde de «Ajustes (D8)»;
+  `VentaService.registrar(manager, pedido)` es el núcleo de las dos formas (POS y resumida). Lo propio:
+  - el **costo** de cada línea con `valuarSalida` antes de insertarla (`venta_detalle.costo NOT NULL`) y
+    `registrarSalida` con `valorEsperado`; **un** asiento con `construidoDeVenta` (`ventas/utils/venta.ts`, venta y costo
+    unidos), que también rearma la anulación;
+  - el POS no recibe precio ni fecha: el precio es `producto.precio_venta` y la fecha `reloj.hoy()` (decisión 206).
+- **Envíos con clave** (patrón para todo `POST` con `claveEnvio`):
+  - el servicio busca la clave **antes de validar nada** y, si es un reenvío (mismo `usuario_registro` y mismo tipo),
+    devuelve lo guardado con `comoRepetido(...)`; otra cosa con esa clave → 400;
+  - si el registro falla, vuelve a buscar la clave **fuera de la transacción**: si ya está, otro envío terminó primero
+    (el 23505 de **esa** restricción, `esViolacionDe`, o el stock que ya vendió) y se devuelve lo guardado;
+  - el método del controlador lleva `@UseInterceptors(EnvioRepetidoInterceptor)` (200 en vez de 201). Va en el
+    **método**: un interceptor de clase que copie la respuesta (`OmitirSinVerCostos`) borraría la marca, que es un
+    símbolo no enumerable.
+- `ver_costos`: solo `costo` y `totalCosto` (la venta neta y los impuestos no son costos); el comprobante del POS no los
+  trae nunca.
+- E2E: `test/ventas.e2e-spec.ts`. Los **dos envíos a la vez** llaman al servicio con `ejecutarConContexto` y la
+  existencia retenida (como en D8); hay un caso con stock para una sola venta. Los dos fallan sin la relectura de la clave.

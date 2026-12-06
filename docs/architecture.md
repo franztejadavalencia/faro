@@ -753,6 +753,41 @@ el del comprobante interno.
 - `venta_detalle`: `id_venta`, `id_producto`, `cantidad` (las unidades del prorrateo),
   `precio_unitario numeric(14,4)`, `bruto`, `descuento`, `iva`, `it`, `neto` (VN_i) y `costo`
   (CV_i), con `ck_venta_detalle_neto`.
+- **Hecho en D10** (`VentaService`, decisiones 206 a 209), con el molde de D8. Dos formas de vender
+  y un núcleo común (`registrar`): `asegurarAbierto` → régimen de la fecha → existencias → el
+  **costo** de cada línea con `valuarSalida` antes de insertarla (400 «No hay stock suficiente de X…»,
+  spec §4.6) → `armarVenta` (`ventas/utils/venta.ts`: `tasasDelDocumento('VENTA', …)` y
+  `desglosarImpuestos`, IVA e IT del total por mayor resto) → correlativo `VENTA`, cabecera y líneas →
+  `registrarSalida` con `valorEsperado = costo` (en PEPS, una fila por lote) → **un asiento** con la
+  venta y su costo (`construidoDeVenta` = `unirAsientos(asientoVenta, asientoCostoVenta)`, decisión
+  170).
+  - **POS** (`POST /api/pos/ventas`, `pos.crear`): `{ claveEnvio (uuid), medioPago, lineas:
+    [{ idProducto, cantidad }] }`. Fecha de hoy (`Reloj`), vendedor de la sesión y **precio del
+    catálogo** leído en el servidor (decisión 206): `precio_unitario = precio_venta` y `bruto =
+    redondearMonto(cantidad × precio)`; un `precio` o una `fecha` en el cuerpo → 400
+    (`forbidNonWhitelisted`). Responde el **comprobante** (`ComprobanteDto`): `negocio { nombre, nit }`,
+    número, fecha, `horaRegistro`, `cajero`, medio de pago, líneas con cantidad, precio e importe,
+    `total` y `anulado`; **sin costos**. `GET /api/pos/ventas/:id` (`pos.ver`) lo reimprime; una
+    venta resumida ahí → 404.
+  - **Resumida** (`POST /api/ventas`, `ventas.crear`): `{ fecha, idUsuario?, medioPago, claveEnvio?,
+    lineas: [{ idProducto, cantidad, importe }] }`. Fecha en un mes abierto; el vendedor, activo y
+    del negocio (404), por defecto el de la sesión; **cantidad e importe** como las compras (decisión
+    207): `bruto = importe`, `precio_unitario = redondearCosto(importe / cantidad)`. Responde `VentaDto`.
+  - **Envíos con clave** (decisiones 119, 208 y 209): antes de validar nada se busca la venta del
+    negocio con esa clave; si la registró el mismo usuario y es del mismo tipo, se devuelve marcada
+    con `comoRepetido` y `EnvioRepetidoInterceptor` responde **200**; si no, 400 «La clave de envío
+    ya se usó en otra venta.». Si el registro falla y la clave ya está guardada (otro envío con la
+    misma clave terminó primero: `uq_venta_clave_envio` o el stock que ya vendió), se devuelve esa.
+    No se compara el carrito: manda la primera venta guardada.
+  - Anular: `POST /api/ventas/:id/anular` (`ventas.anular`, `AnularDto`) repone el stock y, en PEPS,
+    los lotes exactos (siempre se puede, decisión 56), con la fecha de la decisión 55 (400 si cae en
+    otro mes); bitácora `ANULACION_DOCUMENTO` con `documento: 'VENTA'`.
+  - Lecturas (`ventas.ver`): `GET /api/ventas` paginado con `desde` y `hasta` (por defecto **hoy**),
+    `idUsuario`, `tipo` e `incluirAnulados`; cada fila con número, fecha, tipo, `vendedor`, régimen,
+    medio de pago, totales (`totalNeto` = VN), `cantidadLineas` y la anulación, y la página con
+    `resumen { cantidad, totalBruto, totalNeto }` de todo el filtro **sin anuladas**.
+    `GET /api/ventas/:id` con sus líneas y `fechaRegistro`. Sin `ventas.ver_costos` se omiten
+    `costo` y `totalCosto` (la venta neta y los impuestos no son costos, decisión 49).
 
 **`gasto`** (D11): `id_categoria_gasto` (FK compuesta; de ahí sale la cuenta `5.2.1.NN`),
 `descripcion varchar(300)`, `id_regimen`, `con_factura`, `numero_factura`, `medio_pago`, `bruto`
@@ -1081,6 +1116,11 @@ decisión 39).
   stock suficiente de …", "El mes 2026-09 está cerrado").
 - Un asiento que no cuadra es un **bug**, no un error del usuario: 500.
 - `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`, como SIAP.
+- **Envío repetido** (decisión 119, D10; el de SIAP-Dev): un `POST` con `claveEnvio` que ya se
+  guardó responde **200** (no 201) con lo guardado, y no es un error. El servicio lo marca con
+  `comoRepetido` (`common/utils/envio-repetido.util.ts`, un símbolo no enumerable que no viaja en el
+  JSON) y `EnvioRepetidoInterceptor` (`common/interceptors/`, con `@UseInterceptors` en el método)
+  cambia el estado. Una clave de otro usuario o de otro tipo de documento es un 400.
 - **Frontend** (F2, decisiones 116, 123 y 124):
   - `leerErrorApi` (`core/utils/aviso.util.ts`) lee `message` (texto o arreglo), el Nº de la
     cabecera o del cuerpo, `metodo` y `ruta` (`ApiError`, `core/models/http/`); un `status 0` es
