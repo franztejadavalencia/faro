@@ -257,9 +257,11 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         caería en otro mes · cerrada 2026-12-06 (decisiones 206 a 209: el POS con el precio del
         catálogo, la resumida con cantidad e importe y `claveEnvio`, el reenvío por usuario y tipo
         y la carrera con el stock)
-- [ ] D11 · Gastos con asiento (con y sin factura) y "copiar recurrentes del mes anterior"
+- [x] D11 · Gastos con asiento (con y sin factura) y "copiar recurrentes del mes anterior"
         (`es_recurrente`, `id_gasto_origen`) · e2e: gasto General con factura (87/13) y
-        Simplificado; copia de recurrentes; copiar dos veces no duplica
+        Simplificado; copia de recurrentes; copiar dos veces no duplica · cerrada 2026-12-06
+        (decisiones 210 a 212: la copia en dos pasos con el monto editable, una fecha para la copia,
+        `claveEnvio` en compra y gasto con la migración `ClaveEnvioDocumentos`)
 - [ ] D12 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
         por producto, `cuadre.service` (spec §5.10; el stock valorado de un mes pasado sale del
         kardex) · e2e: tras compras, ventas, gastos y ajustes de prueba, las tres igualdades de
@@ -298,13 +300,16 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [ ] V2 · Catálogo: líneas, productos, proveedores (buscador de persona) · CRUD contra D4
 - [ ] V3 · Inventario: carga de inventario inicial, ajustes, kardex, stock valorado con aviso de
         mínimo · contra D7 y D8
-- [ ] V4 · Compras: registro y anulación · contra D9
+- [ ] V4 · Compras: registro y anulación · contra D9; manda siempre una `claveEnvio` (un UUID
+        por formulario) y trata el 200 como guardada (decisión 212)
 - [ ] V5 · POS: buscar producto, carrito, cobro, comprobante imprimible (diseño del mockup de
         A6) · venta real contra D10 en menos de 4 interacciones por ítem
 - [ ] V6 · Ventas manuales resumidas y listado de ventas; anulación · contra D10; la resumida
         manda siempre una `claveEnvio` (un UUID por formulario) y trata el 200 como guardada
         (decisión 208)
-- [ ] V7 · Gastos y copia de recurrentes · contra D11
+- [ ] V7 · Gastos y copia de recurrentes · contra D11; el alta manda siempre una `claveEnvio`
+        (decisión 212); la copia lista los recurrentes, deja quitar y corregir montos, y una fecha
+        (decisiones 210 y 211)
 - [ ] V8 · Contabilidad: plan de cuentas (lectura), diario, mayor con filtro por producto,
         vista del cuadre · contra D12
 - [ ] V9 · Cierre y reapertura de mes · contra D13

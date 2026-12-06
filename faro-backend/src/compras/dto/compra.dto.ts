@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -10,6 +11,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   Min,
@@ -63,6 +65,12 @@ export class CrearCompraDto {
 
   @IsIn(MEDIOS_PAGO)
   medioPago!: MedioPago;
+
+  /** Opcional (decisión 212): un reenvío con la misma clave devuelve la compra guardada. */
+  @ApiProperty({ format: 'uuid', required: false })
+  @IsOptional()
+  @IsUUID('all', { message: 'La clave de envío debe ser un UUID.' })
+  claveEnvio?: string;
 
   @IsOptional()
   @Transform(recortar)

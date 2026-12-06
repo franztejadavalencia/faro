@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import * as request from 'supertest';
 import { DataSource } from 'typeorm';
@@ -339,6 +340,45 @@ describe('Compras (e2e)', () => {
         costo_unitario: '21.7500',
         valor_inicial: '87.00',
       });
+    });
+
+    it('clave de envío (decisión 212): el reenvío → 200 sin otra entrada ni otro asiento; la de otro usuario → 400', async () => {
+      const id = await nuevoProducto(a);
+      const claveEnvio = randomUUID();
+      const cuerpo = {
+        claveEnvio,
+        lineas: [{ idProducto: id, cantidad: '4', importe: '40' }],
+      };
+      const primera = await comprar(a, cuerpo).expect(201);
+      const segunda = await comprar(a, {
+        ...cuerpo,
+        lineas: [{ idProducto: id, cantidad: '9', importe: '90' }],
+      }).expect(200);
+      expect(segunda.body).toEqual(primera.body);
+      expect(await existenciaDe(id)).toMatchObject({ cantidad: '4.000' });
+      const [{ n: asientos }] = await ds.query<{ n: string }[]>(
+        'SELECT count(*) AS n FROM asiento WHERE id_compra = $1',
+        [primera.body.idCompra],
+      );
+      expect(Number(asientos)).toBe(1);
+      const otro = await crearUsuarioDePrueba(ds, { negocio: negocioA });
+      const res = await http()
+        .post('/api/compras')
+        .set(como(await login(otro)))
+        .send({
+          fecha: '2026-11-10',
+          conFactura: false,
+          medioPago: 'EFECTIVO',
+          ...cuerpo,
+        })
+        .expect(400);
+      expect(res.body.message).toBe(
+        'La clave de envío ya se usó en otra compra.',
+      );
+      await comprar(a, {
+        claveEnvio: 'no-es-uuid',
+        lineas: cuerpo.lineas,
+      }).expect(400);
     });
 
     it('cantidad 0, fraccionaria por unidad o un producto repetido → 400', async () => {

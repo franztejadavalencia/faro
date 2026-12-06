@@ -6,6 +6,7 @@ import {
   ParseIntPipe,
   Post,
   Query,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -18,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import { AnularDto } from '@common/dto/anular.dto';
 import { PaginaDe } from '@common/dto/paginacion.dto';
+import { EnvioRepetidoInterceptor } from '@common/interceptors/envio-repetido.interceptor';
 import { MODULOS } from '@seguridad/permiso/constants/modulos';
 import { OPCIONES } from '@seguridad/permiso/constants/opciones';
 import { OmitirSinVerCostos } from '@seguridad/permiso/decorators/omitir-sin-ver-costos.decorator';
@@ -75,10 +77,15 @@ export class CompraController {
 
   @Post()
   @RequierePermiso(MODULOS.COMPRAS, OPCIONES.CREAR)
+  @UseInterceptors(EnvioRepetidoInterceptor)
   @ApiOperation({
     summary: 'Registra una compra: cada línea con cantidad e importe pagado',
   })
   @ApiCreatedResponse({ type: CompraDto })
+  @ApiOkResponse({
+    type: CompraDto,
+    description: 'Reenvío con la misma clave: la compra ya guardada',
+  })
   @ApiBadRequestResponse()
   crear(@Body() dto: CrearCompraDto): Promise<CompraDto> {
     return this.servicio.registrar(dto);

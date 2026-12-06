@@ -341,11 +341,15 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
     `registrarSalida` con `valorEsperado`; **un** asiento con `construidoDeVenta` (`ventas/utils/venta.ts`, venta y costo
     unidos), que también rearma la anulación;
   - el POS no recibe precio ni fecha: el precio es `producto.precio_venta` y la fecha `reloj.hoy()` (decisión 206).
-- **Envíos con clave** (patrón para todo `POST` con `claveEnvio`):
-  - el servicio busca la clave **antes de validar nada** y, si es un reenvío (mismo `usuario_registro` y mismo tipo),
-    devuelve lo guardado con `comoRepetido(...)`; otra cosa con esa clave → 400;
+- **Envíos con clave** (patrón para todo `POST` con `claveEnvio`; venta, compra y gasto, decisión 212):
+  - el servicio registra con `registrarConClave({ claveEnvio, restriccion, buscar, registrar })`
+    (`common/utils/envio-con-clave.ts`): busca la clave **antes de validar nada** y, si es un reenvío (`exigirReenvio`:
+    mismo `usuario_registro` y mismo tipo), devuelve lo guardado, que el servicio marca con `comoRepetido(...)`; otra
+    cosa con esa clave → 400;
   - si el registro falla, vuelve a buscar la clave **fuera de la transacción**: si ya está, otro envío terminó primero
     (el 23505 de **esa** restricción, `esViolacionDe`, o el stock que ya vendió) y se devuelve lo guardado;
+  - una tabla nueva con clave lleva `clave_envio uuid` y `uq_<tabla>_clave_envio (id_negocio, clave_envio) WHERE
+    clave_envio IS NOT NULL` (migración `ClaveEnvioDocumentos`);
   - el método del controlador lleva `@UseInterceptors(EnvioRepetidoInterceptor)` (200 en vez de 201). Va en el
     **método**: un interceptor de clase que copie la respuesta (`OmitirSinVerCostos`) borraría la marca, que es un
     símbolo no enumerable.
@@ -353,3 +357,19 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   trae nunca.
 - E2E: `test/ventas.e2e-spec.ts`. Los **dos envíos a la vez** llaman al servicio con `ejecutarConContexto` y la
   existencia retenida (como en D8); hay un caso con stock para una sola venta. Los dos fallan sin la relectura de la clave.
+
+## Gastos (D11)
+- Reglas: `architecture.md` §7 Documentos (decisiones 55, 210 a 212). Sigue el molde de «Ajustes (D8)» **sin lo de
+  stock**: no hay existencias, regla de orden ni kardex. `GastoService.registrarEn(manager, pedido)` es el núcleo del alta
+  y de la copia; `armarGasto` y `construidoDeGasto` (`gastos/utils/gasto.ts`) arman el desglose y el asiento con la
+  subcuenta de la categoría (`idCuenta`).
+- **Se anula con su misma fecha** (decisión 55): sin `bloquearParaAnular`; `asegurarAbierto(fecha del gasto)` → cabecera
+  `FOR UPDATE` → `revertir` con esa fecha.
+- **Copia de recurrentes** (decisiones 210 y 211): `GET /recurrentes` lista y `POST /copiar-recurrentes` registra lo
+  elegido en una transacción, con los orígenes `FOR UPDATE` en orden de id **después de `asegurarAbierto`**; con el
+  origen bloqueado, una consulta nueva ve la copia que otra transacción confirmó (va a `yaCopiados`). `es_recurrente`
+  no cambia después de registrar (`fn_documento_solo_anulacion`): la cadena se corta copiando con `esRecurrente: false`.
+- La ruta `GET recurrentes` va **antes** de `GET :id` en el controlador.
+- E2E: `test/gastos.e2e-spec.ts`. **Dos copias a la vez**: con el origen retenido; el periodo del mes de la copia tiene
+  que existir antes, porque si no la segunda espera en su creación y el e2e pasa aunque falte el `FOR UPDATE` del origen
+  (comprobado).

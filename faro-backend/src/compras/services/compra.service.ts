@@ -8,8 +8,14 @@ import { Decimal } from 'decimal.js';
 import { DataSource, In } from 'typeorm';
 import { PaginaDe } from '@common/dto/paginacion.dto';
 import { Reloj } from '@common/reloj/reloj';
+import { RequestContextService } from '@common/services/request-context.service';
 import { anularRegistro } from '@common/utils/anulacion.util';
 import { validateDateRange } from '@common/utils/date.utils';
+import {
+  exigirReenvio,
+  registrarConClave,
+} from '@common/utils/envio-con-clave';
+import { comoRepetido } from '@common/utils/envio-repetido.util';
 import { NegocioRepositoryFactory } from '@common/utils/negocio-repository.factory';
 import { Producto } from '@catalogo/entities/producto.entity';
 import { Proveedor } from '@catalogo/entities/proveedor.entity';
@@ -55,6 +61,7 @@ export class CompraService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly negocios: NegocioRepositoryFactory,
+    private readonly contexto: RequestContextService,
     private readonly reloj: Reloj,
     private readonly periodos: PeriodoService,
     private readonly regimenes: RegimenService,
@@ -65,8 +72,37 @@ export class CompraService {
     private readonly bitacora: BitacoraService,
   ) {}
 
-  /** Registra una compra: cabecera, líneas, kardex (y lotes en PEPS) y asiento. */
+  /**
+   * Registra una compra: cabecera, líneas, kardex (y lotes en PEPS) y asiento. Con `claveEnvio`, un
+   * reenvío devuelve la compra guardada marcada con `comoRepetido` (decisión 212).
+   */
   async registrar(dto: CrearCompraDto): Promise<CompraDto> {
+    const { id, repetido } = await registrarConClave({
+      claveEnvio: dto.claveEnvio,
+      restriccion: 'uq_compra_clave_envio',
+      buscar: (clave) => this.compraDeLaClave(clave),
+      registrar: () => this.registrarEnTransaccion(dto),
+    });
+    const compra = await this.obtener(id);
+    return repetido ? comoRepetido(compra) : compra;
+  }
+
+  /** La compra de la clave si la registró el mismo usuario; 400 si es de otro (decisión 209). */
+  private async compraDeLaClave(claveEnvio: string): Promise<number | null> {
+    const compra = await this.negocios
+      .para(Compra)
+      .findOne({ where: { claveEnvio } });
+    if (!compra) return null;
+    exigirReenvio(
+      compra,
+      this.contexto.obtenerIdUsuario(),
+      true,
+      'La clave de envío ya se usó en otra compra.',
+    );
+    return compra.idCompra;
+  }
+
+  private async registrarEnTransaccion(dto: CrearCompraDto): Promise<number> {
     const ids = dto.lineas.map((l) => l.idProducto);
     if (new Set(ids).size !== ids.length) {
       throw new BadRequestException(
@@ -79,7 +115,7 @@ export class CompraService {
       );
     }
 
-    const idCompra = await this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction(async (manager) => {
       // Pasos 0 y 1: negocio y periodo FOR SHARE (el cambio de régimen espera, decisión 190).
       await this.periodos.asegurarAbierto(manager, dto.fecha);
       // El régimen de su fecha, que no se recalcula (decisión 15).
@@ -144,6 +180,7 @@ export class CompraService {
           conFactura: dto.conFactura,
           numeroFactura: dto.numeroFactura ?? null,
           medioPago: dto.medioPago,
+          claveEnvio: dto.claveEnvio ?? null,
           totalBruto: armada.totalBruto,
           totalDescuento: armada.totalDescuento,
           totalIva: armada.totalIva,
@@ -183,7 +220,6 @@ export class CompraService {
       });
       return compra.idCompra;
     });
-    return this.obtener(idCompra);
   }
 
   /**

@@ -11,7 +11,11 @@ import { Reloj } from '@common/reloj/reloj';
 import { RequestContextService } from '@common/services/request-context.service';
 import { anularRegistro } from '@common/utils/anulacion.util';
 import { validateDateRange } from '@common/utils/date.utils';
-import { comoRepetido, esViolacionDe } from '@common/utils/envio-repetido.util';
+import {
+  exigirReenvio,
+  registrarConClave,
+} from '@common/utils/envio-con-clave';
+import { comoRepetido } from '@common/utils/envio-repetido.util';
 import { NegocioRepositoryFactory } from '@common/utils/negocio-repository.factory';
 import { Producto } from '@catalogo/entities/producto.entity';
 import {
@@ -104,10 +108,11 @@ export class VentaService {
 
   /** Venta del POS: hoy, el vendedor de la sesión y el precio del catálogo. Responde el comprobante. */
   async registrarPos(dto: CrearVentaPosDto): Promise<ComprobanteDto> {
-    const { idVenta, repetido } = await this.conClave(
-      dto.claveEnvio,
-      'POS',
-      () =>
+    const { id: idVenta, repetido } = await registrarConClave({
+      claveEnvio: dto.claveEnvio,
+      restriccion: RESTRICCION_CLAVE,
+      buscar: (clave) => this.ventaDeLaClave(clave, 'POS'),
+      registrar: () =>
         this.dataSource.transaction((manager) =>
           this.registrar(manager, {
             tipo: 'POS',
@@ -121,17 +126,18 @@ export class VentaService {
             })),
           }),
         ),
-    );
+    });
     const comprobante = await this.comprobante(idVenta);
     return repetido ? comoRepetido(comprobante) : comprobante;
   }
 
   /** Venta manual resumida: fecha y vendedor elegidos, cantidad e importe por producto. */
   async registrarResumida(dto: CrearVentaResumidaDto): Promise<VentaDto> {
-    const { idVenta, repetido } = await this.conClave(
-      dto.claveEnvio ?? null,
-      'RESUMEN',
-      () =>
+    const { id: idVenta, repetido } = await registrarConClave({
+      claveEnvio: dto.claveEnvio,
+      restriccion: RESTRICCION_CLAVE,
+      buscar: (clave) => this.ventaDeLaClave(clave, 'RESUMEN'),
+      registrar: () =>
         this.dataSource.transaction((manager) =>
           this.registrar(manager, {
             tipo: 'RESUMEN',
@@ -147,45 +153,15 @@ export class VentaService {
             })),
           }),
         ),
-    );
+    });
     const venta = await this.obtener(idVenta);
     return repetido ? comoRepetido(venta) : venta;
   }
 
   /**
-   * Envío con clave (decisión 119 con la 208 y la 209):
-   * 1. **antes de validar nada**, la venta del negocio con esa clave: si la registró el mismo
-   *    usuario y es del mismo tipo, es un reenvío y se devuelve; si no, 400;
-   * 2. si no existe, se registra;
-   * 3. si el registro falla y la clave ya está guardada, otro envío con la misma clave terminó
-   *    primero (lo frena `uq_venta_clave_envio`, o el stock que ese envío ya vendió): su
-   *    transacción revirtió entera y se devuelve la venta guardada, con la misma regla del paso 1.
+   * La venta de la clave, si es un reenvío del mismo usuario y tipo; 400 si es de otra venta. Va
+   * con `registrarConClave` (decisiones 119, 208 y 209).
    */
-  private async conClave(
-    claveEnvio: string | null,
-    tipo: TipoVenta,
-    registrar: () => Promise<number>,
-  ): Promise<{ idVenta: number; repetido: boolean }> {
-    if (claveEnvio === null) {
-      return { idVenta: await registrar(), repetido: false };
-    }
-    const previa = await this.ventaDeLaClave(claveEnvio, tipo);
-    if (previa !== null) return { idVenta: previa, repetido: true };
-    try {
-      return { idVenta: await registrar(), repetido: false };
-    } catch (error) {
-      const guardada = await this.ventaDeLaClave(claveEnvio, tipo);
-      if (guardada !== null) return { idVenta: guardada, repetido: true };
-      if (esViolacionDe(error, RESTRICCION_CLAVE)) {
-        throw new Error(
-          `La clave de envío chocó con ${RESTRICCION_CLAVE} y no se encontró su venta.`,
-        );
-      }
-      throw error;
-    }
-  }
-
-  /** La venta de la clave, si es un reenvío del mismo usuario y tipo; 400 si es de otra venta. */
   private async ventaDeLaClave(
     claveEnvio: string,
     tipo: TipoVenta,
@@ -194,14 +170,12 @@ export class VentaService {
       .para(Venta)
       .findOne({ where: { claveEnvio } });
     if (!venta) return null;
-    if (
-      venta.tipo !== tipo ||
-      venta.usuarioRegistro !== this.idUsuarioDeLaSesion()
-    ) {
-      throw new BadRequestException(
-        'La clave de envío ya se usó en otra venta.',
-      );
-    }
+    exigirReenvio(
+      venta,
+      this.idUsuarioDeLaSesion(),
+      venta.tipo === tipo,
+      'La clave de envío ya se usó en otra venta.',
+    );
     return venta.idVenta;
   }
 

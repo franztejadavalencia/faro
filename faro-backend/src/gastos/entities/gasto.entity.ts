@@ -29,6 +29,10 @@ import { CategoriaGasto } from './categoria-gasto.entity';
 @Index('uq_gasto_numero', ['idNegocio', 'numero'], { unique: true })
 @Index('uq_gasto_negocio', ['idGasto', 'idNegocio'], { unique: true })
 @Index('ix_gasto_fecha', ['idNegocio', 'fecha'])
+@Index('uq_gasto_clave_envio', ['idNegocio', 'claveEnvio'], {
+  unique: true,
+  where: '"clave_envio" IS NOT NULL',
+})
 @Index('uq_gasto_origen', ['idGastoOrigen'], {
   unique: true,
   where: '"id_gasto_origen" IS NOT NULL AND NOT "anulado"',
@@ -103,6 +107,10 @@ export class Gasto extends BaseAnulableEntity {
 
   @Column({ name: 'medio_pago', type: 'varchar', length: 10 })
   medioPago!: MedioPago;
+
+  /** Un reenvío con la misma clave devuelve el gasto guardado (decisiones 119 y 212). */
+  @Column({ name: 'clave_envio', type: 'uuid', nullable: true })
+  claveEnvio!: string | null;
 
   @ColumnaMonto('bruto')
   bruto!: Decimal;

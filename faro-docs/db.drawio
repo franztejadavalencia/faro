@@ -786,7 +786,7 @@
           <mxGeometry height="26" width="320" y="260" as="geometry" />
         </mxCell>
         <mxCell id="t30" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="compra" vertex="1">
-          <mxGeometry height="520" width="320" x="800" y="2908" as="geometry" />
+          <mxGeometry height="546" width="320" x="800" y="2908" as="geometry" />
         </mxCell>
         <mxCell id="t30_c1" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="id_negocio" vertex="1">
           <mxGeometry height="26" width="320" y="26" as="geometry" />
@@ -818,32 +818,35 @@
         <mxCell id="t30_c10" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="medio_pago" vertex="1">
           <mxGeometry height="26" width="320" y="260" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c11" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_bruto" vertex="1">
+        <mxCell id="t30_c10b" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="clave_envio" vertex="1">
           <mxGeometry height="26" width="320" y="286" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c12" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_descuento" vertex="1">
+        <mxCell id="t30_c11" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_bruto" vertex="1">
           <mxGeometry height="26" width="320" y="312" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c13" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_iva" vertex="1">
+        <mxCell id="t30_c12" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_descuento" vertex="1">
           <mxGeometry height="26" width="320" y="338" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c14" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_neto" vertex="1">
+        <mxCell id="t30_c13" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_iva" vertex="1">
           <mxGeometry height="26" width="320" y="364" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c15" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="observacion" vertex="1">
+        <mxCell id="t30_c14" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="total_neto" vertex="1">
           <mxGeometry height="26" width="320" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c16" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="anulado" vertex="1">
+        <mxCell id="t30_c15" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="observacion" vertex="1">
           <mxGeometry height="26" width="320" y="416" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c17" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="fecha_anulacion" vertex="1">
+        <mxCell id="t30_c16" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="anulado" vertex="1">
           <mxGeometry height="26" width="320" y="442" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c18" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="usuario_anulacion" vertex="1">
+        <mxCell id="t30_c17" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="fecha_anulacion" vertex="1">
           <mxGeometry height="26" width="320" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="t30_c19" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="motivo_anulacion" vertex="1">
+        <mxCell id="t30_c18" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="usuario_anulacion" vertex="1">
           <mxGeometry height="26" width="320" y="494" as="geometry" />
+        </mxCell>
+        <mxCell id="t30_c19" parent="t30" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="motivo_anulacion" vertex="1">
+          <mxGeometry height="26" width="320" y="520" as="geometry" />
         </mxCell>
         <mxCell id="t31" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="compra_detalle" vertex="1">
           <mxGeometry height="364" width="320" x="1180" y="2908" as="geometry" />
@@ -996,7 +999,7 @@
           <mxGeometry height="26" width="320" y="364" as="geometry" />
         </mxCell>
         <mxCell id="t34" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="gasto" vertex="1">
-          <mxGeometry height="546" width="320" x="800" y="3488" as="geometry" />
+          <mxGeometry height="572" width="320" x="800" y="3488" as="geometry" />
         </mxCell>
         <mxCell id="t34_c1" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="id_negocio" vertex="1">
           <mxGeometry height="26" width="320" y="26" as="geometry" />
@@ -1031,32 +1034,35 @@
         <mxCell id="t34_c11" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="medio_pago" vertex="1">
           <mxGeometry height="26" width="320" y="286" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c12" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="bruto" vertex="1">
+        <mxCell id="t34_c11b" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="clave_envio" vertex="1">
           <mxGeometry height="26" width="320" y="312" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c13" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="iva" vertex="1">
+        <mxCell id="t34_c12" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="bruto" vertex="1">
           <mxGeometry height="26" width="320" y="338" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c14" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="neto" vertex="1">
+        <mxCell id="t34_c13" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="iva" vertex="1">
           <mxGeometry height="26" width="320" y="364" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c15" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="es_recurrente" vertex="1">
+        <mxCell id="t34_c14" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="neto" vertex="1">
           <mxGeometry height="26" width="320" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c16" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="id_gasto_origen" vertex="1">
+        <mxCell id="t34_c15" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="es_recurrente" vertex="1">
           <mxGeometry height="26" width="320" y="416" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c17" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="anulado" vertex="1">
+        <mxCell id="t34_c16" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="id_gasto_origen" vertex="1">
           <mxGeometry height="26" width="320" y="442" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c18" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="fecha_anulacion" vertex="1">
+        <mxCell id="t34_c17" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="anulado" vertex="1">
           <mxGeometry height="26" width="320" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c19" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="usuario_anulacion" vertex="1">
+        <mxCell id="t34_c18" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="fecha_anulacion" vertex="1">
           <mxGeometry height="26" width="320" y="494" as="geometry" />
         </mxCell>
-        <mxCell id="t34_c20" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="motivo_anulacion" vertex="1">
+        <mxCell id="t34_c19" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="usuario_anulacion" vertex="1">
           <mxGeometry height="26" width="320" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="t34_c20" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="motivo_anulacion" vertex="1">
+          <mxGeometry height="26" width="320" y="546" as="geometry" />
         </mxCell>
         <mxCell id="grupo_4" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Cierre (propuesto)" vertex="1">
           <mxGeometry height="30" width="1460" x="40" y="4094" as="geometry" />

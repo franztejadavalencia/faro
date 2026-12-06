@@ -28,6 +28,10 @@ import { Sucursal } from '@plataforma/entities/sucursal.entity';
 @Index('uq_compra_numero', ['idNegocio', 'numero'], { unique: true })
 @Index('uq_compra_negocio', ['idCompra', 'idNegocio'], { unique: true })
 @Index('ix_compra_fecha', ['idNegocio', 'fecha'])
+@Index('uq_compra_clave_envio', ['idNegocio', 'claveEnvio'], {
+  unique: true,
+  where: '"clave_envio" IS NOT NULL',
+})
 @Check('ck_compra_factura', `"con_factura" OR "numero_factura" IS NULL`)
 @Check('ck_compra_medio_pago', `"medio_pago" IN (${listaSql(MEDIOS_PAGO)})`)
 @Check(
@@ -104,6 +108,10 @@ export class Compra extends BaseAnulableEntity {
 
   @Column({ name: 'medio_pago', type: 'varchar', length: 10 })
   medioPago!: MedioPago;
+
+  /** Un reenvío con la misma clave devuelve la compra guardada (decisiones 119 y 212). */
+  @Column({ name: 'clave_envio', type: 'uuid', nullable: true })
+  claveEnvio!: string | null;
 
   @ColumnaMonto('total_bruto')
   totalBruto!: Decimal;

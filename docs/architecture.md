@@ -742,6 +742,9 @@ solo si el régimen factura (lo valida el servicio).
   - Sin `compras.ver_costos` se omiten **todos los montos** (`precioUnitario`, `bruto`, `descuento`,
     `iva`, `neto`, `costoUnitario` y los totales, decisión 205): quedan el proveedor, la fecha, la
     factura, el medio de pago, los productos y las cantidades.
+  - **`claveEnvio`** opcional (D11, decisión 212): `clave_envio uuid` con `uq_compra_clave_envio
+    (id_negocio, clave_envio) WHERE clave_envio IS NOT NULL` (migración `ClaveEnvioDocumentos`). El
+    reenvío del mismo usuario responde 200 con la compra guardada; la clave de otro usuario, 400.
 
 **`venta`** (D10): `tipo varchar(10)` (`CHECK IN ('POS', 'RESUMEN')`), `id_usuario` (el vendedor,
 FK compuesta a `usuario`; el listado por empleado, decisión 180), `id_regimen`, `medio_pago`,
@@ -794,7 +797,32 @@ el del comprobante interno.
 (`> 0`), `iva`, `neto` (`ck_gasto_neto`: `neto = bruto − iva`), `es_recurrente boolean` (por
 defecto `false`) e `id_gasto_origen` (FK compuesta a sí misma: el gasto del que se copió).
 `uq_gasto_origen (id_gasto_origen) WHERE id_gasto_origen IS NOT NULL AND NOT anulado`: copiar los
-recurrentes dos veces no duplica.
+recurrentes dos veces no duplica. `clave_envio uuid` con `uq_gasto_clave_envio` (D11, decisión 212).
+- **Hecho en D11** (`GastoService`, decisiones 210 a 212), con el molde de D8 sin lo de stock (un
+  gasto no mueve existencias ni tiene regla de orden). El núcleo (`registrarEn`): `asegurarAbierto`
+  → régimen de la fecha (`conFactura` con un régimen que no factura → 400) → la categoría activa y
+  del negocio (404) → `armarGasto` (`gastos/utils/gasto.ts`: `tasasDelDocumento('GASTO', …)`, IVA
+  13 % solo con factura, nunca IT; `neto = bruto − iva`) → correlativo `GASTO` y cabecera → el
+  asiento (`construidoDeGasto` = `asientoGasto`: la subcuenta de la categoría con el neto y el
+  crédito fiscal contra Caja o Bancos).
+  - `POST /api/gastos` (`gastos.crear`): `{ fecha, idCategoriaGasto, descripcion, monto, conFactura,
+    numeroFactura?, medioPago, esRecurrente?, claveEnvio? }`; el monto es lo pagado (`> 0`) y
+    `numeroFactura` solo con factura. Con `claveEnvio`, el reenvío responde 200 (decisión 212).
+  - **Copia de recurrentes** (decisiones 210 y 211): `GET /api/gastos/recurrentes?fecha=`
+    (`gastos.ver`; por defecto hoy) lista los recurrentes vigentes del mes anterior con `yaCopiado` y
+    `copia`; `POST /api/gastos/copiar-recurrentes` (`gastos.crear`) recibe `{ fecha, gastos:
+    [{ idGastoOrigen, monto?, numeroFactura?, esRecurrente? }] }` y, en una transacción, bloquea los
+    orígenes `FOR UPDATE` en orden de id (del negocio, 404; vigentes, recurrentes y del mes anterior,
+    400), registra los que no tienen copia vigente (categoría desactivada → 400 con su nombre;
+    `conFactura` solo si el régimen de `fecha` factura) y responde `{ copiados, yaCopiados }`. Sin
+    clave: ya es idempotente.
+  - Anular (`POST /api/gastos/:id/anular`, `gastos.anular`): con **la fecha del gasto** (decisión 55;
+    un mes cerrado → 400), asiento inverso y bitácora `ANULACION_DOCUMENTO` (`documento: 'GASTO'`).
+    Anular una copia la libera; anular un origen no toca sus copias.
+  - Lecturas (`gastos.ver`): `GET /api/gastos` paginado con `desde` y `hasta` (por defecto el mes en
+    curso), `idCategoriaGasto`, `conFactura`, `soloRecurrentes` e `incluirAnulados`, y
+    `resumen { cantidad, totalBruto, totalIva, totalNeto }` de todo el filtro sin anulados;
+    `GET /api/gastos/:id`. Sin `@OmitirSinVerCostos`: el módulo no tiene `ver_costos` (decisión 49).
 
 ### Inventario (esquema hecho en D5, servicio hecho en D7)
 `InventarioService` (`inventario/services/inventario.service.ts`, exportado por `InventarioModule`;
@@ -1120,7 +1148,9 @@ decisión 39).
   guardó responde **200** (no 201) con lo guardado, y no es un error. El servicio lo marca con
   `comoRepetido` (`common/utils/envio-repetido.util.ts`, un símbolo no enumerable que no viaja en el
   JSON) y `EnvioRepetidoInterceptor` (`common/interceptors/`, con `@UseInterceptors` en el método)
-  cambia el estado. Una clave de otro usuario o de otro tipo de documento es un 400.
+  cambia el estado. Una clave de otro usuario o de otro tipo de documento es un 400. Venta, compra y
+  gasto (decisión 212) registran con `registrarConClave` (`common/utils/envio-con-clave.ts`), que
+  busca la clave antes de validar y la relee si el registro falla (decisión 209).
 - **Frontend** (F2, decisiones 116, 123 y 124):
   - `leerErrorApi` (`core/utils/aviso.util.ts`) lee `message` (texto o arreglo), el Nº de la
     cabecera o del cuerpo, `metodo` y `ruta` (`ApiError`, `core/models/http/`); un `status 0` es

@@ -167,7 +167,7 @@ vender sin stock suficiente.**
 | Caso de uso | Nivel |
 |---|---|
 | Registrar gastos indirectos del mes por categoría (monto, fecha, descripción, con o sin factura, medio de pago) | P |
-| Copiar los gastos recurrentes del mes anterior | P |
+| Copiar los gastos recurrentes del mes anterior: elegir cuáles y corregir el monto antes de registrarlos, todos con una fecha (decisiones 210 y 211) | P |
 | Personal y sueldos: planilla que genera el gasto "Sueldos" automáticamente | C |
 
 En la preliminar los sueldos se registran a mano como gasto indirecto de la categoría "Sueldos".
