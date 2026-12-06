@@ -974,6 +974,32 @@ decisión 39).
   `gasto_asignado` y `utilidad_neta` (`CHECK = margen_contribucion − gasto_asignado`, spec §5.5).
   `uq_resultado_producto (id_periodo, id_producto)`: ranking (D14) y evolución mensual (D15). Solo
   hay filas de productos con ventas o ajustes en el mes.
+- **Hecho en D13** (migración `CierreMensual`; decisiones 216 a 219). Todo vive en `cierre/`
+  (`CierreModule`; importa `ContabilidadModule` por `CuadreService`). Además de lo anterior:
+  `ix_resultado_producto (id_negocio, id_producto)` y `CHECK` de `unidades >= 0` y
+  `gasto_asignado >= 0`.
+  - **Prorrateo** (`cierre/utils/prorrateo.ts`, puro): `PORCENTAJE_VENTAS` por VN_i, `UNIDADES` por
+    las unidades vendidas, `MANUAL_LINEA` por el % de cada línea (`errorDePorcentajes`, 400 si no
+    suman 100) y dentro por VN_i; cada reparto con mayor resto (`repartirPorMayorResto`), así
+    `Σ G_i + sin asignar = G` exacto. Sin pesos, G (o la parte de la línea) queda sin asignar
+    (decisión 217).
+  - **`ResultadoMensualService.calcular(idNegocio, mes, manager)`** (exportado para la vista
+    preliminar de D14): el cuadre de D12, las unidades (Σ `venta_detalle.cantidad` de las ventas no
+    anuladas del mes), el criterio y los porcentajes vigentes, la línea actual de cada producto y
+    el prorrateo; productos = los del cuadre más los que vendieron unidades con VN 0.
+  - **`POST /api/cierre/cerrar { mes }`** (`cierre_mensual.cerrar`, 200): solo meses terminados
+    (decisión 216), el siguiente a cerrar (218), en el orden de bloqueos de §9 (219); si el cuadre
+    no cuadra, 400 con las igualdades que fallan. Guarda la foto, pone el periodo `CERRADO` con
+    `fecha_cierre` y `usuario_cierre` y, después del `COMMIT`, la bitácora `CIERRE_MES` (`mes`,
+    `criterio`, `gastoTotal`, `gastoSinAsignar` y, con `MANUAL_LINEA`, los `porcentajes`).
+    Responde `{ periodo, resumen }`.
+  - **`POST /api/cierre/reabrir { mes, motivo }`** (`cierre_mensual.reabrir`, 200): solo el último
+    cerrado; borra la foto, deja el periodo `ABIERTO` con `fecha_reapertura`,
+    `usuario_reapertura` y `motivo_reapertura` (conserva `fecha_cierre` y `usuario_cierre`) y la
+    bitácora `REAPERTURA_MES`.
+  - **`GET /api/cierre`** (`cierre_mensual.ver`): los meses desde `fecha_inicio` hasta el actual con
+    su estado (`ABIERTO`, `CERRADO` o `SIN_MOVIMIENTOS` si no tiene periodo), quién y cuándo lo cerró
+    o reabrió, `cerrable` y `reabrible`. La foto la lee el análisis (D14).
 
 ### Dónde engancharían P+ y la versión completa
 - **Sucursales y traspasos (P+)**: todo lleva `id_sucursal`; `traspaso` y su detalle agregarían un
@@ -1094,8 +1120,13 @@ decisión 39).
   1. Asegurar el `periodo` de la fecha (crearlo `ABIERTO` con `INSERT … ON CONFLICT DO NOTHING`
      si es un mes nuevo, §7 Plataforma), validar la fecha y bloquear la fila en modo compartido
      (`pessimistic_read`). El cierre y la reapertura de mes la bloquean en modo exclusivo
-     (`pessimistic_write`); el cierre bloquea también el periodo anterior para verificar que esté
-     cerrado.
+     (`pessimistic_write`). **Los meses se toman en orden ascendente** (decisión 219): el cierre de M
+     toma M−1 `FOR SHARE` (y comprueba que esté cerrado) y después M `FOR UPDATE`; la reapertura de
+     M toma M `FOR UPDATE` y, ya bloqueado, mira que M+1 no esté cerrado. El cierre calcula el
+     resultado (y el cuadre) **después** del `FOR UPDATE` de M, con el mismo `manager`: ningún
+     documento del mes entra entre una consulta y otra.
+     Las lecturas de varias sentencias sin bloqueo (la vista del cuadre, el diario y el mayor) van en
+     `REPEATABLE READ` de solo lectura (`enLecturaConsistente`, D13).
   2. Bloquear las `existencia` involucradas con `pessimistic_write`, **ordenadas por
      `id_producto`**, después sus `producto` con `pessimistic_read` (400 si uno está desactivado:
      `DELETE` de un producto lo toma `FOR UPDATE`, así se esperan, decisión 198) y validar la regla

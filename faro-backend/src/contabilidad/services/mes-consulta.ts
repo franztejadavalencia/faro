@@ -70,3 +70,19 @@ export function documentoDe(fila: FilaConDocumento): {
   }
   return null;
 }
+
+/**
+ * Una consulta de varias sentencias que ve **una sola foto** de la base (revisión de D12, D13):
+ * `REPEATABLE READ` de solo lectura. Así la vista del cuadre, el diario y el mayor no muestran un
+ * «no cuadra» pasajero si alguien registra un documento mientras se consulta. Toda lectura de `fn`
+ * va con el `manager` que recibe: una con el `dataSource` quedaría fuera de la foto.
+ */
+export function enLecturaConsistente<T>(
+  dataSource: DataSource,
+  fn: (manager: EntityManager) => Promise<T>,
+): Promise<T> {
+  return dataSource.transaction('REPEATABLE READ', async (manager) => {
+    await manager.query('SET TRANSACTION READ ONLY');
+    return fn(manager);
+  });
+}

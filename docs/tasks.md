@@ -268,7 +268,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         §5.10 se cumplen · cerrada 2026-12-06 (decisiones 213 a 215: la tercera igualdad con G sin
         repartir, el mayor que reinicia las cuentas de resultados cada gestión, diario por mes y
         mayor por rango; también `GET /api/contabilidad/plan-cuentas` para V8)
-- [ ] D13 · Cierre y reapertura de mes: orden, cuadre obligatorio, crea `resultado_mensual` y
+- [x] D13 · Cierre y reapertura de mes: orden, cuadre obligatorio, crea `resultado_mensual` y
         `resultado_mensual_producto` (decisión 176), prorrateo (spec §5.4) con los porcentajes
         vigentes al cerrar, que guarda la bitácora del cierre (decisión 175), bloqueo exclusivo
         del periodo, bitácora (Opus) · unit del prorrateo (3 criterios, mes sin ventas); e2e:
@@ -281,9 +281,15 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         - La vista (`GET /cuadre`) y el mayor también corren varias consultas: van en una
           transacción `REPEATABLE READ` de solo lectura, para no mostrar un «no cuadra» pasajero
           si se registra un documento mientras se consulta.
+        · cerrada 2026-12-06 (decisiones 216 a 219: solo meses terminados, la parte de una línea
+        sin ventas queda sin asignar, el mes explícito, los meses se bloquean en orden ascendente)
 - [ ] D14 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
         mes en curso), ranking · e2e: Σ UN_i = resultado contable del mes; sin `ver_costos` no
-        hay márgenes
+        hay márgenes. De la revisión de D13:
+        - La vista preliminar llama a `ResultadoMensualService.calcular` dentro de
+          `enLecturaConsistente`, porque hace varias consultas.
+        - En `faro-docs/db.drawio`, quitar «(propuesto)» de los títulos de los grupos ya
+          implementados (con un subagente Sonnet).
 - [ ] D15 · Dashboard (backend): evolución mensual de ventas, MC y utilidad, mes contra mes,
         marca del cambio de régimen · e2e con 3 meses cerrados
 - [ ] D16 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Decimal } from 'decimal.js';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { Reloj } from '@common/reloj/reloj';
 import { RequestContextService } from '@common/services/request-context.service';
 import { validateDateRange } from '@common/utils/date.utils';
@@ -28,6 +28,7 @@ import { acumulaDesde, esDeResultados, signoDe } from '../utils/mes-contable';
 import {
   COLUMNAS_DOCUMENTO,
   documentoDe,
+  enLecturaConsistente,
   FilaConDocumento,
   JOIN_DOCUMENTO,
   resolverMes,
@@ -109,11 +110,20 @@ export class LibroService {
    * Libro diario del mes (decisión 215), en orden `(fecha, numero)` y paginado por asiento, con
    * sus líneas; el `resumen` es del mes entero (con el filtro de tipo).
    */
-  async diario(filtro: FiltroDiarioDto): Promise<DiarioDto> {
+  diario(filtro: FiltroDiarioDto): Promise<DiarioDto> {
+    return enLecturaConsistente(this.dataSource, (m) =>
+      this.diarioEn(m, filtro),
+    );
+  }
+
+  private async diarioEn(
+    m: EntityManager,
+    filtro: FiltroDiarioDto,
+  ): Promise<DiarioDto> {
     const idNegocio = idNegocioDelContexto(this.contexto);
     const { pagina, tamano, saltar } = datosDePagina(filtro);
     const { mes, desde, hasta } = await resolverMes(
-      this.dataSource,
+      m,
       idNegocio,
       this.reloj.hoy(),
       filtro.mes,
@@ -124,7 +134,7 @@ export class LibroService {
       parametros.push(filtro.tipo);
       condicion += ` AND a.tipo = $${parametros.length}`;
     }
-    const [resumen] = await this.dataSource.query<
+    const [resumen] = await m.query<
       { cantidad: string; debe: string | null; haber: string | null }[]
     >(
       `SELECT (SELECT count(*) FROM asiento a WHERE ${condicion}) AS cantidad,
@@ -133,7 +143,7 @@ export class LibroService {
         WHERE ${condicion}`,
       parametros,
     );
-    const asientos = await this.dataSource.query<FilaAsiento[]>(
+    const asientos = await m.query<FilaAsiento[]>(
       `SELECT a.id_asiento, a.numero, a.fecha::text AS fecha, a.glosa, a.tipo,
               a.id_asiento_revertido, r.numero AS numero_revertido, ${COLUMNAS_DOCUMENTO}
          FROM asiento a
@@ -146,7 +156,7 @@ export class LibroService {
     const lineas =
       asientos.length === 0
         ? []
-        : await this.dataSource.query<FilaLinea[]>(
+        : await m.query<FilaLinea[]>(
             `SELECT d.id_asiento, d.id_cuenta, c.codigo AS codigo_cuenta,
                     c.nombre AS nombre_cuenta, d.id_producto, p.codigo AS codigo_producto,
                     p.nombre AS nombre_producto, d.debe, d.haber
@@ -201,11 +211,20 @@ export class LibroService {
    * balance acumulan desde siempre; las de resultados desde el 1 de enero, y si el rango cruza un
    * año, el acumulado se reinicia ese día (`PARTITION BY` la gestión).
    */
-  async mayor(filtro: FiltroMayorDto): Promise<MayorDto> {
+  mayor(filtro: FiltroMayorDto): Promise<MayorDto> {
+    return enLecturaConsistente(this.dataSource, (m) =>
+      this.mayorEn(m, filtro),
+    );
+  }
+
+  private async mayorEn(
+    m: EntityManager,
+    filtro: FiltroMayorDto,
+  ): Promise<MayorDto> {
     const idNegocio = idNegocioDelContexto(this.contexto);
     const { pagina, tamano, saltar } = datosDePagina(filtro);
     const cuenta = await this.negocios
-      .para(Cuenta)
+      .para(Cuenta, m)
       .findOne({ where: { idCuenta: filtro.idCuenta } });
     if (!cuenta) throw new NotFoundException('No se encontró la cuenta.');
     let delProducto: {
@@ -220,7 +239,7 @@ export class LibroService {
         );
       }
       const p = await this.negocios
-        .para(Producto)
+        .para(Producto, m)
         .findOne({ where: { idProducto: filtro.idProducto } });
       if (!p) throw new NotFoundException('No se encontró el producto.');
       delProducto = {
@@ -254,7 +273,7 @@ export class LibroService {
         parametros.push(inicio);
         condicion += ` AND a.fecha >= $${parametros.length}`;
       }
-      const [fila] = await this.dataSource.query<{ neto: string | null }[]>(
+      const [fila] = await m.query<{ neto: string | null }[]>(
         `SELECT sum(d.debe - d.haber) AS neto
            FROM asiento_detalle d JOIN asiento a ON a.id_asiento = d.id_asiento
           WHERE ${condicion}`,
@@ -275,7 +294,7 @@ export class LibroService {
 
     const parametros = [...base, desde, hasta];
     const enRango = `${delaCuenta} AND a.fecha BETWEEN $${base.length + 1} AND $${base.length + 2}`;
-    const [conteo] = await this.dataSource.query<
+    const [conteo] = await m.query<
       { cantidad: string; debe: string | null; haber: string | null }[]
     >(
       `SELECT count(*) AS cantidad, sum(d.debe) AS debe, sum(d.haber) AS haber
@@ -283,7 +302,7 @@ export class LibroService {
         WHERE ${enRango}`,
       parametros,
     );
-    const filas = await this.dataSource.query<FilaMayor[]>(
+    const filas = await m.query<FilaMayor[]>(
       `SELECT * FROM (
          SELECT d.id_asiento_detalle, a.id_asiento, a.numero, a.fecha::text AS fecha, a.glosa,
                 d.id_producto, p.codigo AS codigo_producto, p.nombre AS nombre_producto,
@@ -303,7 +322,7 @@ export class LibroService {
     );
     const anioDesde = Number(desde.slice(0, 4));
     const esAgrupadora = await this.negocios
-      .para(Cuenta)
+      .para(Cuenta, m)
       .exists({ where: { idCuentaPadre: cuenta.idCuenta } });
     return {
       cuenta: this.aCuentaDto(cuenta, esAgrupadora),

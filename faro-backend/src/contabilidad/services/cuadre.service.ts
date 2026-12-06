@@ -10,7 +10,7 @@ import { CodigoSistema, TipoCuenta } from '../constants/plan-cuentas.constants';
 import { CuadreDto, FiltroCuadreDto } from '../dto/cuadre.dto';
 import { armarCuadre, Cuadre } from '../utils/cuadre';
 import { rangoDelMes } from '../utils/mes-contable';
-import { resolverMes } from './mes-consulta';
+import { enLecturaConsistente, resolverMes } from './mes-consulta';
 
 /** El cuadre de un mes y su rango, para la vista (D12) y el cierre (D13). */
 export interface CuadreDelMes extends Cuadre {
@@ -119,15 +119,24 @@ export class CuadreService {
   }
 
   /** La vista del cuadre (`cuadre.ver`): el negocio del contexto, nunca de la consulta. */
-  async consultar(filtro: FiltroCuadreDto): Promise<CuadreDto> {
+  consultar(filtro: FiltroCuadreDto): Promise<CuadreDto> {
+    return enLecturaConsistente(this.dataSource, (m) =>
+      this.consultarEn(m, filtro),
+    );
+  }
+
+  private async consultarEn(
+    m: EntityManager,
+    filtro: FiltroCuadreDto,
+  ): Promise<CuadreDto> {
     const idNegocio = idNegocioDelContexto(this.contexto);
     const { mes } = await resolverMes(
-      this.dataSource,
+      m,
       idNegocio,
       this.reloj.hoy(),
       filtro.mes,
     );
-    const c = await this.delMes(idNegocio, mes);
+    const c = await this.delMes(idNegocio, mes, m);
     const ids = [
       ...new Set([
         ...c.porProducto.map((p) => p.idProducto),
@@ -139,7 +148,7 @@ export class CuadreService {
     const productos =
       ids.length === 0
         ? []
-        : await this.dataSource.query<
+        : await m.query<
             { id_producto: number; codigo: string; nombre: string }[]
           >(
             `SELECT id_producto, codigo, nombre FROM producto

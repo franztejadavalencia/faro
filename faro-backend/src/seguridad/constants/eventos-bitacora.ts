@@ -53,6 +53,14 @@ export const EVENTOS_BITACORA = {
    * escribe después del `COMMIT`.
    */
   ANULACION_DOCUMENTO: 'ANULACION_DOCUMENTO',
+  /**
+   * Un mes se cerró (D13, spec §4.9): `detalle` = `mes` (`AAAA-MM`), `criterio`, `gastoTotal`,
+   * `gastoSinAsignar` y, con `MANUAL_LINEA`, los `porcentajes` usados (decisión 175). Después del
+   * `COMMIT`.
+   */
+  CIERRE_MES: 'CIERRE_MES',
+  /** El último mes cerrado se reabrió (D13, spec §4.9): `mes` y `motivo`. Después del `COMMIT`. */
+  REAPERTURA_MES: 'REAPERTURA_MES',
 } as const;
 
 export type EventoBitacora =

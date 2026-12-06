@@ -392,3 +392,21 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   anulaciones de D8 a D11) en noviembre y diciembre y avanza el `RelojFijo` a enero al final (`reloj.fijar`). Los ids
   de compra, venta y gasto se repiten: un documento se reconoce por `tipo` **e** `id`. El descuadre se provoca con un
   asiento `MANUAL` por SQL en su propia transacción (el cuadre diferido) y con un `numero` alto (`uq_asiento_numero`).
+
+## Cierre (D13)
+- Reglas: `architecture.md` §7 Cierre y §9 (decisiones 39, 140, 175, 176 y 216 a 219). Todo en `cierre/`; migración
+  `CierreMensual`. La foto (`resultado_mensual`, `resultado_mensual_producto`) es `BaseInmutableNegocioEntity` **sin**
+  trigger: la reapertura la borra con `manager.delete(..., { idNegocio, idPeriodo })`.
+- **Orden de bloqueos** (decisión 219): negocio `FOR SHARE` → (cierre) M−1 `FOR SHARE` → M `FOR UPDATE` (después del
+  `INSERT … ON CONFLICT`, un mes vacío no tiene fila) → `ResultadoMensualService.calcular` con **el mismo `manager`**.
+  La reapertura: M `FOR UPDATE` y recién entonces mira M+1. Toda operación nueva que toque varios meses los toma en
+  orden ascendente.
+- **El resultado del mes se calcula, no se guarda, hasta el cierre**: `ResultadoMensualService.calcular` (cuadre de
+  D12 + unidades + prorrateo) no escribe; D14 lo usa para la vista preliminar. El prorrateo puro está en
+  `cierre/utils/prorrateo.ts` (mayor resto: `Σ G_i + sin asignar = G` exacto).
+- Las rutas `POST /cierre/cerrar` y `/reabrir` responden 200 (`@HttpCode(200)`): no crean un recurso.
+- Lecturas de varias consultas sin bloqueo: `enLecturaConsistente(dataSource, (m) => …)`
+  (`contabilidad/services/mes-consulta.ts`, `REPEATABLE READ` de solo lectura); dentro, **toda** lectura con `m`.
+- E2E: `test/cierre.e2e-spec.ts`. Para dos operaciones a la vez se retiene la fila de `periodo` (`FOR UPDATE`, o
+  `FOR SHARE` para simular un documento en curso que inserta su gasto y su asiento en esa misma transacción) y se
+  espera en `pg_stat_activity`. El e2e de A1 falla sin el `FOR SHARE` de M−1 (comprobado).

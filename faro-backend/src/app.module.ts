@@ -6,6 +6,7 @@ import { opcionesTypeOrm } from '@database/typeorm.config';
 import { CommonModule } from './common/common.module';
 import { SaludModule } from './salud/salud.module';
 import { CatalogoModule } from '@catalogo/catalogo.module';
+import { CierreModule } from '@cierre/cierre.module';
 import { ComprasModule } from '@compras/compras.module';
 import { InventarioModule } from '@inventario/inventario.module';
 import { VentasModule } from '@ventas/ventas.module';
@@ -45,6 +46,7 @@ import { UsuarioModule } from '@seguridad/usuario/usuario.module';
     VentasModule,
     ContabilidadModule,
     GastosModule,
+    CierreModule,
     SeguridadModule,
     AuthModule,
     UsuarioModule,
