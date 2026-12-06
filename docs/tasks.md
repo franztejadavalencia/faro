@@ -242,10 +242,11 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         sobrante; anulación con asiento inverso; kardex con saldos correctos · cerrada 2026-12-05
         (decisiones 199 a 203: el conteo con la cantidad contada, `valuarSalida` antes de la línea,
         el costo vigente o 400, el inicial no entra tras otros movimientos, `ANULACION_DOCUMENTO`)
-- [ ] D9 · Compras con kardex y asiento (con y sin factura, por régimen, medio de pago,
+- [x] D9 · Compras con kardex y asiento (con y sin factura, por régimen, medio de pago,
         proveedor opcional, decisión 177), anulación solo sin salidas posteriores (decisión 56)
         (Opus) · e2e: compra General con factura (87/13), Simplificado (100); anulación OK y
-        anulación rechazada tras una venta
+        anulación rechazada tras una venta · cerrada 2026-12-06 (decisiones 204 y 205: cantidad e
+        importe por línea, sin `ver_costos` no sale ningún monto)
 - [ ] D10 · Ventas: venta del POS y venta manual resumida, costo PPP/PEPS, "no sin stock",
         comprobante interno, anulación (decisión 55), listado por día, mes y empleado
         (`venta.id_usuario`); la venta del POS con `claveEnvio` (decisión 119) (Opus) · e2e: un

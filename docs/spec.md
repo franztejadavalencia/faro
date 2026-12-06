@@ -143,7 +143,7 @@ de §6; **C** = versión completa.
 ### 4.5 Compras e inventario
 | Caso de uso | Nivel |
 |---|---|
-| Registrar una compra: proveedor (opcional), fecha, con o sin factura, medio de pago (efectivo o banco), detalle de productos, cantidad y costo unitario | P |
+| Registrar una compra: proveedor (opcional), fecha, con o sin factura, medio de pago (efectivo o banco), detalle de productos con cantidad e **importe pagado** por línea (el precio unitario se calcula; decisión 204) | P |
 | Anular una compra con motivo (solo en mes abierto y si no hubo salidas de esos productos en la sucursal después de ella, §5.2) | P |
 | Ajuste de inventario con motivo | P |
 | Kardex por producto: movimientos, saldo y costo | P |

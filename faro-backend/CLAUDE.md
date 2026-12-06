@@ -322,3 +322,14 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/ajustes-inventario.e2e-spec.ts`. **Para forzar dos operaciones a la vez** que pasan por un bloqueo, una
   transacción aparte retiene un recurso común (la existencia) hasta que `pg_stat_activity` muestre a las dos esperando;
   si no, la primera puede terminar antes de que empiece la segunda y el e2e pasa sin el bloqueo.
+
+## Compras (D9)
+- Reglas: `architecture.md` §7 Documentos (decisiones 15, 177, 204 y 205). Sigue el molde de «Ajustes (D8)»; lo propio:
+  - después de `asegurarAbierto`, el régimen de la fecha con `RegimenService.vigenteEn(fecha, manager)` (con el negocio
+    ya `FOR SHARE`, decisión 190): `conFactura` con un régimen que no factura → 400;
+  - el proveedor opcional con `requireActiveEntity` (404 si es de otro negocio o está inactivo);
+  - las líneas con **cantidad e importe**: `armarCompra` (`compras/utils/compra.ts`) arma el desglose con
+    `tasasDelDocumento('COMPRA', …)` y `desglosarImpuestos`; el kardex recibe el `neto` exacto y su `costo_unitario`.
+- Sin `compras.ver_costos` se omiten todos los montos (`@OmitirSinVerCostos` a nivel de clase).
+- E2E: `test/compras.e2e-spec.ts`; la venta que bloquea una anulación se hace con `controlador-inventario-prueba`
+  hasta que exista el servicio de ventas (D10).

@@ -729,6 +729,19 @@ solo si el régimen factura (lo valida el servicio).
 - `compra_detalle`: `id_compra`, `id_producto`, `cantidad`, `precio_unitario numeric(14,4)` (lo
   pagado por unidad), `bruto`, `descuento`, `iva`, `neto` (`ck_compra_detalle_neto`) y
   `costo_unitario numeric(14,4)` = `round(neto / cantidad, 4)`, lo que entra al kardex.
+- **Hecho en D9** (`CompraService`, decisiones 204 y 205), con el molde de D8. Rutas `/api/compras`
+  (`GET` paginado con `desde`, `hasta`, `idProveedor` e `incluirAnulados`; `GET /:id`; `POST`;
+  `POST /:id/anular`), con `compras.ver`, `crear` y `anular`.
+  - Cada línea llega con **cantidad e importe** (lo pagado, decisión 204): `bruto = importe`, el IVA
+    del total por mayor resto (`tasasDelDocumento('COMPRA', …)`), `neto = bruto − iva`, y
+    `precio_unitario` y `costo_unitario` como `importe / cantidad` y `neto / cantidad` a 4
+    decimales. El kardex recibe el `neto` exacto.
+  - El régimen es el vigente en la fecha (`RegimenService.vigenteEn`, después de `asegurarAbierto`);
+    con un régimen que no factura, `conFactura` → 400. `numeroFactura` es opcional y solo con factura.
+    El proveedor, si viene, activo y del negocio (404).
+  - Sin `compras.ver_costos` se omiten **todos los montos** (`precioUnitario`, `bruto`, `descuento`,
+    `iva`, `neto`, `costoUnitario` y los totales, decisión 205): quedan el proveedor, la fecha, la
+    factura, el medio de pago, los productos y las cantidades.
 
 **`venta`** (D10): `tipo varchar(10)` (`CHECK IN ('POS', 'RESUMEN')`), `id_usuario` (el vendedor,
 FK compuesta a `usuario`; el listado por empleado, decisión 180), `id_regimen`, `medio_pago`,
