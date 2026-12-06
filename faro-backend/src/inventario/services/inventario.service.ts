@@ -6,6 +6,7 @@ import {
 import { Decimal } from 'decimal.js';
 import { EntityManager, In, IsNull, MoreThan } from 'typeorm';
 import { RequestContextService } from '@common/services/request-context.service';
+import { redondearCosto } from '@common/utils/math.utils';
 import { NegocioRepositoryFactory } from '@common/utils/negocio-repository.factory';
 import { Producto } from '@catalogo/entities/producto.entity';
 import { Negocio } from '@plataforma/entities/negocio.entity';
@@ -176,21 +177,89 @@ export class InventarioService {
   }
 
   /**
+   * Valor y costo de una salida **sin escribir nada** (decisión 200), con la existencia ya
+   * bloqueada: el documento lo guarda en su línea antes del kardex, que necesita el id de la línea
+   * (`ajuste_inventario_detalle.valor`, `venta_detalle.costo`). 400 sin stock suficiente.
+   * `costoUnitario = redondearCosto(valor / cantidad)`: en PEPS la salida puede cruzar lotes.
+   */
+  async valuarSalida(
+    manager: EntityManager,
+    bloqueadas: ExistenciasBloqueadas,
+    salida: { idProducto: number; cantidad: Decimal },
+  ): Promise<{ valor: Decimal; costoUnitario: Decimal }> {
+    const { valor } = await this.calcularSalida(manager, bloqueadas, salida);
+    return { valor, costoUnitario: redondearCosto(valor.div(salida.cantidad)) };
+  }
+
+  /**
    * Salida (venta, ajuste negativo): 400 sin stock suficiente; en PPP una fila al promedio, en
-   * PEPS una fila por lote consumido (decisión 58). Devuelve el valor total (el costo).
+   * PEPS una fila por lote consumido (decisión 58). Devuelve el valor total (el costo). Con
+   * `valorEsperado` (el de `valuarSalida`, que ya está en la línea), un valor distinto es un bug:
+   * `Error` (500).
    */
   async registrarSalida(
     manager: EntityManager,
     bloqueadas: ExistenciasBloqueadas,
-    salida: SalidaInventario,
+    salida: SalidaInventario & { valorEsperado?: Decimal },
   ): Promise<MovimientoRegistrado> {
+    if (salida.origen.tipo === 'COMPRA_DETALLE') {
+      throw new Error('Una compra no origina una salida (salvo su anulación).');
+    }
+    const calculo = await this.calcularSalida(manager, bloqueadas, salida);
+    if (salida.valorEsperado && !salida.valorEsperado.equals(calculo.valor)) {
+      throw new Error(
+        `La salida del producto ${salida.idProducto} vale ${calculo.valor.toFixed(2)} y su línea dice ${salida.valorEsperado.toFixed(2)}.`,
+      );
+    }
+    const columna = COLUMNA_ORIGEN_KARDEX[salida.origen.tipo];
+    const movimientos: KardexMovimiento[] = [];
+    let saldo = this.saldoDe(calculo.existencia);
+    for (const parte of calculo.partes) {
+      saldo = moverSaldo(saldo, parte.cantidad.neg(), parte.valor.neg());
+      movimientos.push(
+        await this.insertarKardex(manager, bloqueadas, {
+          idProducto: salida.idProducto,
+          tipo: 'SALIDA',
+          [columna]: salida.origen.id,
+          idLote: parte.idLote,
+          cantidad: parte.cantidad,
+          costoUnitario: parte.costoUnitario,
+          valor: parte.valor,
+          saldo,
+        }),
+      );
+    }
+    if (calculo.lotes) {
+      await this.guardarLotes(
+        manager,
+        calculo.lotes.leidos,
+        calculo.lotes.nuevos,
+      );
+    }
+    await this.guardarSaldo(manager, bloqueadas, calculo.existencia, saldo);
+    return { valor: calculo.valor, movimientos };
+  }
+
+  /** La valuación de una salida (PPP o PEPS), sin escribir: la comparten valuar y registrar. */
+  private async calcularSalida(
+    manager: EntityManager,
+    bloqueadas: ExistenciasBloqueadas,
+    salida: { idProducto: number; cantidad: Decimal },
+  ): Promise<{
+    existencia: Existencia;
+    valor: Decimal;
+    partes: {
+      idLote: number | null;
+      cantidad: Decimal;
+      costoUnitario: Decimal;
+      valor: Decimal;
+    }[];
+    lotes: { leidos: Lote[]; nuevos: CapaPEPS[] } | null;
+  }> {
     const { existencia, nombre } = this.bloqueadaDe(
       bloqueadas,
       salida.idProducto,
     );
-    if (salida.origen.tipo === 'COMPRA_DETALLE') {
-      throw new Error('Una compra no origina una salida (salvo su anulación).');
-    }
     if (!salida.cantidad.gt(0)) {
       throw new Error(
         `Salida inválida: cantidad ${salida.cantidad.toString()}.`,
@@ -201,59 +270,40 @@ export class InventarioService {
         `No hay stock suficiente de «${nombre}»: hay ${cantidadLegible(existencia.cantidad)} y se piden ${cantidadLegible(salida.cantidad)}.`,
       );
     }
-    const columna = COLUMNA_ORIGEN_KARDEX[salida.origen.tipo];
-    const movimientos: KardexMovimiento[] = [];
-    let saldo = this.saldoDe(existencia);
-
     if (bloqueadas.metodo === 'PPP') {
-      const valuada = salidaPPP(saldo, salida.cantidad);
-      saldo = valuada.saldo;
-      movimientos.push(
-        await this.insertarKardex(manager, bloqueadas, {
-          idProducto: salida.idProducto,
-          tipo: 'SALIDA',
-          [columna]: salida.origen.id,
-          idLote: null,
-          cantidad: salida.cantidad,
-          costoUnitario: valuada.costoUnitario,
-          valor: valuada.valor,
-          saldo,
-        }),
-      );
-    } else {
-      const lotes = await this.negocios.para(Lote, manager).find({
-        where: {
-          idProducto: salida.idProducto,
-          idSucursal: bloqueadas.idSucursal,
-          cantidadSaldo: MoreThan(new Decimal(0)),
-        },
-        order: { fecha: 'ASC', idLote: 'ASC' },
-      });
-      const consumo = consumirLotesPEPS(lotes, salida.cantidad);
-      await this.guardarLotes(manager, lotes, consumo.lotes);
-      for (const asignacion of consumo.asignaciones) {
-        saldo = moverSaldo(
-          saldo,
-          asignacion.cantidad.neg(),
-          asignacion.valor.neg(),
-        );
-        movimientos.push(
-          await this.insertarKardex(manager, bloqueadas, {
-            idProducto: salida.idProducto,
-            tipo: 'SALIDA',
-            [columna]: salida.origen.id,
-            idLote: asignacion.idLote,
-            cantidad: asignacion.cantidad,
-            costoUnitario: asignacion.costoUnitario,
-            valor: asignacion.valor,
-            saldo,
-          }),
-        );
-      }
+      const valuada = salidaPPP(this.saldoDe(existencia), salida.cantidad);
+      return {
+        existencia,
+        valor: valuada.valor,
+        partes: [
+          {
+            idLote: null,
+            cantidad: salida.cantidad,
+            costoUnitario: valuada.costoUnitario,
+            valor: valuada.valor,
+          },
+        ],
+        lotes: null,
+      };
     }
-    await this.guardarSaldo(manager, bloqueadas, existencia, saldo);
-    const valor = movimientos.reduce((s, m) => s.plus(m.valor), new Decimal(0));
-    return { valor, movimientos };
+    const leidos = await this.negocios.para(Lote, manager).find({
+      where: {
+        idProducto: salida.idProducto,
+        idSucursal: bloqueadas.idSucursal,
+        cantidadSaldo: MoreThan(new Decimal(0)),
+      },
+      order: { fecha: 'ASC', idLote: 'ASC' },
+    });
+    const consumo = consumirLotesPEPS(leidos, salida.cantidad);
+    return {
+      existencia,
+      valor: consumo.asignaciones.reduce(
+        (t, a) => t.plus(a.valor),
+        new Decimal(0),
+      ),
+      partes: consumo.asignaciones,
+      lotes: { leidos, nuevos: consumo.lotes },
+    };
   }
 
   /**

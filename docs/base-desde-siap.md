@@ -76,7 +76,7 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `decorators/publico.decorator.ts` | = | — | B2 |
 | `common.module.ts` | ~ | Sin `imports: [AuthModule]`; los `APP_GUARD` se registran en `seguridad` (B4). Suma `Reloj`, `NegocioRepositoryFactory` y `APP_FILTER`. Hecho en B2 | B2/B4 |
 | `dto/anular.dto.ts`, `incluir-anulados.dto.ts`, `motivo.dto.ts`, `notas.dto.ts` | = | Solo `!` por `strict`. Hecho en B2 | B2 |
-| `utils/anulacion.util.ts` (+ `anulacion.util.spec.ts`) | ~ | **`conUsuarioAnulacion()` no se porta en B2** (usa `Usuario`): la escribe D8 contra `persona`/`usuario`, con un solo `IN`; se conserva `AHORA_DEL_SERVIDOR`. Spec sin el bloque de esa función. Hecho en B2 | B2 (D8) |
+| `utils/anulacion.util.ts` (+ `anulacion.util.spec.ts`) | ~ | **`conUsuarioAnulacion()` no se porta en B2** (usa `Usuario`): la escribe D8 contra `persona`/`usuario`, con un solo `IN` (**hecho en D8**: `seguridad/utils/usuario-anulacion.ts`, devuelve `nombreCompleto` de la persona en vez del login); se conserva `AHORA_DEL_SERVIDOR`. Spec sin el bloque de esa función. Hecho en B2 | B2 (D8) |
 | `utils/date.utils.ts` | ~ | **Sin `fechaHoy()`** (decisión 76): `fechaDe(instante)` pura + `Reloj.hoy()`; `fechaLegible` y `validateDateRange` iguales. Spec nuevo con el proceso en UTC. Hecho en B2 | B2 |
 | `utils/math.utils.ts` | R | `redondearMonto` / `redondearCosto` con `Decimal` y `ROUND_HALF_UP` explícito (§5) + spec; no se porta `calcularCostoParcial`. Hecho en B2 | B2 |
 | `utils/decimal.transformer.ts` | nuevo | `numeric` ↔ `Decimal` (§5); acepta los operadores de búsqueda (`MoreThan`, `Between`, `In`). Hecho en B2 | B2 |

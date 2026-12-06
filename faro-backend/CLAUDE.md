@@ -297,3 +297,28 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   `FOR UPDATE`. Comprobar que el e2e falla sin el bloqueo.
 - Un test de propiedades con miles de pasos no lleva `expect` dentro del bucle (tardaba 20 s): una función que lanza con
   la secuencia y el paso (ver `valuacion.spec.ts`).
+
+## Ajustes (D8): el molde de un documento
+- Reglas: `architecture.md` §7 Documentos y §9 (decisiones 178, 191 y 199 a 203). `AjusteInventarioService` es el modelo
+  que siguen compras, ventas y gastos (D9 a D11).
+- **Registrar**, en una transacción y en este orden:
+  1. `PeriodoService.asegurarAbierto(manager, fecha)` (negocio y periodo `FOR SHARE`);
+  2. `SucursalService.principal` y `InventarioService.bloquearExistencias` (existencias `FOR UPDATE`, productos `FOR SHARE`,
+     regla de orden); **las reglas entre filas** (un inicial vigente, el conteo contra el stock) van **después** de este
+     bloqueo, así dos documentos a la vez se ponen en fila;
+  3. el valor de cada salida con `valuarSalida` (**antes** de insertar la línea: la línea guarda el valor y el kardex
+     necesita su id; en D10, `venta_detalle.costo`) y el de cada entrada con `redondearMonto(cantidad × costo)`;
+  4. `CorrelativoService.siguiente`, la cabecera y las líneas con `save(repositorio.create(...))`;
+  5. `registrarEntrada` / `registrarSalida` (con `valorEsperado`) por línea;
+  6. el constructor del asiento con el valor de las líneas y `AsientoService.registrar` (`null` si vale cero).
+- **Anular**, en una transacción: la cabecera sin bloqueo (404) → `asegurarAbierto(fechaOriginal)` → la cabecera
+  `FOR UPDATE` (400 si ya está anulada) → `bloquearParaAnular` → `revertirMovimientos` por línea → `anularRegistro` →
+  `delDocumento`: con asiento, `revertir` con `bloqueadas.fecha`; con `null`, rearmar el construido desde las líneas y
+  `Error` (500) si tiene líneas. **Después del `COMMIT`**, bitácora `ANULACION_DOCUMENTO` (`documento`, `id`, `numero`,
+  `fecha`).
+- Quién anuló: `conUsuarioAnulacion(negocios, registros)` (`seguridad/utils/usuario-anulacion.ts`, una sola consulta).
+- Lecturas: `InventarioConsultaService` (stock valorado con `totalValor` de todo el filtro, kardex con `saldoAnterior`).
+  `@OmitirSinVerCostos` a nivel de clase en cada controlador.
+- E2E: `test/ajustes-inventario.e2e-spec.ts`. **Para forzar dos operaciones a la vez** que pasan por un bloqueo, una
+  transacción aparte retiene un recurso común (la existencia) hasta que `pg_stat_activity` muestre a las dos esperando;
+  si no, la primera puede terminar antes de que empiece la segunda y el e2e pasa sin el bloqueo.

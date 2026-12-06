@@ -696,6 +696,29 @@ totales** (decisión 180): no tiene impuestos. Puede haber varios `INICIAL`, tod
   (`CHECK IN (1, -1)`), `cantidad numeric(12,3)` (`> 0`), `costo_unitario numeric(14,4)` (`>= 0`;
   en una entrada lo da el usuario o el costo vigente, en una salida la valuación) y
   `valor numeric(14,2)` (`>= 0`, el monto del asiento, decisión 29).
+- **Hecho en D8** (`AjusteInventarioService`, decisiones 199 a 203). Rutas
+  `/api/ajustes-inventario` (`GET` paginado con `desde`, `hasta` —por defecto el mes en curso—,
+  `tipo` e `incluirAnulados`; `GET /:id`; `POST`; `POST /:id/anular` con `AnularDto`), con
+  `ajustes_inventario.ver`, `crear` y `anular`; sin `ver_costos` se omiten `costoUnitario`, `valor`
+  y `totalValor`.
+  - El tipo da el signo: `INICIAL` y `SOBRANTE` entran; `MERMA`, `ROTURA` y `VENCIMIENTO` salen.
+    El `CONTEO` recibe la **cantidad contada** y la línea guarda la diferencia con su signo; si todas
+    dan 0, 400 (decisión 199).
+  - El `INICIAL` toma `fecha_inicio` y exige el costo de cada línea. Con las existencias bloqueadas,
+    un producto no entra si ya está en un inicial vigente ni si tiene en el kardex un movimiento que
+    no viene de un `INICIAL`, aunque sea del mismo día (decisión 202, ajusta la 178).
+  - Una entrada sin costo toma el `costo_promedio`; si es 0, 400 «Indique el costo unitario…». Un
+    `"0"` explícito entra sin asiento (decisiones 191 y 201).
+  - Una salida toma su valor de `InventarioService.valuarSalida` **antes** de insertar la línea, y
+    `registrarSalida` lo comprueba con `valorEsperado` (decisión 200; el molde de `venta_detalle.costo`).
+  - La anulación va a la bitácora (`ANULACION_DOCUMENTO`, después del `COMMIT`, decisión 203) y
+    muestra quién anuló con `conUsuarioAnulacion` (`seguridad/utils/usuario-anulacion.ts`).
+- **Stock valorado y kardex** (D8, `InventarioConsultaService`): `GET /api/inventario/stock`
+  (`q`, `idLinea`, `soloBajoMinimo`; productos activos con `stock`, `stockMinimo`, `bajoMinimo`,
+  `costoPromedio`, `valor` y el `totalValor` de todo el filtro) y
+  `GET /api/inventario/kardex/:idProducto` (`desde` y `hasta`, paginado; `saldoAnterior` y cada
+  movimiento con su documento), con `inventario.ver`; sin `inventario.ver_costos` quedan solo las
+  cantidades.
 
 **`compra`** (D9): `id_proveedor` **nullable** (decisión 177, «sin proveedor»), `id_regimen`,
 `con_factura boolean`, `numero_factura varchar(30)` (`CHECK (con_factura OR numero_factura IS
@@ -984,8 +1007,10 @@ decisión 39).
   4. Registrar el kardex (y lotes en PEPS) y actualizar `existencia`.
   5. Registrar el asiento (que toma su propio correlativo). Al anular, `AsientoService.revertir`
      bloquea aquí el asiento original (`FOR UPDATE`), después del negocio y el periodo (decisión 193).
-- Anular = mismos pasos: `asegurarAbierto` con la fecha original (la anulación queda en su mismo
-  mes, así que es el mismo periodo), `InventarioService.bloquearParaAnular` (bloquea y calcula la
+- Anular = mismos pasos: leer la cabecera sin bloqueo (para su fecha), `asegurarAbierto` con la
+  fecha original (la anulación queda en su mismo mes, así que es el mismo periodo), **bloquear la
+  cabecera** (`FOR UPDATE`; si ya está anulada, 400: dos anulaciones a la vez se ponen en fila, D8),
+  `InventarioService.bloquearParaAnular` (bloquea y calcula la
   fecha de la anulación, decisión 55), marcar anulado (`anularRegistro(manager, …)`),
   `revertirMovimientos` con los mismos costos y esa fecha, y `AsientoService.revertir()` con la
   misma fecha. `fecha_anulacion` es la hora real del

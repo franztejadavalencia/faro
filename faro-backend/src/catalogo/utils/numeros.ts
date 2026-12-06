@@ -8,6 +8,8 @@ import {
 /** Formatos de entrada de los números del catálogo: string con su escala (decisión 28). */
 export const FORMATO_MONTO = /^\d{1,12}(\.\d{1,2})?$/;
 export const FORMATO_CANTIDAD = /^\d{1,9}(\.\d{1,3})?$/;
+/** Costo unitario: hasta 4 decimales (`numeric(14,4)`). */
+export const FORMATO_COSTO = /^\d{1,10}(\.\d{1,4})?$/;
 export const FORMATO_PORCENTAJE = /^\d{1,3}(\.\d{1,2})?$/;
 
 /** Monto con 2 decimales, como lo devuelve la API. */

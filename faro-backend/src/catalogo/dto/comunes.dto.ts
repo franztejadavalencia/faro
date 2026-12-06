@@ -10,4 +10,5 @@ export const MensajeNumero = {
   cantidad:
     'Debe ser una cantidad positiva con hasta 3 decimales (ej. "3.000").',
   porcentaje: 'Debe ser un porcentaje con hasta 2 decimales (ej. "33.33").',
+  costo: 'Debe ser un costo positivo con hasta 4 decimales (ej. "3.3333").',
 } as const;

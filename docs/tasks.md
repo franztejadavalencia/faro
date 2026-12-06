@@ -227,7 +227,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         198: salidas vigentes para anular una entrada, la reversión del kardex
         —`bloquearParaAnular`, `revertirMovimientos`— entra aquí, tope de la salida, el catálogo
         omite costo y valor sin `ver_costos`, un producto desactivado no se mueve)
-- [ ] D8 · Inventario inicial y ajustes (`ajuste_inventario`) con kardex y asiento; anulación
+- [x] D8 · Inventario inicial y ajustes (`ajuste_inventario`) con kardex y asiento; anulación
         con `InventarioService.bloquearParaAnular` y `revertirMovimientos` (D7, decisión 195);
         kardex por producto y stock valorado con aviso de mínimo; el
         inicial en tandas, y un producto una sola vez en un inicial vigente (decisión 178);
@@ -239,7 +239,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         de D6) (Opus) ·
         e2e: inventario inicial → asiento Inventario/Capital con fecha `fecha_inicio`; dos
         iniciales en tandas; el mismo producto en un segundo inicial vigente → 400; merma y
-        sobrante; anulación con asiento inverso; kardex con saldos correctos
+        sobrante; anulación con asiento inverso; kardex con saldos correctos · cerrada 2026-12-05
+        (decisiones 199 a 203: el conteo con la cantidad contada, `valuarSalida` antes de la línea,
+        el costo vigente o 400, el inicial no entra tras otros movimientos, `ANULACION_DOCUMENTO`)
 - [ ] D9 · Compras con kardex y asiento (con y sin factura, por régimen, medio de pago,
         proveedor opcional, decisión 177), anulación solo sin salidas posteriores (decisión 56)
         (Opus) · e2e: compra General con factura (87/13), Simplificado (100); anulación OK y

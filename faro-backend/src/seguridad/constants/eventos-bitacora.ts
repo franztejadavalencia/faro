@@ -47,6 +47,12 @@ export const EVENTOS_BITACORA = {
   REGISTRO_RECHAZADO: 'REGISTRO_RECHAZADO',
   /** El régimen tributario cambió desde una fecha (D2): anterior, nuevo y `fechaDesde`. */
   CAMBIO_REGIMEN: 'CAMBIO_REGIMEN',
+  /**
+   * Un documento se anuló (D8, decisión 203; spec §4.2): `detalle` = `documento` (`AJUSTE_INVENTARIO`,
+   * luego `COMPRA`, `VENTA`, `GASTO`), `id`, `numero` y la `fecha` de negocio de la anulación. Se
+   * escribe después del `COMMIT`.
+   */
+  ANULACION_DOCUMENTO: 'ANULACION_DOCUMENTO',
 } as const;
 
 export type EventoBitacora =
