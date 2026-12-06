@@ -1056,6 +1056,29 @@ decisión 39).
   (D12) que reciben `idNegocio` y periodo. El stock valorado de un mes pasado sale de la última
   fila del kardex con `fecha <=` fin de mes, por producto y sucursal. Las usan el cierre de mes
   (si no cuadra, no cierra) y la vista de contabilidad.
+  - **Hecho en D12** (decisiones 213 a 215). `CuadreService.delMes(idNegocio, mes, manager?)`
+    (exportado por `ContabilidadModule`; D13 lo llama en su transacción con el negocio del
+    contexto) lee las sumas con SQL y `armarCuadre` (`contabilidad/utils/cuadre.ts`, puro) arma:
+    - por producto, de los movimientos del mes en las cuentas con auxiliar: `ventas`, `it`,
+      `ventaNeta` (VN = Ventas − IT), `costoVenta`, `perdidas`, `sobrantes`, `perdidaInventario` y
+      `margenContribucion` (spec §5.3); solo los productos con algún movimiento de resultados;
+    - `gastos` (G = Σ subcuentas de `5.2.1`; el IT no suma) y `resultadoContable` (ingresos −
+      costos − gastos);
+    - las igualdades: **inventario** (Σ Inventario[i] = cuenta = kardex al fin del mes, con
+      `diferencias` de todos los productos con saldo en cualquier lado, A1), **ventas** (Σ
+      Ventas[i] = cuenta, del mes) y **resultado** (Σ MC_i − G = resultado contable, decisión 213);
+      `cuadra` si se cumplen las tres.
+  - `ContabilidadModule` no importa `InventarioModule` (sería un ciclo): el kardex se lee con SQL.
+  - Rutas (solo `ver`, sin `ver_costos`; el Empleado no las tiene): `GET /api/contabilidad/cuadre?mes`
+    (`cuadre.ver`), `GET /api/contabilidad/plan-cuentas` (`plan_cuentas.ver`; con `esAgrupadora`),
+    `GET /api/contabilidad/diario?mes&tipo` (`libro_diario.ver`; paginado por asiento en orden
+    `(fecha, numero)`, cada uno con `documento { tipo, id, numero }`, `asientoRevertido` y sus
+    líneas, y `resumen` del mes) y `GET /api/contabilidad/mayor?idCuenta&idProducto&desde&hasta`
+    (`libro_mayor.ver`; `saldoAnterior`, cada movimiento con su `saldo` acumulado según la
+    naturaleza, calculado con una ventana en SQL, y `totales { debe, haber, saldoFinal }`; las
+    cuentas de resultados reinician el 1 de enero, decisión 214; `idProducto` solo en una cuenta
+    con auxiliar, 400). El mes de una consulta: ni futuro ni anterior al de `fecha_inicio` (400).
+    Toda consulta toma el `idNegocio` del contexto.
 
 ## 9. Transacciones
 

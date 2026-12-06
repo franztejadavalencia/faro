@@ -262,10 +262,12 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         Simplificado; copia de recurrentes; copiar dos veces no duplica · cerrada 2026-12-06
         (decisiones 210 a 212: la copia en dos pasos con el monto editable, una fecha para la copia,
         `claveEnvio` en compra y gasto con la migración `ClaveEnvioDocumentos`)
-- [ ] D12 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
+- [x] D12 · Libro diario del mes (orden `(fecha, numero)`), libro mayor por cuenta con filtro
         por producto, `cuadre.service` (spec §5.10; el stock valorado de un mes pasado sale del
         kardex) · e2e: tras compras, ventas, gastos y ajustes de prueba, las tres igualdades de
-        §5.10 se cumplen
+        §5.10 se cumplen · cerrada 2026-12-06 (decisiones 213 a 215: la tercera igualdad con G sin
+        repartir, el mayor que reinicia las cuentas de resultados cada gestión, diario por mes y
+        mayor por rango; también `GET /api/contabilidad/plan-cuentas` para V8)
 - [ ] D13 · Cierre y reapertura de mes: orden, cuadre obligatorio, crea `resultado_mensual` y
         `resultado_mensual_producto` (decisión 176), prorrateo (spec §5.4) con los porcentajes
         vigentes al cerrar, que guarda la bitácora del cierre (decisión 175), bloqueo exclusivo
@@ -273,7 +275,12 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         cierre OK, cierre rechazado sin el anterior cerrado, registro rechazado en mes cerrado,
         reapertura solo del último y borrado de la foto. Cierra en orden **todos** los meses desde
         `fecha_inicio`, también los vacíos (decisión 140), y rechaza `MANUAL_LINEA` si los
-        porcentajes no suman 100 (decisión 143)
+        porcentajes no suman 100 (decisión 143). De la revisión de D12:
+        - `CuadreService.delMes` corre varias consultas. El cierre lo llama **después** de bloquear
+          el periodo en exclusivo, así ningún documento del mes entra entre una consulta y otra.
+        - La vista (`GET /cuadre`) y el mayor también corren varias consultas: van en una
+          transacción `REPEATABLE READ` de solo lectura, para no mostrar un «no cuadra» pasajero
+          si se registra un documento mientras se consulta.
 - [ ] D14 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
         mes en curso), ranking · e2e: Σ UN_i = resultado contable del mes; sin `ver_costos` no
         hay márgenes

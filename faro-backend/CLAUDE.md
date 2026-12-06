@@ -373,3 +373,22 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/gastos.e2e-spec.ts`. **Dos copias a la vez**: con el origen retenido; el periodo del mes de la copia tiene
   que existir antes, porque si no la segunda espera en su creación y el e2e pasa aunque falte el `FOR UPDATE` del origen
   (comprobado).
+
+## Contabilidad: libros y cuadre (D12)
+- Reglas: `architecture.md` §8 «Control de cuadre» (decisiones 213 a 215). Todo es **lectura**: SQL con el `idNegocio`
+  del contexto como parámetro (§6), nunca de la query. `LibroService` (plan de cuentas, diario, mayor) y `CuadreService`.
+- **`CuadreService.delMes(idNegocio, mes, manager?)`** es lo que usa el cierre (D13), dentro de su transacción. Lee las
+  sumas con SQL y `armarCuadre` (`contabilidad/utils/cuadre.ts`, puro) arma los valores por producto, G y las tres
+  igualdades: ahí se prueba la lógica, no en el e2e. `delMes` no valida el mes; la ruta lo valida con `resolverMes`
+  (`contabilidad/services/mes-consulta.ts`).
+- **El kardex se lee con SQL** (`DISTINCT ON` la última fila con `fecha <= fin de mes`): `ContabilidadModule` no puede
+  importar `InventarioModule`, que ya lo importa a él.
+- **Mayor**: el saldo acumulado sale de una ventana (`SUM … OVER (PARTITION BY <gestión> ORDER BY fecha, numero,
+  id_asiento_detalle)`) sobre todo el rango, así una página cualquiera trae su saldo; las cuentas de resultados
+  reinician el 1 de enero (decisión 214) y el saldo anterior solo cuenta en la gestión de `desde`.
+- Un `date` en SQL crudo se lee como `fecha::text` (si no, `pg` lo convierte en `Date`); los `numeric` llegan como string y
+  se pasan por `Decimal` antes de `aMonto`.
+- E2E: `test/contabilidad.e2e-spec.ts` arma el escenario **por la API** (ajustes, compras, ventas, gastos y
+  anulaciones de D8 a D11) en noviembre y diciembre y avanza el `RelojFijo` a enero al final (`reloj.fijar`). Los ids
+  de compra, venta y gasto se repiten: un documento se reconoce por `tipo` **e** `id`. El descuadre se provoca con un
+  asiento `MANUAL` por SQL en su propia transacción (el cuadre diferido) y con un `numero` alto (`uq_asiento_numero`).
