@@ -283,15 +283,24 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
           si se registra un documento mientras se consulta.
         · cerrada 2026-12-06 (decisiones 216 a 219: solo meses terminados, la parte de una línea
         sin ventas queda sin asignar, el mes explícito, los meses se bloquean en orden ascendente)
-- [ ] D14 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
+- [x] D14 · Análisis: estado de resultados por producto y línea (cerrado y vista preliminar del
         mes en curso), ranking · e2e: Σ UN_i = resultado contable del mes; sin `ver_costos` no
         hay márgenes. De la revisión de D13:
         - La vista preliminar llama a `ResultadoMensualService.calcular` dentro de
           `enLecturaConsistente`, porque hace varias consultas.
         - En `faro-docs/db.drawio`, quitar «(propuesto)» de los títulos de los grupos ya
           implementados (con un subagente Sonnet).
+        · cerrada 2026-12-07 (decisiones 220 a 223: vista preliminar de todo mes abierto,
+        `MANUAL_LINEA` incompleto con aviso, sin `ver_costos` se omite lo que revela el costo,
+        estado y lectura en una misma instantánea)
 - [ ] D15 · Dashboard (backend): evolución mensual de ventas, MC y utilidad, mes contra mes,
-        marca del cambio de régimen · e2e con 3 meses cerrados
+        marca del cambio de régimen · e2e con 3 meses cerrados. De la revisión de D14:
+        - Todos los meses de la serie en **un** `enLecturaConsistente`: `EstadoResultadosService`
+          expone el cálculo de un mes con el `manager` recibido (hoy `estadoEn` es privado y
+          `consultar` abre su propia transacción).
+        - `@OmitirSinVerCostos(MODULOS.DASHBOARD, …)` con `CAMPOS_DE_COSTO` más todo campo
+          derivado (series de MC y utilidad, variaciones mes contra mes de MC o UN).
+        - Cada mes de la serie con su `estado` (`CERRADO` o `PRELIMINAR`).
 - [ ] D16 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y
         desbloquear al dueño (con `UsuarioClaveService` de B7 y un actor `PLATAFORMA`; el evento
         va a la bitácora **del negocio del dueño**, no a la de plataforma), **restablecer la 2FA del dueño** (decisión 97: `totp_activo =

@@ -410,3 +410,14 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/cierre.e2e-spec.ts`. Para dos operaciones a la vez se retiene la fila de `periodo` (`FOR UPDATE`, o
   `FOR SHARE` para simular un documento en curso que inserta su gasto y su asiento en esa misma transacción) y se
   espera en `pg_stat_activity`. El e2e de A1 falla sin el `FOR SHARE` de M−1 (comprobado).
+
+## Análisis (D14)
+- Reglas y contrato: `architecture.md` §7 «Análisis (D14)» (decisiones 220 a 223). Solo lectura, en `analisis/`:
+  `EstadoResultadosService` sirve el estado de resultados y el ranking (D15 lo reutiliza).
+- **Mes cerrado = su foto** (línea al cerrar); **mes abierto = `ResultadoMensualService.calcular` en vivo** con
+  `{ tolerarProrrateoIncompleto: true }`, `estado: 'PRELIMINAR'`. El estado del periodo se lee **dentro** del mismo
+  `enLecturaConsistente` que la lectura (una reapertura en medio dejaría `CERRADO` sin foto).
+- **Costos**: `CAMPOS_DE_COSTO` (`dto/analisis.dto.ts`) con `@OmitirSinVerCostos` en cada controlador. Un campo nuevo
+  que permita despejar el costo entra a esa lista. Los `avisos` no llevan montos.
+- El armado (`utils/estado-resultados.ts`) es puro: líneas = suma de productos; `resultadoNegocio` = Σ UN − G sin asignar.
+- E2E: `test/analisis.e2e-spec.ts` (reloj en diciembre; compara con el cuadre de D12 y con la foto tras cerrar).

@@ -36,6 +36,19 @@ export interface ResultadoDelMes {
   gastoSinAsignar: Decimal;
   productos: ResultadoDeProducto[];
   cuadre: CuadreDelMes;
+  /**
+   * Solo con `tolerarProrrateoIncompleto`: por qué `MANUAL_LINEA` no se pudo repartir (todo G
+   * quedó sin asignar). `null` si el prorrateo se hizo.
+   */
+  prorrateoIncompleto: string | null;
+}
+
+export interface OpcionesDeCalculo {
+  /**
+   * La vista preliminar (D14) no lanza si `MANUAL_LINEA` no suma 100: deja todo G sin asignar y
+   * lo informa. El cierre no la usa y sigue rechazando (decisión 143).
+   */
+  tolerarProrrateoIncompleto?: boolean;
 }
 
 /**
@@ -52,6 +65,7 @@ export class ResultadoMensualService {
     idNegocio: number,
     mes: string,
     manager: EntityManager,
+    opciones: OpcionesDeCalculo = {},
   ): Promise<ResultadoDelMes> {
     const cuadre = await this.cuadres.delMes(idNegocio, mes, manager);
     // Las unidades vendidas: ventas del mes no anuladas (una venta se anula en su mismo mes, 55).
@@ -83,7 +97,9 @@ export class ResultadoMensualService {
           }))
         : null;
     const error = errorDeProrrateo(criterio, porcentajes ?? []);
-    if (error) throw new BadRequestException(error);
+    if (error && !opciones.tolerarProrrateoIncompleto) {
+      throw new BadRequestException(error);
+    }
 
     // Los productos con movimientos de resultados o con unidades vendidas (un regalo de VN 0).
     const unidadesDe = new Map(
@@ -114,12 +130,17 @@ export class ResultadoMensualService {
         margenContribucion: c?.margenContribucion ?? CERO,
       };
     });
-    const { asignado, sinAsignar } = prorratear({
-      gasto: cuadre.gastos,
-      criterio,
-      productos: base,
-      porcentajes: porcentajes ?? [],
-    });
+    const { asignado, sinAsignar } = error
+      ? {
+          asignado: new Map(base.map((p) => [p.idProducto, CERO])),
+          sinAsignar: cuadre.gastos,
+        }
+      : prorratear({
+          gasto: cuadre.gastos,
+          criterio,
+          productos: base,
+          porcentajes: porcentajes ?? [],
+        });
     return {
       mes,
       criterio,
@@ -135,6 +156,7 @@ export class ResultadoMensualService {
         };
       }),
       cuadre,
+      prorrateoIncompleto: error,
     };
   }
 }

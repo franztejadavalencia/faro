@@ -437,9 +437,6 @@
         <mxCell id="t18_c9" parent="t18" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="id_cuenta" vertex="1">
           <mxGeometry height="26" width="320" y="104" as="geometry" />
         </mxCell>
-        <mxCell id="nota_propuestas" parent="1" style="text;align=left;verticalAlign=top;whiteSpace=wrap;html=1;fontSize=17;fontColor=#000000;" value="En celeste: tablas propuestas (aún no creadas)" vertex="1">
-          <mxGeometry height="60" width="400" x="1580" y="20" as="geometry" />
-        </mxCell>
         <mxCell id="t19" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="asiento" vertex="1">
           <mxGeometry height="364" width="320" x="800" y="1518" as="geometry" />
         </mxCell>
@@ -515,7 +512,7 @@
         <mxCell id="t20_c10" parent="t20" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="usuario_registro" vertex="1">
           <mxGeometry height="26" width="320" y="260" as="geometry" />
         </mxCell>
-        <mxCell id="grupo_1" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Catálogo (propuesto)" vertex="1">
+        <mxCell id="grupo_1" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Catálogo" vertex="1">
           <mxGeometry height="30" width="1460" x="40" y="1940" as="geometry" />
         </mxCell>
         <mxCell id="t21" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="linea" vertex="1">
@@ -587,7 +584,7 @@
         <mxCell id="t24_c4" parent="t24" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="porcentaje" vertex="1">
           <mxGeometry height="26" width="320" y="104" as="geometry" />
         </mxCell>
-        <mxCell id="grupo_2" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Inventario (propuesto)" vertex="1">
+        <mxCell id="grupo_2" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Inventario" vertex="1">
           <mxGeometry height="30" width="1460" x="40" y="2274" as="geometry" />
         </mxCell>
         <mxCell id="t25" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="existencia" vertex="1">
@@ -713,7 +710,7 @@
         <mxCell id="t27_c18" parent="t27" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="usuario_registro" vertex="1">
           <mxGeometry height="26" width="320" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="grupo_3" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Documentos (propuesto)" vertex="1">
+        <mxCell id="grupo_3" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Documentos" vertex="1">
           <mxGeometry height="30" width="1460" x="40" y="2868" as="geometry" />
         </mxCell>
         <mxCell id="t28" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="ajuste_inventario" vertex="1">
@@ -1064,7 +1061,7 @@
         <mxCell id="t34_c20" parent="t34" style="text;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=17;fontColor=#000000;" value="motivo_anulacion" vertex="1">
           <mxGeometry height="26" width="320" y="546" as="geometry" />
         </mxCell>
-        <mxCell id="grupo_4" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Cierre (propuesto)" vertex="1">
+        <mxCell id="grupo_4" parent="1" style="text;align=left;verticalAlign=middle;whiteSpace=wrap;html=1;fontSize=20;fontStyle=1;fontColor=#000000;" value="Cierre" vertex="1">
           <mxGeometry height="30" width="1460" x="40" y="4094" as="geometry" />
         </mxCell>
         <mxCell id="t35" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeLast=0;collapsible=1;marginBottom=0;rounded=0;shadow=0;strokeWidth=1;fontSize=17;fontColor=#000000;" value="resultado_mensual" vertex="1">

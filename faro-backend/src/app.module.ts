@@ -5,6 +5,7 @@ import { validarEntorno, VariablesEntorno } from './config/env.validation';
 import { opcionesTypeOrm } from '@database/typeorm.config';
 import { CommonModule } from './common/common.module';
 import { SaludModule } from './salud/salud.module';
+import { AnalisisModule } from '@analisis/analisis.module';
 import { CatalogoModule } from '@catalogo/catalogo.module';
 import { CierreModule } from '@cierre/cierre.module';
 import { ComprasModule } from '@compras/compras.module';
@@ -47,6 +48,7 @@ import { UsuarioModule } from '@seguridad/usuario/usuario.module';
     ContabilidadModule,
     GastosModule,
     CierreModule,
+    AnalisisModule,
     SeguridadModule,
     AuthModule,
     UsuarioModule,

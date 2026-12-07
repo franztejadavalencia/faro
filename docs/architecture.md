@@ -1001,6 +1001,32 @@ decisión 39).
     su estado (`ABIERTO`, `CERRADO` o `SIN_MOVIMIENTOS` si no tiene periodo), quién y cuándo lo cerró
     o reabrió, `cerrable` y `reabrible`. La foto la lee el análisis (D14).
 
+### Análisis (D14)
+Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreModule`,
+`ContabilidadModule` y `PlataformaModule`). `EstadoResultadosService` lo reutiliza D15. Decisiones 220 a 223.
+- **`GET /api/analisis/estado-resultados?mes=AAAA-MM`** (`estado_resultados.ver`; por defecto el mes en
+  curso; 400 si es futuro o anterior a `fecha_inicio`). Un mes **cerrado** devuelve su foto
+  (`estado: CERRADO`, la línea de cada producto **al cerrar**); uno **abierto**, desde `fecha_inicio`
+  hasta el actual, el cálculo en vivo (`estado: PRELIMINAR`) con el criterio y los porcentajes vigentes y la
+  línea actual. El estado del periodo y la lectura van en el mismo `enLecturaConsistente` (agregado A1).
+  Respuesta: `{ mes, estado, criterio, avisos, productos[], lineas[], totales }`, ordenados por línea y
+  código. Cada producto: `idProducto`, `codigo`, `nombre`, `idLinea`, `linea`, `unidades`, `ventaNeta`,
+  `costoVenta`, `perdidaInventario`, `margenContribucion`, `mcPorcentaje` (`null` sin ventas),
+  `gastoAsignado`, `utilidadNeta` y `resultado` (`GANA` si UN > 0, `PIERDE` si < 0, `NEUTRO`). Cada línea:
+  la suma de sus productos (+ `cantidadProductos`). `totales`: lo mismo para el negocio más `gastoTotal`,
+  `gastoSinAsignar` y `resultadoNegocio` = Σ UN − G sin asignar = Σ MC − G, que se compara con el resultado
+  contable del cuadre. `avisos`: textos **sin montos** (prorrateo manual incompleto; el cuadre no cuadra).
+- **`GET /api/analisis/ranking?mes&limite`** (`ranking.ver`; `limite` 1 a 50, por defecto 5): con el mismo
+  estado, `productos` y `lineas`, cada uno con `gana` (UN > 0, de mayor a menor) y `pierde` (UN < 0, de
+  menor a mayor); UN 0 no entra; a igual UN, por código o nombre. Fila: `posicion`, identificación,
+  `ventaNeta`, `margenContribucion`, `gastoAsignado`, `utilidadNeta`.
+- **`ver_costos`**: sin él se omiten `costoVenta`, `perdidaInventario`, `margenContribucion`, `mcPorcentaje`,
+  `utilidadNeta` y `resultadoNegocio` (en productos, líneas, totales y ranking); quedan unidades, VN, G,
+  `gastoAsignado`, `gastoSinAsignar` y `resultado`.
+- `ResultadoMensualService.calcular(..., { tolerarProrrateoIncompleto })`: la vista preliminar no lanza si
+  `MANUAL_LINEA` no suma 100 (G entero sin asignar, `prorrateoIncompleto` con el motivo); el cierre no
+  lo pasa y sigue rechazando.
+
 ### Dónde engancharían P+ y la versión completa
 - **Sucursales y traspasos (P+)**: todo lleva `id_sucursal`; `traspaso` y su detalle agregarían un
   origen de kardex y de lote (con el `CHECK` de `num_nonnulls` ampliado) y `usuario.id_sucursal`
