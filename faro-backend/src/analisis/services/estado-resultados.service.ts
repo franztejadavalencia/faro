@@ -36,7 +36,7 @@ export const AVISO_PRORRATEO =
 export const AVISO_CUADRE =
   'El cuadre del mes no cuadra: revise el control de cuadre antes de cerrar el mes.';
 
-interface EstadoDelMes {
+export interface EstadoDelMes {
   mes: string;
   estado: 'CERRADO' | 'PRELIMINAR';
   criterio: CriterioProrrateo;
@@ -147,6 +147,19 @@ export class EstadoResultadosService {
       this.reloj.hoy(),
       mesPedido,
     );
+    return this.delMes(m, idNegocio, mes);
+  }
+
+  /**
+   * El estado de `mes` (ya validado) con el `manager` recibido: la foto si el periodo está cerrado, la
+   * vista preliminar si no. Lo usa también el dashboard (D15) para leer toda la serie en una sola
+   * instantánea; el estado del periodo se lee aquí, dentro de ella (agregado A1 de D14).
+   */
+  async delMes(
+    m: EntityManager,
+    idNegocio: number,
+    mes: string,
+  ): Promise<EstadoDelMes> {
     const periodo = await m.query<{ estado: string }[]>(
       'SELECT estado FROM periodo WHERE id_negocio = $1 AND anio = $2 AND mes = $3',
       [idNegocio, Number(mes.slice(0, 4)), Number(mes.slice(5, 7))],

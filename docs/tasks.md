@@ -293,7 +293,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         · cerrada 2026-12-07 (decisiones 220 a 223: vista preliminar de todo mes abierto,
         `MANUAL_LINEA` incompleto con aviso, sin `ver_costos` se omite lo que revela el costo,
         estado y lectura en una misma instantánea)
-- [ ] D15 · Dashboard (backend): evolución mensual de ventas, MC y utilidad, mes contra mes,
+- [x] D15 · Dashboard (backend): evolución mensual de ventas, MC y utilidad, mes contra mes,
         marca del cambio de régimen · e2e con 3 meses cerrados. De la revisión de D14:
         - Todos los meses de la serie en **un** `enLecturaConsistente`: `EstadoResultadosService`
           expone el cálculo de un mes con el `manager` recibido (hoy `estadoEn` es privado y
@@ -301,13 +301,19 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         - `@OmitirSinVerCostos(MODULOS.DASHBOARD, …)` con `CAMPOS_DE_COSTO` más todo campo
           derivado (series de MC y utilidad, variaciones mes contra mes de MC o UN).
         - Cada mes de la serie con su `estado` (`CERRADO` o `PRELIMINAR`).
+        · cerrada 2026-12-07 (decisiones 224 a 228: `hasta` y `meses`, meses abiertos como
+        `PRELIMINAR`, marca del régimen desde el historial, variación del primer mes contra el
+        anterior, % sobre el valor absoluto)
 - [ ] D16 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y
         desbloquear al dueño (con `UsuarioClaveService` de B7 y un actor `PLATAFORMA`; el evento
         va a la bitácora **del negocio del dueño**, no a la de plataforma), **restablecer la 2FA del dueño** (decisión 97: `totp_activo =
         false`, sin secreto ni códigos, `version_sesion + 1`, bitácora), **consulta de la
         bitácora de plataforma**, sin acceso a datos comerciales · e2e: el admin no entra a rutas
         de negocio; un negocio suspendido no entra; la bitácora de plataforma no expone datos
-        comerciales; tras restablecer la 2FA el dueño entra con `OK` y sus sesiones previas dan 401
+        comerciales; tras restablecer la 2FA el dueño entra con `OK` y sus sesiones previas dan 401.
+        De la revisión de D15: «el admin no entra a rutas de negocio» incluye las de análisis
+        (`estado-resultados`, `ranking`, `dashboard`), y ningún servicio de plataforma llama a
+        `EstadoResultadosService.delMes` ni a `CuadreService.delMes` (reciben `idNegocio`).
 - [ ] D17 · Seed de demostración (decisión 60): `npm run seed:demo`, 7 meses por los servicios
         reales con `RelojFijo`, cierre de cada mes, historias del mockup de A6, dueño sin 2FA,
         admin sin 2FA configurada, claves desde `.env.development` · `npm run seed:demo` sobre

@@ -130,3 +130,72 @@ export class RankingDto {
   productos!: RankingProductosDto;
   lineas!: RankingLineasDto;
 }
+
+export const MESES_DASHBOARD_POR_DEFECTO = 6;
+export const MESES_DASHBOARD_MAXIMO = 12;
+
+export class FiltroDashboardDto {
+  /** Último mes de la serie, `AAAA-MM`; por defecto, el mes en curso. */
+  @IsOptional()
+  @Matches(FORMATO_MES, { message: MENSAJE_MES })
+  hasta?: string;
+
+  /** Cuántos meses (de 1 a 12) terminan en `hasta`; se recorta en el mes de `fecha_inicio`. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MESES_DASHBOARD_MAXIMO)
+  meses?: number;
+}
+
+/** Cambio contra el mes anterior: absoluto y en % (sobre el valor absoluto del anterior). */
+export class VariacionDto {
+  absoluta!: string;
+  /** `null` si el mes anterior vale 0. */
+  porcentaje!: string | null;
+}
+
+export class VariacionDelMesDto {
+  ventaNeta!: VariacionDto;
+  margenContribucion!: VariacionDto;
+  resultadoNegocio!: VariacionDto;
+}
+
+export class RegimenDelMesDto {
+  @ApiProperty({ enum: ['GENERAL', 'SIMPLIFICADO'] })
+  codigo!: string;
+  nombre!: string;
+}
+
+/** Los totales del negocio en un mes de la serie. */
+export class MesDelDashboardDto {
+  mes!: string;
+  @ApiProperty({ enum: ['CERRADO', 'PRELIMINAR'] })
+  estado!: 'CERRADO' | 'PRELIMINAR';
+  /** Textos sin montos; solo en un mes preliminar. */
+  avisos!: string[];
+  regimen!: RegimenDelMesDto | null;
+  /** El mes en que empieza un régimen nuevo (no el de `fecha_inicio`): spec §5.1. */
+  cambioDeRegimen!: boolean;
+  unidades!: string;
+  ventaNeta!: string;
+  costoVenta!: string;
+  margenContribucion!: string;
+  mcPorcentaje!: string | null;
+  gastoTotal!: string;
+  gastoSinAsignar!: string;
+  /** Σ UN_i. */
+  utilidadNeta!: string;
+  /** Σ UN − G sin asignar = resultado contable del mes. */
+  resultadoNegocio!: string;
+  /** Contra el mes anterior; `null` solo en el mes de `fecha_inicio`. */
+  variacion!: VariacionDelMesDto | null;
+}
+
+export class DashboardDto {
+  desde!: string;
+  hasta!: string;
+  /** Del más antiguo al más reciente, sin huecos. */
+  meses!: MesDelDashboardDto[];
+}

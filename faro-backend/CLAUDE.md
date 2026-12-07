@@ -421,3 +421,15 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   que permita despejar el costo entra a esa lista. Los `avisos` no llevan montos.
 - El armado (`utils/estado-resultados.ts`) es puro: líneas = suma de productos; `resultadoNegocio` = Σ UN − G sin asignar.
 - E2E: `test/analisis.e2e-spec.ts` (reloj en diciembre; compara con el cuadre de D12 y con la foto tras cerrar).
+
+## Dashboard (D15)
+- Contrato: `architecture.md` §7 «Análisis» (decisiones 224 a 228). `DashboardService` (`analisis/`) arma la serie de
+  los últimos N meses con **un solo** `enLecturaConsistente` y `EstadoResultadosService.delMes(manager, idNegocio, mes)`
+  por mes (la foto si está cerrado, la preliminar si no). Todo mes nuevo de una serie se lee dentro de esa instantánea.
+- La serie y la variación son puras (`utils/serie-mensual.ts`): `variacionDe` divide por el **valor absoluto** del
+  anterior (`null` si es 0); el régimen y su marca salen del historial de `negocio_regimen`, no de la fila anterior.
+- **Costos**: las claves de la serie y de `variacion` se llaman como las de `CAMPOS_DE_COSTO`; así la misma lista las
+  omite sin `ver_costos` a cualquier profundidad. Un campo derivado nuevo con otro nombre hay que sumarlo a la lista.
+- E2E: `test/dashboard.e2e-spec.ts`. Para cambiar de régimen en el escenario: `POST /api/negocio/regimen` con el mes
+  abierto y **antes** de registrar documentos de ese mes. Una sola transacción por petición se prueba con un `spyOn` a
+  `DataSource.transaction`. El nombre de una línea de prueba no puede ser `Línea <id>` (lo usa `prepararNegocioNucleo`).

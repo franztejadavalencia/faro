@@ -1027,6 +1027,22 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
   `MANUAL_LINEA` no suma 100 (G entero sin asignar, `prorrateoIncompleto` con el motivo); el cierre no
   lo pasa y sigue rechazando.
 
+**Dashboard (D15)** (decisiones 224 a 228). `DashboardService` en el mismo módulo; solo lee.
+- **`GET /api/analisis/dashboard?hasta=AAAA-MM&meses=N`** (`dashboard.ver`): `{ desde, hasta, meses[] }`, del
+  más antiguo al más reciente y sin huecos (un mes sin movimientos va con ceros y `mcPorcentaje: null`).
+  Cada mes: `mes`, `estado` (`CERRADO`/`PRELIMINAR`), `avisos`, `regimen` (`codigo`, `nombre`),
+  `cambioDeRegimen`, `unidades`, `ventaNeta`, `costoVenta`, `margenContribucion`, `mcPorcentaje`,
+  `gastoTotal`, `gastoSinAsignar`, `utilidadNeta` (Σ UN), `resultadoNegocio` (= resultado contable) y
+  `variacion` (`ventaNeta`, `margenContribucion` y `resultadoNegocio`, cada una con `absoluta` y
+  `porcentaje`, este sobre el valor absoluto del anterior y `null` si el anterior es 0). `variacion` es
+  `null` solo en el mes de `fecha_inicio`.
+- Todo (estado de cada periodo, cada mes y el historial de régimen) va en **un** `enLecturaConsistente`;
+  `EstadoResultadosService.delMes(manager, idNegocio, mes)` calcula cada mes. Un mes más atrás sirve
+  solo para la variación del primero y no sale.
+- **`ver_costos`**: `CAMPOS_DE_COSTO` omite `costoVenta`, `margenContribucion`, `mcPorcentaje`,
+  `utilidadNeta` y `resultadoNegocio` a cualquier profundidad, también en `variacion`; queda la de
+  `ventaNeta`.
+
 ### Dónde engancharían P+ y la versión completa
 - **Sucursales y traspasos (P+)**: todo lleva `id_sucursal`; `traspaso` y su detalle agregarían un
   origen de kardex y de lote (con el `CHECK` de `num_nonnulls` ampliado) y `usuario.id_sucursal`
