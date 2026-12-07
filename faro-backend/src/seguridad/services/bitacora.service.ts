@@ -70,8 +70,13 @@ export class BitacoraService {
         'Solo una sesión de plataforma registra un evento en otro negocio.',
       );
     }
+    if (contexto?.idUsuario === undefined) {
+      throw new ForbiddenException(
+        'El evento de la plataforma sobre un negocio necesita un usuario en la sesión.',
+      );
+    }
     await this.insertar(evento, detalle, {
-      idUsuario: contexto?.idUsuario ?? null,
+      idUsuario: contexto.idUsuario,
       idNegocio,
     });
   }

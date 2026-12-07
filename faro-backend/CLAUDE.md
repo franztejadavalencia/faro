@@ -451,3 +451,17 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
   `UPDATE usuario SET totp_ultimo_paso = NULL` antes de generarlo (helper `codigoAdmin`).
 - E2E: `test/admin-plataforma.e2e-spec.ts`. La bitácora de los negocios de prueba trae `LOGIN_OK` de cada login:
   los helpers de eventos lo excluyen.
+
+## Seed de demostración (D17)
+- Contrato: `architecture.md` §13 (decisiones 237 a 242). `seeds/seed-demo.ts` solo arma el entorno (guardas, `DEMO_CLAVE`,
+  `ADMIN_*`, `RelojFijo`, `AppModule` como contexto) y llama a `sembrarDemo` (`seeds/demo/escenario-demo.ts`), que recibe `hoy`:
+  el e2e la usa con un día fijo. Todo pasa por los servicios reales dentro de `ejecutarConContexto`; no se escriben filas a mano.
+- **Las historias son una invariante** (leche MC > 0 y UN < 0 en cada mes cerrado, azúcar MC < 0, aceite bajo el mínimo, producto
+  sin rotación, cambio de régimen en el mes 4). Si cambia una regla de cálculo y el e2e falla, se ajusta `catalogo-demo.ts`
+  (precios, costos, cantidades, gastos), no el test. Con el General la VN es el 84 % de lo cobrado: el precio de la leche debe
+  dejar `precio × 0,84 > costo` y el gasto mensual (3.600 Bs) debe superar el margen de la leche.
+- Cada servicio abre su transacción: un fallo a mitad deja el negocio parcial; se rehace borrando `faro_dev`.
+- Reglas que el escenario respeta y que explican su orden: cerrar un mes al llegar el día 1 del siguiente; el cambio de régimen va
+  después del cierre del anterior y antes de los documentos del mes; una compra anulable (PPP) es de un producto sin salidas
+  posteriores; el stock se lleva en memoria del escenario para no vender más de lo que hay.
+- Para el e2e: `crearApp([], { reloj })` y `sembrarDemo(app, app.get(Reloj) as RelojFijo, …)`; ~85 s, con `jest.setTimeout`.

@@ -134,6 +134,14 @@ export class VariablesEntorno {
   @IsString()
   ADMIN_NOMBRE?: string;
 
+  /**
+   * Clave del dueño `demo` y del cajero de `npm run seed:demo` (D17). Solo la lee el seed; sin valor de
+   * ejemplo en `.env.example`.
+   */
+  @IsOptional()
+  @IsString()
+  DEMO_CLAVE?: string;
+
   /** Solo cuenta en producción: Swagger se publica allí solo con `true`. */
   @IsOptional()
   @IsIn(['', 'true', 'false'])

@@ -33,6 +33,7 @@
     "migration:revert:test": "cross-env NODE_ENV=test npm run typeorm -- migration:revert -d src/database/data-source.ts",
     "migration:show:test": "cross-env NODE_ENV=test npm run typeorm -- migration:show -d src/database/data-source.ts",
     "seed:admin": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register src/database/seeds/seed-admin.ts",
+    "seed:demo": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register src/database/seeds/seed-demo.ts",
     "seed:dueno": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register src/database/seeds/seed-dueno.ts"
   },
   "dependencies": {

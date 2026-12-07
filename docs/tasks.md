@@ -318,7 +318,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         bitácora del negocio con `registrarEnNegocio`, bitácora de plataforma con lista cerrada y autor de
         plataforma, clave temporal del sistema entregada una vez, motivo obligatorio al suspender y al
         restablecer la 2FA, lista solo con datos de cuenta, el admin reautentica con su código 2FA)
-- [ ] D17 · Seed de demostración (decisión 60): `npm run seed:demo`, 7 meses por los servicios
+- [x] D17 · Seed de demostración (decisión 60): `npm run seed:demo`, 7 meses por los servicios
         reales con `RelojFijo`, cierre de cada mes, historias del mockup de A6, dueño sin 2FA,
         admin sin 2FA configurada, claves desde `.env.development` · `npm run seed:demo` sobre
         `faro_dev` vacío termina con 6 meses cerrados y el cuadre OK en todos; se niega si el
@@ -327,10 +327,19 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
           (hoy escribe con autor nulo); unit.
         - El admin queda sin 2FA y A1 pide su código para restablecer clave o 2FA del dueño: el
           guion (D18) enrola la 2FA del admin antes de mostrar esas acciones.
+        · cerrada 2026-12-07 (decisiones 237 a 242: serie anclada al hoy real con `hoy` como parámetro, solo
+        `DEMO_CLAVE` nueva, fallo a mitad deja lo escrito, venta y compra anuladas en el mes actual, historias
+        comprobadas mes a mes por el e2e, `registrarEnNegocio` también sin usuario)
 - [ ] D18 · Guion de la defensa `docs/defensa.md` (solo documentación): recorrido de la demo
         (login con enrolamiento 2FA del admin, dashboard, la leche que pierde, POS en vivo,
         anulación, cierre con cuadre) para ensayarlo · recorrido ensayado completo sobre los
-        datos de D17
+        datos de D17. De la revisión de D17:
+        - El mes actual no se puede cerrar (no terminó, decisión 216): el cierre en vivo **reabre el
+          último mes cerrado** (con motivo) y lo vuelve a cerrar, o muestra el cuadre y la foto de un
+          mes cerrado.
+        - La anulación en vivo usa otra venta del mes actual (la última de hoy ya está anulada).
+        - Antes de ensayar: `DEMO_CLAVE` y `ADMIN_*` en `.env.development` y `npm run seed:demo`
+          sobre `faro_dev` vacía; si el admin ya tenía 2FA, el guion no enrola en vivo.
 - [ ] V1 · Registro autoservicio (con `fecha_inicio`) + configuración del negocio (régimen con
         historial, prorrateo, categorías de gasto) · flujo contra D1 y D2
 - [ ] V2 · Catálogo: líneas, productos, proveedores (buscador de persona) · CRUD contra D4

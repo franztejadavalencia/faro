@@ -47,6 +47,19 @@ describe('BitacoraService', () => {
     );
   });
 
+  it('registrarEnNegocio lanza sin usuario en el contexto: no escribe un evento sin autor (D17)', async () => {
+    const { save, contexto, servicio } = armar();
+    await expect(
+      contexto.ejecutarConContexto({ ...contextoHttp, idNegocio: null }, () =>
+        servicio.registrarEnNegocio(8, EVENTOS_BITACORA.NEGOCIO_SUSPENDIDO),
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      servicio.registrarEnNegocio(8, EVENTOS_BITACORA.NEGOCIO_SUSPENDIDO),
+    ).rejects.toThrow(ForbiddenException);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('registrarEnNegocio lanza con el negocio del contexto presente: solo sirve en una sesión de plataforma (A3)', async () => {
     const { save, contexto, servicio } = armar();
     await expect(

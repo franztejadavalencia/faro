@@ -167,6 +167,7 @@ tarea que lo instala.
   ADMIN_USUARIO=admin
   ADMIN_CLAVE=
   ADMIN_NOMBRE=Administrador de plataforma
+  DEMO_CLAVE=
   ```
   - `JWT_SECRET` (decisión 90): **mínimo 32 caracteres**; vacío o corto, la app no arranca. Va
     vacío en `.env.example` para que nadie copie un valor conocido. Se genera con
@@ -184,7 +185,9 @@ tarea que lo instala.
   - `TRUST_PROXY`: vacío = sin proxy (`request.ip`); con valor va a `trust proxy` de Express
     (número de proxies, `loopback`, IPs o subredes). `true` y `false` se rechazan (decisión 51).
   - `SWAGGER`: solo cuenta en `production` (ver abajo).
-  - Las variables de tareas futuras (`DEMO_CLAVE` en D17) las agrega cada tarea.
+  - `DEMO_CLAVE` (D17, decisión 238): clave del dueño `demo` y del cajero de `npm run seed:demo`; opcional para la app,
+    la exige solo el seed, y va vacía en `.env.example`. El admin de la demo sale de las `ADMIN_*` de arriba (no hay una
+    segunda clave). Las demás variables de tareas futuras las agrega cada tarea.
   - `ADMIN_USUARIO`, `ADMIN_CLAVE` y `ADMIN_NOMBRE` (B3): opcionales para la app, las exige solo
     `npm run seed:admin`. `ADMIN_CLAVE`: mínimo 8 caracteres y máximo 72 **bytes** (bcrypt ignora el
     resto); vacía en `.env.example` (B4: un valor de ejemplo sería una clave conocida). El admin se siembra con un script, no con una migración (decisión 82): es idempotente
@@ -1570,21 +1573,24 @@ Paleta **definitiva** (decisión 23, mockup aprobado en A6):
   es cuándo se cargó. El e2e del bloqueo temporal escribe `bloqueado_hasta` en el pasado
   directamente en `faro_test`.
 
-### Seed de demostración (decisión 60)
-- `npm run seed:demo` (en `src/database/seeds`): solo con `NODE_ENV=development`, sobre
-  `faro_dev`, y se niega si el negocio demo ya existe.
-- Usa los **servicios reales** en proceso (registro, compras, POS, gastos, ajustes, cierre); no
-  escribe filas a mano. Así también es prueba de integración.
-- Recorre **7 meses** en orden, día por día, con `RelojFijo` en ese día, y cierra cada mes
-  (6 cerrados + el actual abierto). El cierre verifica el cuadre, así que una demo que termina
-  bien prueba que todo cuadra.
-- Datos deterministas (generador con semilla fija) con las historias del mockup de A6: la leche
-  se vende mucho y pierde (MC > 0, UN < 0), el azúcar se vende bajo costo, el aceite queda bajo
-  el stock mínimo, un producto sin rotación, mermas y el cambio de Simplificado a General a
-  mitad de la serie.
-- Usuarios demo: dueño con 2FA desactivada y admin de plataforma **sin 2FA configurada** (el
-  enrolamiento se muestra en vivo en la defensa). Claves desde `.env.development`
-  (`DEMO_CLAVE`); nunca un secreto TOTP en `.env` ni claves en el código.
+### Seed de demostración (decisión 60; hecho en D17, decisiones 237 a 242)
+- `npm run seed:demo` (en `src/database/seeds`): solo con `NODE_ENV=development` sobre `faro_dev` y con `DEMO_CLAVE`
+  (y las `ADMIN_*`) en `.env.development`; se niega si el usuario `demo` o el negocio demo ya existen. Si falla a mitad,
+  queda lo escrito: se borra `faro_dev`, se corre `migration:run` y se repite.
+- Usa los **servicios reales** en proceso (`sembrarDemo` en `seeds/demo/escenario-demo.ts`: registro, productos, ajustes,
+  compras, POS, gastos, régimen y cierre) con un `RelojFijo` y `RequestContextService.ejecutarConContexto`; no escribe filas a
+  mano (salvo `debe_cambiar_clave = false` del cajero). Así también es prueba de integración.
+- Recorre **7 meses** hasta el **hoy real** (`sembrarDemo` recibe `hoy`), día por día, y cierra cada mes al llegar el siguiente
+  (6 cerrados + el actual abierto). El cierre verifica el cuadre: una demo que termina bien prueba que todo cuadra.
+- Datos deterministas (generador mulberry32 con semilla fija, `seeds/demo/generador.ts`) y catálogo en
+  `seeds/demo/catalogo-demo.ts`: 10 productos en 5 líneas. Historias del mockup de A6: la leche se vende mucho y pierde (MC > 0,
+  UN < 0, también con el General), el azúcar se vende bajo costo, el aceite queda bajo el stock mínimo, el detergente industrial no
+  rota, mermas (leche, yogurt, pan) y el cambio de Simplificado a General en el mes 4 de la serie. Gastos de 3.600 Bs al mes
+  (alquiler, sueldo y servicios, copiados como recurrentes). Una venta y una compra anuladas en el mes actual.
+- Usuarios demo: dueño `demo` y empleado `cajero` (rol Empleado), ambos con `DEMO_CLAVE`, sin 2FA y sin `debe_cambiar_clave`; el
+  admin de plataforma, con las `ADMIN_*`, **sin 2FA configurada** (el enrolamiento se muestra en vivo en la defensa; A1 de D16 pide su
+  código para restablecer la clave o la 2FA del dueño, así que D18 lo enrola antes). Nunca un secreto TOTP en `.env` ni claves en el código.
+- Prueba: `test/seed-demo.e2e-spec.ts` corre el escenario sobre `faro_test` con `hoy = 2026-12-10` (~85 s).
 
 ## 14. Diferencias con SIAP
 
