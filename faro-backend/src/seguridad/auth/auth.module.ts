@@ -45,6 +45,7 @@ import { TokenService } from './services/token.service';
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PermisoGuard },
   ],
-  exports: [TokenService],
+  // `SegundoFactorService` e `IntentosService`: la reautenticación con TOTP del admin de plataforma (D16).
+  exports: [TokenService, SegundoFactorService, IntentosService],
 })
 export class AuthModule {}

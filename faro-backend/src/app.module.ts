@@ -13,6 +13,7 @@ import { InventarioModule } from '@inventario/inventario.module';
 import { VentasModule } from '@ventas/ventas.module';
 import { ContabilidadModule } from '@contabilidad/contabilidad.module';
 import { GastosModule } from '@gastos/gastos.module';
+import { AdminPlataformaModule } from '@plataforma/admin/admin-plataforma.module';
 import { PlataformaModule } from '@plataforma/plataforma.module';
 import { SeguridadModule } from '@seguridad/seguridad.module';
 import { AuthModule } from '@seguridad/auth/auth.module';
@@ -52,6 +53,7 @@ import { UsuarioModule } from '@seguridad/usuario/usuario.module';
     SeguridadModule,
     AuthModule,
     UsuarioModule,
+    AdminPlataformaModule,
   ],
 })
 export class AppModule {}

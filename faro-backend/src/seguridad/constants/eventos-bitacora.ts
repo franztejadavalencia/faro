@@ -61,6 +61,18 @@ export const EVENTOS_BITACORA = {
   CIERRE_MES: 'CIERRE_MES',
   /** El último mes cerrado se reabrió (D13, spec §4.9): `mes` y `motivo`. Después del `COMMIT`. */
   REAPERTURA_MES: 'REAPERTURA_MES',
+  /**
+   * La plataforma suspendió un negocio (D16, spec §4.1): `detalle` = `actor` (`PLATAFORMA`) y
+   * `motivo`. Va a la bitácora **del negocio** (`id_negocio` = el suspendido).
+   */
+  NEGOCIO_SUSPENDIDO: 'NEGOCIO_SUSPENDIDO',
+  /** La plataforma reactivó un negocio (D16): `actor` y `motivo` opcional. */
+  NEGOCIO_ACTIVADO: 'NEGOCIO_ACTIVADO',
+  /**
+   * La plataforma apagó la 2FA del dueño (D16, decisión 97): `idUsuarioObjetivo`, `actor` y
+   * `motivo`. Nunca el secreto ni los códigos.
+   */
+  RESTABLECIMIENTO_2FA: 'RESTABLECIMIENTO_2FA',
 } as const;
 
 export type EventoBitacora =

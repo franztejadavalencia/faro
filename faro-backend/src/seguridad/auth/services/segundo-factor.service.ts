@@ -120,9 +120,10 @@ export class SegundoFactorService {
 
   /**
    * Apaga la 2FA: sin secreto ni códigos y con `version_sesion + 1` (decisión
-   * 87). Devuelve la versión nueva, o `null` si ya estaba apagada.
+   * 87). `idActor` es quien lo hace (el propio usuario, o el admin de plataforma, D16) y queda en
+   * `usuario_modificacion`. Devuelve la versión nueva, o `null` si ya estaba apagada.
    */
-  async desactivar(idUsuario: number): Promise<number | null> {
+  async desactivar(idUsuario: number, idActor: number): Promise<number | null> {
     return this.dataSource.transaction(async (manager) => {
       const resultado = await manager
         .createQueryBuilder()
@@ -132,7 +133,7 @@ export class SegundoFactorService {
           totpSecreto: null,
           totpUltimoPaso: null,
           versionSesion: () => 'version_sesion + 1',
-          usuarioModificacion: idUsuario,
+          usuarioModificacion: idActor,
         })
         .where('id_usuario = :id', { id: idUsuario })
         .andWhere('totp_activo = true')

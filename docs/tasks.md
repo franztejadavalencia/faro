@@ -304,7 +304,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         · cerrada 2026-12-07 (decisiones 224 a 228: `hasta` y `meses`, meses abiertos como
         `PRELIMINAR`, marca del régimen desde el historial, variación del primer mes contra el
         anterior, % sobre el valor absoluto)
-- [ ] D16 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y
+- [x] D16 · Admin de plataforma: listar negocios, activar y suspender, restablecer clave y
         desbloquear al dueño (con `UsuarioClaveService` de B7 y un actor `PLATAFORMA`; el evento
         va a la bitácora **del negocio del dueño**, no a la de plataforma), **restablecer la 2FA del dueño** (decisión 97: `totp_activo =
         false`, sin secreto ni códigos, `version_sesion + 1`, bitácora), **consulta de la
@@ -314,11 +314,19 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         De la revisión de D15: «el admin no entra a rutas de negocio» incluye las de análisis
         (`estado-resultados`, `ranking`, `dashboard`), y ningún servicio de plataforma llama a
         `EstadoResultadosService.delMes` ni a `CuadreService.delMes` (reciben `idNegocio`).
+        · cerrada 2026-12-07 (decisiones 229 a 236: módulo propio sin imports comerciales, el evento va a la
+        bitácora del negocio con `registrarEnNegocio`, bitácora de plataforma con lista cerrada y autor de
+        plataforma, clave temporal del sistema entregada una vez, motivo obligatorio al suspender y al
+        restablecer la 2FA, lista solo con datos de cuenta, el admin reautentica con su código 2FA)
 - [ ] D17 · Seed de demostración (decisión 60): `npm run seed:demo`, 7 meses por los servicios
         reales con `RelojFijo`, cierre de cada mes, historias del mockup de A6, dueño sin 2FA,
         admin sin 2FA configurada, claves desde `.env.development` · `npm run seed:demo` sobre
         `faro_dev` vacío termina con 6 meses cerrados y el cuadre OK en todos; se niega si el
-        negocio demo ya existe o fuera de `development`
+        negocio demo ya existe o fuera de `development`. De la revisión de D16:
+        - `BitacoraService.registrarEnNegocio` falla cerrado también sin usuario en el contexto
+          (hoy escribe con autor nulo); unit.
+        - El admin queda sin 2FA y A1 pide su código para restablecer clave o 2FA del dueño: el
+          guion (D18) enrola la 2FA del admin antes de mostrar esas acciones.
 - [ ] D18 · Guion de la defensa `docs/defensa.md` (solo documentación): recorrido de la demo
         (login con enrolamiento 2FA del admin, dashboard, la leche que pierde, POS en vivo,
         anulación, cierre con cuadre) para ensayarlo · recorrido ensayado completo sobre los

@@ -142,7 +142,10 @@ export class Cuenta2faService {
     if (!usuario.totpActivo) throw new ConflictException(MENSAJE_NO_ACTIVA);
     const metodo = await this.reautenticar(usuario, dto);
 
-    const version = await this.segundo.desactivar(usuario.idUsuario);
+    const version = await this.segundo.desactivar(
+      usuario.idUsuario,
+      usuario.idUsuario,
+    );
     if (version === null) throw new ConflictException(MENSAJE_NO_ACTIVA);
     usuario.totpActivo = false;
     usuario.totpSecreto = null;

@@ -1,16 +1,21 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EVENTOS_BITACORA } from '../../constants/eventos-bitacora';
+import {
+  EVENTOS_BITACORA,
+  EventoBitacora,
+} from '../../constants/eventos-bitacora';
 import { Usuario } from '../../entities/usuario.entity';
 import { BitacoraService } from '../../services/bitacora.service';
 import { errorDeClave, hashearClave } from '../../utils/clave';
 import { ActorGestion } from '../types/actor-gestion';
 
+/** El usuario sobre el que se actúa: su negocio decide en qué bitácora queda el evento. */
+export type ObjetivoDeClave = Pick<Usuario, 'idUsuario' | 'idNegocio'>;
+
 /**
  * Restablecer la clave de otro usuario y desbloquearlo. Son las **operaciones**
- * que usa el dueño sobre sus empleados (B7) y que D14 reusará desde plataforma
- * sobre el dueño: no buscan al usuario ni aplican la jerarquía de roles (eso es
+ * que usa el dueño sobre sus empleados (B7) y la plataforma sobre el dueño (D16): no buscan al usuario ni aplican la jerarquía de roles (eso es
  * del llamador, que sabe de qué negocio es), reciben el `actor` y lo dejan en
  * la bitácora.
  *
@@ -31,9 +36,10 @@ export class UsuarioClaveService {
    * No devuelve ni registra la clave.
    */
   async restablecer(
-    objetivo: Pick<Usuario, 'idUsuario'>,
+    objetivo: ObjetivoDeClave,
     claveTemporal: string,
     actor: ActorGestion,
+    motivo?: string,
   ): Promise<void> {
     const error = errorDeClave(claveTemporal);
     if (error) throw new BadRequestException(error);
@@ -51,10 +57,12 @@ export class UsuarioClaveService {
       })
       .where('id_usuario = :id', { id: objetivo.idUsuario })
       .execute();
-    await this.bitacora.registrar(EVENTOS_BITACORA.CLAVE_RESTABLECIDA, {
-      idUsuarioObjetivo: objetivo.idUsuario,
-      actor: actor.tipo,
-    });
+    await this.registrar(
+      EVENTOS_BITACORA.CLAVE_RESTABLECIDA,
+      objetivo,
+      actor,
+      motivo,
+    );
   }
 
   /**
@@ -62,8 +70,9 @@ export class UsuarioClaveService {
    * (decisión 87): el bloqueo frena el próximo login, no corta sesiones.
    */
   async desbloquear(
-    objetivo: Pick<Usuario, 'idUsuario'>,
+    objetivo: ObjetivoDeClave,
     actor: ActorGestion,
+    motivo?: string,
   ): Promise<void> {
     await this.usuarios
       .createQueryBuilder()
@@ -75,9 +84,43 @@ export class UsuarioClaveService {
       })
       .where('id_usuario = :id', { id: objetivo.idUsuario })
       .execute();
-    await this.bitacora.registrar(EVENTOS_BITACORA.USUARIO_DESBLOQUEADO, {
+    await this.registrar(
+      EVENTOS_BITACORA.USUARIO_DESBLOQUEADO,
+      objetivo,
+      actor,
+      motivo,
+    );
+  }
+
+  /**
+   * Con un actor del negocio, el evento va a la bitácora del negocio de la sesión; con la
+   * plataforma (D16) la sesión no tiene negocio, así que va a la del **negocio del objetivo**
+   * (la que ve el dueño), con el admin como autor.
+   */
+  private async registrar(
+    evento: EventoBitacora,
+    objetivo: ObjetivoDeClave,
+    actor: ActorGestion,
+    motivo?: string,
+  ): Promise<void> {
+    const detalle = {
       idUsuarioObjetivo: objetivo.idUsuario,
       actor: actor.tipo,
-    });
+      ...(motivo === undefined ? {} : { motivo }),
+    };
+    if (actor.tipo === 'PLATAFORMA') {
+      if (objetivo.idNegocio === null || objetivo.idNegocio === undefined) {
+        throw new BadRequestException(
+          'El usuario objetivo de la plataforma debe ser de un negocio.',
+        );
+      }
+      await this.bitacora.registrarEnNegocio(
+        objetivo.idNegocio,
+        evento,
+        detalle,
+      );
+      return;
+    }
+    await this.bitacora.registrar(evento, detalle);
   }
 }

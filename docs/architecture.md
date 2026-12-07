@@ -132,7 +132,7 @@ tarea que lo instala.
   Tras `seed:admin`, el admin entra y enrola **inmediatamente**; la bitácora registra
   `CONFIGURAR_2FA` y `ACTIVACION_2FA` con la IP para poder revisarlo.
 - **Pendiente para el despliegue: restablecer la 2FA del admin a mano** (decisión 97; D16 lo hace
-  por API para el dueño). Si el admin pierde el teléfono y los códigos de respaldo, en una sola
+  por API solo para el dueño: al admin no lo restablece nadie). Si el admin pierde el teléfono y los códigos de respaldo, en una sola
   transacción sobre su fila: `totp_activo = false`, `totp_secreto = NULL`,
   `totp_ultimo_paso = NULL`, borrar sus filas de `usuario_codigo_respaldo`,
   `version_sesion = version_sesion + 1` (cierra sus sesiones) y una fila en `bitacora`
@@ -1438,6 +1438,31 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     `/cambiar-contrasena` y `/acceso-denegado` las registra F4 en `app.routes.ts` (`core/constants/rutas.ts`):
     `/login` con `redirectGuard`; el resto cuelga de `LayoutComponent` (`authGuard`,
     `debeCambiarClaveGuard`) con el comodín «Página no encontrada» (decisiones 148 a 153).
+- **Admin de plataforma** (D16, decisiones 229 a 236; spec §4.1, §4.2 y §2). `AdminPlataformaModule`
+  (`plataforma/admin/`) es un módulo propio que **no importa ningún módulo comercial** (un unit lee sus
+  `import`); el admin no ve datos comerciales. Rutas bajo `/api/plataforma`, todas con `@RequierePermiso`
+  (módulos `negocios` y `bitacora_plataforma`, solo del rol de plataforma):
+  - `GET /negocios` (`negocios.ver`; filtros `estado`, `q` por nombre o NIT, `pagina`, `tamano`) y
+    `GET /negocios/:id`: solo datos de **cuenta** (nombre, NIT, `estado`, `fechaRegistro`, `fechaInicio`,
+    `metodoValuacion`, `regimen` vigente, `usuariosActivos` y el `dueno` con `activo`, `bloqueado` y
+    `dosFactores`); ningún contador ni monto comercial.
+  - `POST /negocios/:id/suspender` `{ motivo }` (obligatorio) y `POST …/activar` `{ motivo? }`
+    (`negocios.editar`, 200; 409 si ya está en ese estado). Cambian `negocio.estado`: el guard JWT relee el
+    negocio en cada request (los tokens abiertos dan 401) y el login responde el mismo 401 genérico.
+  - `POST /negocios/:id/dueno/restablecer-clave` `{ codigo, motivo? }` → `{ claveTemporal }`, **una sola vez**,
+    con `Cache-Control: no-store`: la genera el sistema (12 hex) y nunca va a la bitácora, a la actividad ni a
+    un log; el dueño debe cambiarla al entrar y sus sesiones mueren. `POST …/dueno/desbloquear` `{ motivo? }`
+    (no corta sesiones). `POST …/dueno/restablecer-2fa` `{ codigo, motivo }` (decisión 97: `totp_activo = false`,
+    sin secreto ni códigos, `version_sesion + 1`; 409 sin 2FA activa). Las dos con `codigo` piden el **código
+    2FA actual del admin** (A1): un fallo da 400, suma al bloqueo del admin y deja `VERIFICACION_2FA_FALLIDA`.
+  - `GET /bitacora` (`bitacora_plataforma.ver`; filtros `evento`, `idNegocio`, `desde`, `hasta`): las filas con
+    `id_negocio` nulo **y** las acciones del admin (lista cerrada `EVENTOS_DE_ADMIN` con autor de plataforma);
+    nunca eventos comerciales ni `user_agent`.
+  - **Dónde queda el evento**: en la bitácora **del negocio** del dueño, con el admin como autor
+    (`BitacoraService.registrarEnNegocio`, que lanza 403 con un negocio en el contexto). Eventos nuevos:
+    `NEGOCIO_SUSPENDIDO`, `NEGOCIO_ACTIVADO` y `RESTABLECIMIENTO_2FA`; también `CLAVE_RESTABLECIDA` y
+    `USUARIO_DESBLOQUEADO` con `detalle.actor = 'PLATAFORMA'`. El restablecimiento manual de §2 queda solo
+    para el **admin** (nadie más puede restablecerle la 2FA).
 - **IP del cliente** (bitácora): `request.ip`. Solo con `TRUST_PROXY` configurado (detrás de un
   proxy confiable) se habilita `trust proxy` y se leen `x-forwarded-for` / `x-real-ip`.
 - `POST /api/registro` (público) crea en **una sola transacción**: el negocio (con `fecha_inicio`,

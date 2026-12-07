@@ -433,3 +433,21 @@ Swagger: `http://localhost:3000/api/docs`. Salud: `GET /api/salud`.
 - E2E: `test/dashboard.e2e-spec.ts`. Para cambiar de régimen en el escenario: `POST /api/negocio/regimen` con el mes
   abierto y **antes** de registrar documentos de ese mes. Una sola transacción por petición se prueba con un `spyOn` a
   `DataSource.transaction`. El nombre de una línea de prueba no puede ser `Línea <id>` (lo usa `prepararNegocioNucleo`).
+
+## Admin de plataforma (D16)
+- Contrato: `architecture.md` §11 «Admin de plataforma» (decisiones 229 a 236). `AdminPlataformaModule` vive en
+  `plataforma/admin/` y **no importa ningún módulo comercial** (compras, ventas, inventario, contabilidad, cierre,
+  análisis, catálogo, gastos) ni llama a `delMes`: `admin-importaciones.spec.ts` lo comprueba leyendo los `import`.
+  Un servicio nuevo de ahí que necesite algo comercial rompe ese unit, y es la señal de que no va en plataforma.
+- El autor sale de `@ActorPlataforma()` (falla si la sesión es de un negocio); el negocio, del `:id` de la ruta, y el
+  dueño se busca en el servidor. Ningún DTO lleva `idNegocio` ni `idUsuario`.
+- **Bitácora**: una acción del admin sobre un negocio va a `BitacoraService.registrarEnNegocio` (autor del contexto,
+  negocio de la fila leída), que lanza 403 con un negocio en el contexto. `UsuarioClaveService` la usa solo con actor
+  `PLATAFORMA`. `AdminBitacoraService` muestra `id_negocio` nulo **o** (evento de `EVENTOS_DE_ADMIN` **y** autor con
+  `id_negocio` nulo); un evento nuevo del admin se suma a esa lista, nunca se filtra solo por autor.
+- La clave temporal del dueño se genera en el servicio, sale solo en la respuesta (`Cache-Control: no-store`) y no entra
+  a ninguna bitácora. `restablecer-clave` y `restablecer-2fa` piden el código 2FA del admin
+  (`ReautenticacionAdminService`): TOTP con antirreúso, así que en un e2e el código se renueva con
+  `UPDATE usuario SET totp_ultimo_paso = NULL` antes de generarlo (helper `codigoAdmin`).
+- E2E: `test/admin-plataforma.e2e-spec.ts`. La bitácora de los negocios de prueba trae `LOGIN_OK` de cada login:
+  los helpers de eventos lo excluyen.

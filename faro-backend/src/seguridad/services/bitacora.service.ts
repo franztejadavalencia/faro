@@ -54,6 +54,29 @@ export class BitacoraService {
   }
 
   /**
+   * Evento de la **plataforma sobre un negocio** (D16): el autor es el admin de la sesión (del
+   * contexto) y el negocio es el afectado, que llega siempre de una fila leída en el servidor por
+   * el `:id` de la ruta, nunca del body. Solo sirve en una sesión de plataforma: con un negocio
+   * en el contexto lanza, para que una sesión de negocio no escriba en otro.
+   */
+  async registrarEnNegocio(
+    idNegocio: number,
+    evento: EventoBitacora,
+    detalle: Record<string, unknown> | null = null,
+  ): Promise<void> {
+    const contexto = this.contexto.obtenerContexto();
+    if (contexto?.idNegocio !== null && contexto?.idNegocio !== undefined) {
+      throw new ForbiddenException(
+        'Solo una sesión de plataforma registra un evento en otro negocio.',
+      );
+    }
+    await this.insertar(evento, detalle, {
+      idUsuario: contexto?.idUsuario ?? null,
+      idNegocio,
+    });
+  }
+
+  /**
    * Evento **antes** de que haya sesión (login; en B5, la verificación 2FA), cuando
    * el contexto todavía no tiene usuario. Solo lo llaman `AuthService` y la 2FA.
    * `actor` sale **siempre** de la fila de `usuario` leída en el servidor, nunca

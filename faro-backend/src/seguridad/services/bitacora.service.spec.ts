@@ -28,6 +28,37 @@ const contextoHttp = {
 };
 
 describe('BitacoraService', () => {
+  it('registrarEnNegocio: el autor es el admin del contexto y el negocio, el afectado (D16)', async () => {
+    const { save, contexto, servicio } = armar();
+    await contexto.ejecutarConContexto(
+      { ...contextoHttp, idUsuario: 1, idNegocio: null },
+      () =>
+        servicio.registrarEnNegocio(9, EVENTOS_BITACORA.NEGOCIO_SUSPENDIDO, {
+          actor: 'PLATAFORMA',
+        }),
+    );
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        evento: 'NEGOCIO_SUSPENDIDO',
+        idUsuario: 1,
+        idNegocio: 9,
+        detalle: { actor: 'PLATAFORMA' },
+      }),
+    );
+  });
+
+  it('registrarEnNegocio lanza con el negocio del contexto presente: solo sirve en una sesión de plataforma (A3)', async () => {
+    const { save, contexto, servicio } = armar();
+    await expect(
+      contexto.ejecutarConContexto(
+        { ...contextoHttp, idUsuario: 3, idNegocio: 7 },
+        () =>
+          servicio.registrarEnNegocio(8, EVENTOS_BITACORA.NEGOCIO_SUSPENDIDO),
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('registrar toma usuario, negocio, ip, user agent, url, método y Nº de solicitud del contexto', async () => {
     const { save, contexto, servicio } = armar();
     await contexto.ejecutarConContexto(

@@ -187,7 +187,7 @@ describe('Cuenta2faService.desactivar', () => {
     const { servicio, enSesion, segundo, intentos, bitacora } =
       armar(usuario());
     const sesion = await enSesion(() => servicio.desactivar(reauth));
-    expect(segundo.desactivar).toHaveBeenCalledWith(3);
+    expect(segundo.desactivar).toHaveBeenCalledWith(3, 3);
     expect(sesion).toEqual({ estado: 'OK', token: 'jwt-v5' });
     expect(intentos.reiniciar).toHaveBeenCalled();
     expect(bitacora.registrar).toHaveBeenCalledWith('DESACTIVACION_2FA', {
