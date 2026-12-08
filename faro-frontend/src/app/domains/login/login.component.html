@@ -71,6 +71,11 @@
               {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
             </button>
           </form>
+
+          <p class="login-registro">
+            ¿No tiene cuenta?
+            <a [routerLink]="rutaRegistro">Crear una cuenta</a>
+          </p>
         }
       }
     </mat-card-content>

@@ -1,6 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+  Router,
+} from '@angular/router';
 import { NEVER, of, throwError } from 'rxjs';
 
 import { provideSinAnimaciones } from '../../../testing/sin-animaciones';
@@ -19,12 +24,11 @@ describe('LoginComponent', () => {
   let aviso: jasmine.SpyObj<AvisoService>;
   let debeCambiarClave: ReturnType<typeof signal<boolean>>;
 
-  function crear(volverA: string | null = null) {
+  function crear(volverA: string | null = null, usuario: string | null = null) {
     login = jasmine.createSpy('login');
     cerrarSesion = jasmine.createSpy('cerrarSesion');
     configurar2fa = jasmine.createSpy('configurar2fa').and.returnValue(NEVER);
     verificar2fa = jasmine.createSpy('verificar2fa');
-    navigateByUrl = jasmine.createSpy('navigateByUrl').and.resolveTo(true);
     debeCambiarClave = signal(false);
     aviso = jasmine.createSpyObj('AvisoService', [
       'exito',
@@ -41,17 +45,24 @@ describe('LoginComponent', () => {
         },
         { provide: SessionService, useValue: { debeCambiarClave } },
         { provide: AvisoService, useValue: aviso },
-        { provide: Router, useValue: { navigateByUrl } },
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              queryParamMap: convertToParamMap(volverA ? { volverA } : {}),
+              queryParamMap: convertToParamMap({
+                ...(volverA ? { volverA } : {}),
+                ...(usuario ? { usuario } : {}),
+              }),
             },
           },
         },
       ],
     });
+    navigateByUrl = spyOn(
+      TestBed.inject(Router),
+      'navigateByUrl',
+    ).and.resolveTo(true);
     const fixture = TestBed.createComponent(LoginComponent);
     fixture.detectChanges();
     return fixture;
@@ -73,6 +84,23 @@ describe('LoginComponent', () => {
     );
     await fixture.whenStable();
   }
+
+  it('trae el correo precargado tras un registro cuyo login automático falló, y la clave vacía', () => {
+    const fixture = crear(null, 'ana@correo.com');
+    const campos = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'input',
+    );
+    expect((campos[0] as HTMLInputElement).value).toBe('ana@correo.com');
+    expect((campos[1] as HTMLInputElement).value).toBe('');
+  });
+
+  it('ofrece crear una cuenta (enlace a /registro)', () => {
+    const fixture = crear();
+    const enlace = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[href="/registro"]',
+    );
+    expect(enlace?.textContent).toContain('Crear una cuenta');
+  });
 
   it('con campos vacíos no llama a la API y avisa', async () => {
     const fixture = crear();

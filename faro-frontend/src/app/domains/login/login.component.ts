@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -39,6 +39,7 @@ export type PasoLogin = 'clave' | 'configurar' | 'verificar';
     MatIconModule,
     MatInputModule,
     ReactiveFormsModule,
+    RouterLink,
     Verificar2faComponent,
   ],
   templateUrl: './login.component.html',
@@ -53,10 +54,15 @@ export class LoginComponent {
   private readonly session = inject(SessionService);
 
   protected readonly paso = signal<PasoLogin>('clave');
+  protected readonly rutaRegistro = RUTAS.REGISTRO;
   protected readonly ocultarClave = signal(true);
   protected readonly enviando = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    usuario: ['', [Validators.required]],
+    // Tras un registro cuyo login automático falló llega `?usuario=<correo>` (A1 de V1): solo el correo, nunca la clave.
+    usuario: [
+      this.route.snapshot.queryParamMap.get('usuario') ?? '',
+      [Validators.required],
+    ],
     clave: ['', [Validators.required]],
   });
 

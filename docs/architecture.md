@@ -1463,6 +1463,12 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     generar códigos nuevos (diálogo de reautenticación con contraseña y código). `activar` y `desactivar` **guardan la sesión nueva antes de
     emitir** (suben `version_sesion`); la entrada «Seguridad de la cuenta» del menú de cuenta sale solo con el rol `Dueño` (`core/constants/roles.ts`), y
     por URL el 403 del backend se explica en la pantalla.
+  - **Registro autoservicio** (V1a, decisiones 260 a 262; `/registro`, público, con `redirectGuard`): `domains/registro/` con `RegistroService` y un
+    `mat-stepper` lineal (vertical en celular): su negocio (nombre, NIT opcional, valuación y régimen, este último con sus tasas del catálogo
+    del sistema, no del frontend), cuándo empieza (selector de **13 meses** calculados con el día de hoy en La Paz), su cuenta (el correo es el usuario;
+    contraseña de 8 caracteres y 72 bytes con confirmación) y un resumen. `POST /api/registro` responde 201 **sin sesión**: el frontend abre la sesión
+    con `POST /auth/login` y las mismas credenciales, una sola vez; si eso falla **no reintenta el registro** (daría el 409 genérico) y lleva a
+    `/login?usuario=<correo>`. La clave nunca va a la URL, a los avisos, a `console` ni al almacenamiento.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,
@@ -1521,7 +1527,8 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     `tasaIva`, `tasaIt` como string de 4 decimales y `fechaDesde`), el vigente hoy según `Reloj`.
   - `PATCH /api/negocio` (`negocio.editar`): solo `nombre`, `nit` (5 a 20 dígitos o `null`) y
     `criterioProrrateo`; enviar `metodoValuacion` o `fechaInicio` da 400 (son fijos).
-  - `GET /api/regimenes-tributarios` (`@SoloAutenticado()`): el catálogo, con las mismas tasas.
+  - `GET /api/regimenes-tributarios` (**público** desde V1a, decisión 260): el catálogo, con las mismas tasas; el formulario de registro
+    lo lee antes de tener sesión.
   - **Cambio de régimen** (D2, decisión 161): `POST /api/negocio/regimen` (`negocio.editar`) con
     `{ regimen, fechaDesde }` y `GET /api/negocio/regimenes` (`negocio.ver`, historial del más reciente al
     primero). `fechaDesde` es el día 1 de un mes **abierto**, sin pasar del mes actual, posterior al último

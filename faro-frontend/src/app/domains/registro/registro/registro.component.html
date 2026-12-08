@@ -1,0 +1,291 @@
+<main class="registro">
+  <mat-card class="registro-tarjeta" appearance="outlined">
+    <mat-card-content>
+      <h1 class="registro-marca"><app-marca /></h1>
+      <p class="registro-lema">Cree su negocio</p>
+
+      <mat-stepper
+        linear
+        [orientation]="celular() ? 'vertical' : 'horizontal'"
+        class="registro-pasos"
+      >
+        <mat-step [stepControl]="formNegocio" label="Su negocio">
+          <form class="flex flex-col" [formGroup]="formNegocio">
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre del negocio</mat-label>
+              <input
+                matInput
+                formControlName="nombre"
+                autocomplete="organization"
+              />
+              @if (formNegocio.controls.nombre.hasError('required')) {
+                <mat-error>Ingrese el nombre de su negocio</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>NIT (opcional)</mat-label>
+              <input
+                matInput
+                formControlName="nit"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+              <mat-hint>De 5 a 20 dígitos, sin guiones ni letras</mat-hint>
+              @if (formNegocio.controls.nit.hasError('pattern')) {
+                <mat-error>El NIT son solo dígitos, de 5 a 20</mat-error>
+              }
+            </mat-form-field>
+
+            <fieldset class="registro-grupo">
+              <legend>¿Cómo valora su inventario?</legend>
+              <p class="registro-aviso">
+                <mat-icon>lock</mat-icon>
+                No se puede cambiar después.
+              </p>
+              <mat-radio-group
+                formControlName="metodoValuacion"
+                class="registro-opciones"
+              >
+                @for (v of valuaciones; track v.codigo) {
+                  <mat-radio-button [value]="v.codigo">
+                    <span class="registro-opcion-nombre">{{ v.nombre }}</span>
+                    <span class="registro-opcion-texto">{{
+                      v.descripcion
+                    }}</span>
+                  </mat-radio-button>
+                }
+              </mat-radio-group>
+              @if (
+                formNegocio.controls.metodoValuacion.touched &&
+                formNegocio.controls.metodoValuacion.invalid
+              ) {
+                <p class="registro-error" role="alert">
+                  Elija cómo valora su inventario
+                </p>
+              }
+            </fieldset>
+
+            <fieldset class="registro-grupo">
+              <legend>Régimen tributario con el que empieza</legend>
+              @if (cargandoRegimenes()) {
+                <p class="registro-opcion-texto">Cargando…</p>
+              } @else {
+                <mat-radio-group
+                  formControlName="regimen"
+                  class="registro-opciones"
+                >
+                  @for (r of regimenes(); track r.codigo) {
+                    <mat-radio-button [value]="r.codigo">
+                      <span class="registro-opcion-nombre">{{ r.nombre }}</span>
+                      <span class="registro-opcion-texto">
+                        @if (r.factura) {
+                          Con factura. IVA {{ tasa(r.tasaIva) }} e IT
+                          {{ tasa(r.tasaIt) }}.
+                        } @else {
+                          Sin factura: el impuesto fijo se registra como un
+                          gasto.
+                        }
+                      </span>
+                    </mat-radio-button>
+                  }
+                </mat-radio-group>
+              }
+              <p class="registro-opcion-texto">
+                Podrá cambiarlo después, desde el primer día de un mes.
+              </p>
+              @if (
+                formNegocio.controls.regimen.touched &&
+                formNegocio.controls.regimen.invalid
+              ) {
+                <p class="registro-error" role="alert">Elija un régimen</p>
+              }
+            </fieldset>
+
+            <div class="registro-botones">
+              <button mat-flat-button type="button" matStepperNext>
+                Siguiente
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <mat-step [stepControl]="formInicio" label="Cuándo empieza">
+          <form class="flex flex-col" [formGroup]="formInicio">
+            <mat-form-field appearance="outline">
+              <mat-label>Mes de inicio</mat-label>
+              <mat-select formControlName="fechaInicio">
+                @for (m of meses; track m.valor) {
+                  <mat-option [value]="m.valor">{{ m.etiqueta }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint
+                >Hasta 12 meses atrás, para cargar lo que ya vivió su
+                negocio</mat-hint
+              >
+            </mat-form-field>
+            <p class="registro-aviso">
+              <mat-icon>lock</mat-icon>
+              No se puede cambiar después. Su régimen inicial y su inventario
+              inicial llevarán esta fecha.
+            </p>
+            <div class="registro-botones">
+              <button mat-button type="button" matStepperPrevious>Atrás</button>
+              <button mat-flat-button type="button" matStepperNext>
+                Siguiente
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <mat-step [stepControl]="formCuenta" label="Su cuenta">
+          <form class="flex flex-col" [formGroup]="formCuenta">
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre</mat-label>
+              <input
+                matInput
+                formControlName="nombre"
+                autocomplete="given-name"
+              />
+              @if (formCuenta.controls.nombre.hasError('required')) {
+                <mat-error>Ingrese su nombre</mat-error>
+              }
+            </mat-form-field>
+            <div class="registro-fila">
+              <mat-form-field appearance="outline">
+                <mat-label>Apellido paterno (opcional)</mat-label>
+                <input
+                  matInput
+                  formControlName="paterno"
+                  autocomplete="family-name"
+                />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Apellido materno (opcional)</mat-label>
+                <input matInput formControlName="materno" autocomplete="off" />
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="outline">
+              <mat-label>Correo</mat-label>
+              <input
+                matInput
+                type="email"
+                formControlName="correo"
+                autocomplete="email"
+              />
+              <mat-hint>Será su usuario para entrar</mat-hint>
+              @if (formCuenta.controls.correo.hasError('required')) {
+                <mat-error>Ingrese su correo</mat-error>
+              } @else if (formCuenta.controls.correo.hasError('email')) {
+                <mat-error>Ingrese un correo válido</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Contraseña</mat-label>
+              <input
+                matInput
+                formControlName="clave"
+                autocomplete="new-password"
+                [type]="ocultarClave() ? 'password' : 'text'"
+              />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                [attr.aria-label]="
+                  ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'
+                "
+                (click)="ocultarClave.set(!ocultarClave())"
+              >
+                <mat-icon>{{
+                  ocultarClave() ? 'visibility_off' : 'visibility'
+                }}</mat-icon>
+              </button>
+              <mat-hint>Mínimo 8 caracteres</mat-hint>
+              @if (formCuenta.controls.clave.hasError('required')) {
+                <mat-error>Ingrese una contraseña</mat-error>
+              } @else if (
+                formCuenta.controls.clave.getError('clave');
+                as mensaje
+              ) {
+                <mat-error>{{ mensaje }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Repita la contraseña</mat-label>
+              <input
+                matInput
+                formControlName="confirmacion"
+                autocomplete="new-password"
+                [type]="ocultarClave() ? 'password' : 'text'"
+              />
+              @if (formCuenta.controls.confirmacion.hasError('required')) {
+                <mat-error>Repita la contraseña</mat-error>
+              }
+            </mat-form-field>
+            @if (
+              formCuenta.hasError('clavesNoCoinciden') &&
+              formCuenta.controls.confirmacion.dirty
+            ) {
+              <p class="registro-error" role="alert">
+                Las contraseñas no coinciden.
+              </p>
+            }
+            <div class="registro-botones">
+              <button mat-button type="button" matStepperPrevious>Atrás</button>
+              <button mat-flat-button type="button" matStepperNext>
+                Siguiente
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <mat-step label="Resumen">
+          <dl class="registro-resumen">
+            <dt>Negocio</dt>
+            <dd>{{ formNegocio.controls.nombre.value }}</dd>
+            @if (formNegocio.controls.nit.value) {
+              <dt>NIT</dt>
+              <dd class="cifra">{{ formNegocio.controls.nit.value }}</dd>
+            }
+            <dt>Valuación</dt>
+            <dd>{{ valuacionElegida()?.nombre }}</dd>
+            <dt>Régimen</dt>
+            <dd>{{ regimenElegido()?.nombre }}</dd>
+            <dt>Empieza en</dt>
+            <dd>{{ mesElegido()?.etiqueta }}</dd>
+            <dt>Usuario</dt>
+            <dd>{{ correoNormalizado() }}</dd>
+          </dl>
+          <p class="registro-aviso">
+            <mat-icon>lock</mat-icon>
+            La valuación y el mes de inicio no se podrán cambiar.
+          </p>
+          <div class="registro-botones">
+            <button
+              mat-button
+              type="button"
+              matStepperPrevious
+              [disabled]="enviando()"
+            >
+              Atrás
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="enviando()"
+              (click)="crear()"
+            >
+              {{ enviando() ? 'Creando…' : 'Crear mi negocio' }}
+            </button>
+          </div>
+        </mat-step>
+      </mat-stepper>
+
+      <p class="registro-pie">
+        ¿Ya tiene cuenta?
+        <a [routerLink]="rutaLogin">Ingresar</a>
+      </p>
+    </mat-card-content>
+  </mat-card>
+</main>

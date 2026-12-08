@@ -1,0 +1,119 @@
+@use '../../../../styles/pantalla';
+
+.registro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.registro-tarjeta {
+  width: 100%;
+  max-width: 640px;
+  padding: 16px;
+
+  @include pantalla.celular {
+    padding: 8px;
+  }
+}
+
+.registro-marca {
+  margin: 8px 0 0;
+  font-size: 2.5rem;
+  text-align: center;
+}
+
+.registro-lema {
+  margin: 8px 0 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.registro-grupo {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+}
+
+.registro-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.registro-opcion-nombre {
+  display: block;
+  font-weight: 600;
+}
+
+.registro-opcion-texto {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: normal;
+}
+
+.registro-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.registro-error {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: var(--faro-perdida);
+}
+
+.registro-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+
+  @include pantalla.celular {
+    grid-template-columns: 1fr;
+  }
+}
+
+.registro-botones {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.registro-resumen {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.registro-pie {
+  margin: 16px 0 0;
+  text-align: center;
+}

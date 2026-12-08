@@ -20,6 +20,14 @@ export const routes: Routes = [
       import('./domains/login/login.component').then((m) => m.LoginComponent),
   },
   {
+    path: 'registro',
+    canActivate: [redirectGuard],
+    loadComponent: () =>
+      import('./domains/registro/registro/registro.component').then(
+        (m) => m.RegistroComponent,
+      ),
+  },
+  {
     path: '',
     canActivate: [authGuard, debeCambiarClaveGuard],
     canActivateChild: [debeCambiarClaveGuard],

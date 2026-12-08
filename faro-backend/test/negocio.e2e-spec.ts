@@ -195,7 +195,7 @@ describe('Negocio (e2e)', () => {
       .expect(403);
   });
 
-  it('GET /api/regimenes-tributarios devuelve el catálogo a cualquier sesión', async () => {
+  it('GET /api/regimenes-tributarios devuelve el catálogo con sesión', async () => {
     const res = await http()
       .get('/api/regimenes-tributarios')
       .set(en(tokenEmpleadoA))
@@ -218,7 +218,22 @@ describe('Negocio (e2e)', () => {
     ]);
   });
 
-  it('sin sesión → 401', async () => {
-    await http().get('/api/regimenes-tributarios').expect(401);
+  it('GET /api/regimenes-tributarios es público: sin token responde 200 y la misma forma (V1a)', async () => {
+    const conSesion = await http()
+      .get('/api/regimenes-tributarios')
+      .set(en(tokenEmpleadoA))
+      .expect(200);
+    const sinSesion = await http()
+      .get('/api/regimenes-tributarios')
+      .expect(200);
+    expect(sinSesion.body).toEqual(conSesion.body);
+    expect(sinSesion.body).toHaveLength(2);
+  });
+
+  it('un token inválido tampoco bloquea el catálogo público', async () => {
+    await http()
+      .get('/api/regimenes-tributarios')
+      .set('Authorization', 'Bearer basura')
+      .expect(200);
   });
 });
