@@ -1,0 +1,87 @@
+.bitacora {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.bitacora-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.bitacora-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+}
+
+.filtro {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.filtro-fecha {
+  flex: 0 1 170px;
+}
+
+.bitacora-botones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+}
+
+.bitacora-error {
+  margin: 0 0 12px;
+  color: var(--faro-perdida);
+}
+
+.bitacora-tabla {
+  overflow-x: auto;
+}
+
+.bitacora-col-detalle {
+  width: 56px;
+  text-align: right;
+}
+
+.bitacora-celda-detalle {
+  padding: 0;
+  border-bottom-width: 0;
+}
+
+.bitacora-fila-detalle {
+  height: 0;
+}
+
+.bitacora-detalle {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 8px 16px 16px;
+  background: var(--mat-sys-surface-container-low);
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bitacora-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

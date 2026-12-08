@@ -187,6 +187,7 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `domains/login/{configurar-2fa,verificar-2fa}`, `shared/components/{qr-enrolamiento,codigos-respaldo}` | ✗ | SIAP-Dev no tiene 2FA: pantallas nuevas de FARO (contrato de `architecture.md` §11). Hecho en F5 | F5 |
 | `domains/usuario/**` (incl. `cambiar-contrasena`) | ~ | Persona de FARO con buscador (no `@institucion`, sin unidad organizacional); clave temporal; restablecer clave; sin notiflix | **F6a hecha** (usuarios, alta con buscador de persona y clave temporal con «Generar»); `cambiar-contrasena`: F4, como página, no diálogo |
 | `domains/permiso/components/permiso-rol-usuario/` | R | Matriz módulos × opciones con casillas (`mat-table`); el rol Dueño se muestra de solo lectura (decisiones 44 y 45) | **F6b hecha** (`domains/permiso/matriz-permisos`) |
+| `domains/permiso/models/bitacora-actividad*.ts`, `services/bitacora-actividad.service.ts` | ~ | La bitácora de eventos de FARO (`GET /bitacora`) es nueva: `domains/bitacora/` (**F6c hecha**); la de actividad (B9) queda como pestaña posterior | F6c |
 | `domains/permiso/components/rol-usuario/` | ~ | Roles del negocio; sin notiflix | **F6b hecha** (`domains/permiso/roles`, `rol-form`) |
 | `domains/permiso/components/modulo-sistema/`, `opcion-modulo-sistema/` | ✗ | Módulos y opciones cambian por migración (decisión 45) | — |
 

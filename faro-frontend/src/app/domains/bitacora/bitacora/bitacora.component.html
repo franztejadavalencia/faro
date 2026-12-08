@@ -1,0 +1,162 @@
+<section class="bitacora">
+  <h1 class="bitacora-titulo">Bitácora</h1>
+
+  <form class="bitacora-filtros" [formGroup]="form" (ngSubmit)="buscar()">
+    <app-combobox
+      class="filtro"
+      formControlName="idUsuario"
+      label="Usuario"
+      appearance="outline"
+      [options]="opcionesUsuario()"
+      [displayWith]="nombreUsuario"
+      [valueWith]="idUsuario"
+      [subtextWith]="loginUsuario"
+    />
+    <app-combobox
+      class="filtro"
+      formControlName="evento"
+      label="Evento"
+      appearance="outline"
+      [options]="opcionesEvento()"
+      [displayWith]="nombreEvento"
+      [valueWith]="codigoEvento"
+    />
+    <mat-form-field appearance="outline" class="filtro-fecha">
+      <mat-label>Desde</mat-label>
+      <input matInput [matDatepicker]="desde" formControlName="desde" />
+      <mat-datepicker-toggle matIconSuffix [for]="desde" />
+      <mat-datepicker #desde />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="filtro-fecha">
+      <mat-label>Hasta</mat-label>
+      <input matInput [matDatepicker]="hasta" formControlName="hasta" />
+      <mat-datepicker-toggle matIconSuffix [for]="hasta" />
+      <mat-datepicker #hasta />
+    </mat-form-field>
+    <div class="bitacora-botones">
+      <button mat-flat-button type="submit" [disabled]="cargando()">
+        <mat-icon>search</mat-icon>
+        Buscar
+      </button>
+      @if (hayFiltros()) {
+        <button mat-button type="button" (click)="limpiar()">
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (fechasInvalidas()) {
+    <p class="bitacora-error" role="alert">
+      «Desde» no puede ser posterior a «Hasta».
+    </p>
+  }
+
+  <div class="bitacora-tabla">
+    <table
+      mat-table
+      multiTemplateDataRows
+      [dataSource]="registros()"
+      aria-label="Eventos del negocio"
+    >
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+        <td mat-cell *matCellDef="let r" class="cifra">
+          {{ r.fecha | formatoFecha: 'dd/MM/yyyy HH:mm:ss' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="usuario">
+        <th mat-header-cell *matHeaderCellDef>Usuario</th>
+        <td mat-cell *matCellDef="let r">{{ r.usuario?.nombre ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="evento">
+        <th mat-header-cell *matHeaderCellDef>Evento</th>
+        <td mat-cell *matCellDef="let r">{{ etiqueta(r.evento) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="ip">
+        <th mat-header-cell *matHeaderCellDef>IP</th>
+        <td mat-cell *matCellDef="let r" class="cifra">{{ r.ip ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="detalle">
+        <th mat-header-cell *matHeaderCellDef>
+          <span class="visually-hidden">Detalle</span>
+        </th>
+        <td mat-cell *matCellDef="let r" class="bitacora-col-detalle">
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-expanded]="expandido() === r.id"
+            [attr.aria-label]="
+              expandido() === r.id ? 'Ocultar el detalle' : 'Ver el detalle'
+            "
+            (click)="alternarDetalle(r)"
+          >
+            <mat-icon>{{
+              expandido() === r.id ? 'expand_less' : 'expand_more'
+            }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="expandido">
+        <td
+          mat-cell
+          *matCellDef="let r"
+          [attr.colspan]="columnas.length"
+          class="bitacora-celda-detalle"
+        >
+          @if (expandido() === r.id) {
+            <dl class="bitacora-detalle">
+              <dt>Evento</dt>
+              <dd class="cifra">{{ r.evento }}</dd>
+              @if (r.metodo || r.url) {
+                <dt>Pedido</dt>
+                <dd class="cifra">{{ r.metodo ?? '' }} {{ r.url ?? '' }}</dd>
+              }
+              @for (par of pares(r.detalle); track par.clave) {
+                <dt>{{ par.clave }}</dt>
+                <dd>{{ par.valor }}</dd>
+              }
+              @if (!r.detalle) {
+                <dt>Detalle</dt>
+                <dd>Sin datos adicionales</dd>
+              }
+            </dl>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr
+        mat-row
+        *matRowDef="let fila; columns: columnas"
+        class="bitacora-fila"
+      ></tr>
+      <tr
+        mat-row
+        *matRowDef="let fila; columns: ['expandido']"
+        class="bitacora-fila-detalle"
+      ></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="bitacora-vacio" [attr.colspan]="columnas.length">
+          {{ cargando() ? 'Cargando…' : 'No hay eventos para esos filtros.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamano"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Páginas de la bitácora"
+    (page)="cambiarPagina($event)"
+  />
+</section>

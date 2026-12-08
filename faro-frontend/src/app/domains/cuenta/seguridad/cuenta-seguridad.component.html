@@ -1,0 +1,145 @@
+<section class="cuenta">
+  <h1 class="cuenta-titulo">Seguridad de la cuenta</h1>
+
+  @if (cargando()) {
+    <p class="cuenta-nota">Cargando…</p>
+  } @else if (soloDueno()) {
+    <p class="cuenta-aviso" role="alert">
+      <mat-icon>lock</mat-icon>
+      {{ textoSoloDueno }}
+    </p>
+  } @else {
+    @switch (vista()) {
+      @case ('clave') {
+        <h2 class="cuenta-subtitulo">Activar la verificación en dos pasos</h2>
+        <p class="cuenta-advertencia">
+          Al activarla se cerrarán las sesiones de esta cuenta en otros
+          dispositivos. Por seguridad, confirme su contraseña.
+        </p>
+        <form
+          class="flex flex-col"
+          [formGroup]="formClave"
+          (ngSubmit)="pedirQr()"
+        >
+          <mat-form-field appearance="outline">
+            <mat-label>Su contraseña</mat-label>
+            <input
+              matInput
+              type="password"
+              formControlName="clave"
+              autocomplete="current-password"
+            />
+            @if (formClave.controls.clave.hasError('required')) {
+              <mat-error>Ingrese su contraseña</mat-error>
+            }
+          </mat-form-field>
+          <div class="cuenta-acciones">
+            <button mat-flat-button type="submit" [disabled]="enviando()">
+              {{ enviando() ? 'Preparando…' : 'Continuar' }}
+            </button>
+            <button mat-button type="button" (click)="volverAlEstado()">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+      @case ('escanear') {
+        <h2 class="cuenta-subtitulo">Escanee el código</h2>
+        <ol class="cuenta-pasos">
+          <li>Instale una app autenticadora en su teléfono.</li>
+          <li>Escanee el código QR, o ingrese la clave a mano.</li>
+          <li>
+            Escriba aquí el primer código de 6 dígitos que muestre la app.
+          </li>
+        </ol>
+        @if (datos(); as d) {
+          <app-qr-enrolamiento [qr]="d.qr" [claveManual]="d.claveManual" />
+        }
+        <form
+          class="flex flex-col"
+          [formGroup]="formCodigo"
+          (ngSubmit)="activar()"
+        >
+          <mat-form-field appearance="outline">
+            <mat-label>Código de la app</mat-label>
+            <input
+              matInput
+              class="cifra"
+              formControlName="codigo"
+              autocomplete="one-time-code"
+              inputmode="numeric"
+              maxlength="6"
+            />
+            @if (formCodigo.controls.codigo.hasError('required')) {
+              <mat-error>Ingrese el código</mat-error>
+            } @else if (formCodigo.controls.codigo.hasError('pattern')) {
+              <mat-error>El código tiene 6 dígitos</mat-error>
+            }
+          </mat-form-field>
+          <div class="cuenta-acciones">
+            <button mat-flat-button type="submit" [disabled]="enviando()">
+              {{ enviando() ? 'Activando…' : 'Activar' }}
+            </button>
+            <button mat-button type="button" (click)="volverAlEstado()">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+      @case ('codigos') {
+        <h2 class="cuenta-subtitulo">Sus códigos de respaldo</h2>
+        <app-codigos-respaldo
+          [codigos]="codigos()"
+          (confirmado)="guardados.set($event)"
+        />
+        <button
+          mat-flat-button
+          type="button"
+          class="cuenta-continuar"
+          [disabled]="!guardados()"
+          (click)="continuarTrasCodigos()"
+        >
+          Continuar
+        </button>
+      }
+      @default {
+        @if (estado(); as e) {
+          <div class="cuenta-estado">
+            @if (e.activo) {
+              <p class="cuenta-activa">
+                <mat-icon>verified_user</mat-icon>
+                La verificación en dos pasos está <strong>activa</strong>.
+              </p>
+              <p class="cuenta-nota">
+                Códigos de respaldo sin usar:
+                <strong class="cifra">{{ e.codigosRespaldoRestantes }}</strong>
+              </p>
+              <div class="cuenta-acciones">
+                <button mat-stroked-button type="button" (click)="regenerar()">
+                  <mat-icon>autorenew</mat-icon>
+                  Generar códigos nuevos
+                </button>
+                <button mat-stroked-button type="button" (click)="desactivar()">
+                  <mat-icon>shield</mat-icon>
+                  Desactivar
+                </button>
+              </div>
+            } @else {
+              <p class="cuenta-nota">
+                <mat-icon>shield</mat-icon>
+                La verificación en dos pasos <strong>no está activa</strong>.
+                Protege su cuenta con un código de su teléfono además de la
+                contraseña.
+              </p>
+              <button mat-flat-button type="button" (click)="empezar()">
+                Activar la verificación en dos pasos
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="cuenta-nota">No se pudo cargar el estado de la cuenta.</p>
+        }
+      }
+    }
+  }
+</section>

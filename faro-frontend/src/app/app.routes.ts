@@ -71,6 +71,24 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'seguridad/bitacora',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.BITACORA },
+        loadComponent: () =>
+          import('./domains/bitacora/bitacora/bitacora.component').then(
+            (m) => m.BitacoraComponent,
+          ),
+      },
+      {
+        // La 2FA del dueño es una acción de la cuenta (`@SoloAutenticado`): sin módulo; el 403 del
+        // backend se explica en la pantalla (F6, respuesta 2).
+        path: 'cuenta/seguridad',
+        loadComponent: () =>
+          import('./domains/cuenta/seguridad/cuenta-seguridad.component').then(
+            (m) => m.CuentaSeguridadComponent,
+          ),
+      },
+      {
         path: 'acceso-denegado',
         loadComponent: () =>
           import('@shared/pages/acceso-denegado/acceso-denegado.component').then(

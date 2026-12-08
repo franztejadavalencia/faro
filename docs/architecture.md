@@ -1453,6 +1453,16 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     confirmación. Solo lectura para el Dueño (fijo), para el rol del propio editor (se compara por nombre: la sesión trae el nombre
     del rol) y sin `roles.editar`; las casillas de pares que el editor no tiene (`SessionService.tieneOpcionModuloSistema`) quedan
     deshabilitadas. El backend sigue decidiendo (403 con los pares, 409).
+  - **Bitácora del negocio** (F6c, decisiones 257 y 258; `/seguridad/bitacora`, módulo `bitacora`): `domains/bitacora/` con
+    `BitacoraService` y una `mat-table` paginada en el servidor (50 por página, `mat-paginator`), del más reciente al más antiguo; fecha en
+    la zona del negocio, evento con **etiqueta en español** (`etiquetas-eventos.ts`, copia a mano de `EVENTOS_BITACORA`: un evento sin etiqueta
+    se ve con su código) y cada fila se expande con los datos del evento **siempre como texto** (`detalle.util.ts`). Filtros de usuario (incluye
+    a los dados de baja), evento y fechas (`mat-datepicker`, «desde» no puede ser posterior a «hasta»), también en la URL (`?idUsuario=&evento=&desde=&hasta=&pagina=`).
+  - **Seguridad de la cuenta** (F6c, decisión 259; `/cuenta/seguridad`, sin módulo de permisos): `domains/cuenta/` con `Cuenta2faService`
+    (`/api/cuenta/2fa`) y la pantalla del dueño: activar (contraseña → QR de F5 → primer código → códigos de respaldo una sola vez), desactivar y
+    generar códigos nuevos (diálogo de reautenticación con contraseña y código). `activar` y `desactivar` **guardan la sesión nueva antes de
+    emitir** (suben `version_sesion`); la entrada «Seguridad de la cuenta» del menú de cuenta sale solo con el rol `Dueño` (`core/constants/roles.ts`), y
+    por URL el 403 del backend se explica en la pantalla.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

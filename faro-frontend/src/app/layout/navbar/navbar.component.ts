@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 
+import { ROL_DUENO } from '@core/constants/roles';
 import { RUTAS } from '@core/constants/rutas';
 import { AuthService } from '@services/auth/auth.service';
 import { SessionService } from '@services/auth/session.service';
@@ -29,6 +30,11 @@ export class NavbarComponent {
   protected readonly debeCambiarClave = this.session.debeCambiarClave;
   protected readonly celular = inject(PantallaService).celular;
   protected readonly rutaCambiarClave = RUTAS.CAMBIAR_CONTRASENA;
+  protected readonly rutaSeguridad = RUTAS.CUENTA_SEGURIDAD;
+  /** «Seguridad de la cuenta» (2FA) es del Dueño: el admin y los empleados reciben 403 de esa API. */
+  protected readonly esDueno = computed(
+    () => this.usuario()?.rol === ROL_DUENO,
+  );
 
   /** Primero la sesión, después la ruta: así `cambiosSinEnviarGuard` no frena la salida (A3). */
   protected cerrarSesion(): void {

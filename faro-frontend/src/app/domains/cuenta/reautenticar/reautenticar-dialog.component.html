@@ -1,0 +1,60 @@
+<h1 mat-dialog-title>{{ data.titulo }}</h1>
+<mat-dialog-content>
+  @if (data.advertencia) {
+    <p class="reauth-advertencia">{{ data.advertencia }}</p>
+  }
+  <form
+    id="reauth-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="confirmar()"
+  >
+    <mat-form-field appearance="outline">
+      <mat-label>Su contraseña</mat-label>
+      <input
+        matInput
+        type="password"
+        formControlName="clave"
+        autocomplete="current-password"
+      />
+      @if (form.controls.clave.hasError('required')) {
+        <mat-error>Ingrese su contraseña</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Código de la app o de respaldo</mat-label>
+      <input
+        matInput
+        class="cifra"
+        formControlName="codigo"
+        autocomplete="one-time-code"
+        maxlength="20"
+      />
+      <mat-hint
+        >6 dígitos de la app, o un código de respaldo (XXXXX-XXXXX)</mat-hint
+      >
+      @if (form.controls.codigo.hasError('required')) {
+        <mat-error>Ingrese el código</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="reauth-form"
+    [class]="data.peligro ? 'boton-form-peligro' : 'boton-form-aceptar'"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Confirmando…' : data.textoAceptar }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

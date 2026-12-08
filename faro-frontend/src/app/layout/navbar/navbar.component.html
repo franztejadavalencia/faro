@@ -14,6 +14,12 @@
       <mat-icon>key</mat-icon>
       <span>Cambiar contraseña</span>
     </a>
+    @if (esDueno()) {
+      <a mat-menu-item [routerLink]="rutaSeguridad">
+        <mat-icon>shield</mat-icon>
+        <span>Seguridad de la cuenta</span>
+      </a>
+    }
   </mat-menu>
 }
 
