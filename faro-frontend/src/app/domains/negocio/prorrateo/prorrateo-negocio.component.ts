@@ -22,6 +22,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ConDatosSinEnviar } from '@core/guards/cambios-sin-enviar.guard';
@@ -68,6 +69,7 @@ function porcentajeValido(control: AbstractControl): ValidationErrors | null {
     MatInputModule,
     MatRadioModule,
     ReactiveFormsModule,
+    RouterLink,
   ],
   templateUrl: './prorrateo-negocio.component.html',
   styleUrl: './prorrateo-negocio.component.scss',

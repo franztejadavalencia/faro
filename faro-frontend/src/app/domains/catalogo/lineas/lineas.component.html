@@ -1,0 +1,122 @@
+<section class="lineas">
+  <header class="lineas-cabecera">
+    <h1 class="lineas-titulo">Líneas de productos</h1>
+    @if (puedeCrear()) {
+      <button mat-flat-button type="button" (click)="nueva()">
+        <mat-icon>add</mat-icon>
+        Nueva línea
+      </button>
+    }
+  </header>
+
+  <div class="lineas-filtros">
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="lineas-buscar"
+    >
+      <mat-label>Buscar por nombre</mat-label>
+      <input
+        matInput
+        type="search"
+        autocomplete="off"
+        (input)="buscar($any($event.target).value)"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <mat-slide-toggle
+      [checked]="verInactivas()"
+      (change)="alternarInactivas($event.checked)"
+    >
+      Ver también las desactivadas
+    </mat-slide-toggle>
+  </div>
+
+  <div class="lineas-tabla">
+    <table mat-table [dataSource]="lineas()" aria-label="Líneas de productos">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Línea</th>
+        <td mat-cell *matCellDef="let l">{{ l.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let l">
+          @if (l.activa) {
+            Activa
+          } @else {
+            <span class="lineas-inactivo"
+              ><mat-icon>block</mat-icon>Desactivada</span
+            >
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="lineas-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let l" class="lineas-col-acciones">
+          @if (l.activa) {
+            @if (puedeEditar()) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Renombrar línea"
+                matTooltip="Renombrar"
+                (click)="renombrar(l)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+            @if (puedeEliminar()) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Desactivar línea"
+                matTooltip="Desactivar"
+                (click)="desactivar(l)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          } @else if (puedeEditar()) {
+            <button
+              mat-stroked-button
+              type="button"
+              aria-label="Reactivar línea"
+              (click)="reactivar(l)"
+            >
+              <mat-icon>restore</mat-icon>
+              Reactivar
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="lineas-vacio" [attr.colspan]="columnas.length">
+          {{
+            cargando()
+              ? 'Cargando…'
+              : q()
+                ? 'Ninguna línea coincide con la búsqueda.'
+                : 'No hay líneas. Cree la primera para poder crear productos.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamano"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Páginas de líneas"
+    (page)="cambiarPagina($event)"
+  />
+</section>

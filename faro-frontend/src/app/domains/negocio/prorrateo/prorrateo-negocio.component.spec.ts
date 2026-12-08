@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { provideSinAnimaciones } from '../../../../testing/sin-animaciones';
@@ -63,6 +64,7 @@ describe('ProrrateoNegocioComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideSinAnimaciones(),
+        provideRouter([]),
         {
           provide: NegocioService,
           useValue: { actualizar, prorrateoLineas, guardarProrrateoLineas },
@@ -187,6 +189,8 @@ describe('ProrrateoNegocioComponent', () => {
     await f.whenStable();
     f.detectChanges();
     expect(el(f).textContent).toContain('Aún no hay líneas');
+    const enlace = el(f).querySelector('a[href="/lineas"]');
+    expect(enlace?.textContent).toContain('Ir a líneas');
     await interno(f).guardarCriterio();
     expect(actualizar).toHaveBeenCalledOnceWith({
       criterioProrrateo: 'MANUAL_LINEA',

@@ -88,6 +88,24 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'lineas',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.LINEAS },
+        loadComponent: () =>
+          import('./domains/catalogo/lineas/lineas.component').then(
+            (m) => m.LineasComponent,
+          ),
+      },
+      {
+        path: 'productos',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.PRODUCTOS },
+        loadComponent: () =>
+          import('./domains/catalogo/productos/productos.component').then(
+            (m) => m.ProductosComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

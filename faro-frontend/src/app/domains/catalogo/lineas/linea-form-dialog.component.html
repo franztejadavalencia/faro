@@ -1,0 +1,37 @@
+<h1 mat-dialog-title>{{ data.linea ? 'Renombrar línea' : 'Nueva línea' }}</h1>
+<mat-dialog-content>
+  <form
+    id="linea-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" autocomplete="off" required />
+      <mat-hint>{{ form.controls.nombre.value.length }}/100</mat-hint>
+      @if (form.controls.nombre.hasError('required')) {
+        <mat-error>Ingrese el nombre de la línea</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="linea-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

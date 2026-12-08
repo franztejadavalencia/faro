@@ -11,6 +11,7 @@ import { MatTableModule } from '@angular/material/table';
 import { format, isAfter, isValid, parseISO } from 'date-fns';
 import { firstValueFrom } from 'rxjs';
 
+import { TAMANO_PAGINA } from '@models/http/pagina.model';
 import { AvisoService } from '@services/sistema/aviso.service';
 import { ComboboxComponent } from '@shared/components/combobox/combobox.component';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
@@ -20,8 +21,6 @@ import { FiltroBitacora, RegistroBitacora } from '../models/bitacora.model';
 import { BitacoraService } from '../services/bitacora.service';
 import { paresDeDetalle } from '../utils/detalle.util';
 import { etiquetaDeEvento } from '../utils/etiquetas-eventos';
-
-export const TAMANO_PAGINA = 50;
 
 /** Un evento del filtro: su código y la etiqueta en español. */
 export interface OpcionEvento {

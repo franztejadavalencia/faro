@@ -1,0 +1,111 @@
+<h1 mat-dialog-title>
+  {{ data.producto ? 'Editar producto' : 'Nuevo producto' }}
+</h1>
+<mat-dialog-content>
+  <form
+    id="producto-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    <div class="producto-fila">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="codigo" autocomplete="off" required />
+        <mat-hint>Hasta 30. Puede ser el código de barras.</mat-hint>
+        @if (form.controls.codigo.hasError('required')) {
+          <mat-error>Ingrese el código</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Línea</mat-label>
+        <mat-select formControlName="idLinea" required>
+          @for (l of lineas(); track l.idLinea) {
+            <mat-option [value]="l.idLinea">
+              {{ l.nombre }}{{ l.activa ? '' : ' (desactivada)' }}
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.controls.idLinea.hasError('required')) {
+          <mat-error>Elija la línea</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" autocomplete="off" required />
+      <mat-hint>{{ form.controls.nombre.value.length }}/150</mat-hint>
+      @if (form.controls.nombre.hasError('required')) {
+        <mat-error>Ingrese el nombre del producto</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="producto-fila">
+      <mat-form-field appearance="outline">
+        <mat-label>Unidad</mat-label>
+        <mat-select formControlName="unidad" required>
+          @for (u of unidades; track u.codigo) {
+            <mat-option [value]="u.codigo">{{ u.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Precio de venta (Bs)</mat-label>
+        <input
+          matInput
+          formControlName="precioVenta"
+          inputmode="decimal"
+          autocomplete="off"
+          required
+        />
+        <mat-hint>Al público, con impuestos incluidos.</mat-hint>
+        @if (form.controls.precioVenta.hasError('monto')) {
+          <mat-error
+            >Un monto con hasta 2 decimales, por ejemplo 12.50</mat-error
+          >
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Stock mínimo</mat-label>
+      <input
+        matInput
+        formControlName="stockMinimo"
+        inputmode="decimal"
+        autocomplete="off"
+        required
+      />
+      <mat-hint>Avisa cuando el stock baje de esta cantidad.</mat-hint>
+      @if (form.controls.stockMinimo.hasError('cantidad')) {
+        <mat-error
+          >Una cantidad con hasta 3 decimales, por ejemplo 2.500</mat-error
+        >
+      } @else if (form.hasError('stockEntero')) {
+        <mat-error
+          >Un producto por unidad lleva un stock mínimo entero</mat-error
+        >
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="producto-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

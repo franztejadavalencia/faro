@@ -14,9 +14,10 @@ import { of } from 'rxjs';
 
 import { provideSinAnimaciones } from '../../../../testing/sin-animaciones';
 import { usuarioDePrueba } from '../../../../testing/usuario-prueba';
+import { Pagina } from '@models/http/pagina.model';
 import { AvisoService } from '@services/sistema/aviso.service';
 import { UsuarioService } from '../../usuario/services/usuario.service';
-import { PaginaBitacora, RegistroBitacora } from '../models/bitacora.model';
+import { RegistroBitacora } from '../models/bitacora.model';
 import { BitacoraService } from '../services/bitacora.service';
 import { BitacoraComponent, OpcionEvento } from './bitacora.component';
 
@@ -33,7 +34,7 @@ const REGISTRO: RegistroBitacora = {
 const pagina = (
   items: RegistroBitacora[],
   total = items.length,
-): PaginaBitacora => ({
+): Pagina<RegistroBitacora> => ({
   items,
   total,
   pagina: 1,

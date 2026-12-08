@@ -1476,6 +1476,11 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     **régimen** (vigente con sus tasas, historial y «Cambiar régimen» con los meses que el backend aceptaría, decisión 161) y **prorrateo** (criterio y,
     con `MANUAL_LINEA`, el porcentaje por línea con suma en vivo en centésimas enteras, decisión 264). Las categorías de gasto se crean, renombran,
     desactivan y reactivan con el texto del backend en los 409. Utilidades comunes de mes (La Paz) en `shared/utils/mes.util.ts`.
+  - **Catálogo: líneas y productos** (V2a, decisiones 267 a 269; `/lineas` y `/productos`, módulos `lineas` y `productos`): `domains/catalogo/` con
+    `LineaService` y `ProductoService`. Listas paginadas en el servidor (`Pagina<T>` en `core/models/http/`, 50 por página, `MatPaginator`) con búsqueda
+    con espera de 300 ms, filtro por línea y conmutador de desactivados. El producto muestra su stock y, solo si el backend los envía (`ver_costos`), el costo
+    promedio y el valor. Precio y cantidades son texto con su escala, validados con los formatos del backend. «Desactivar línea» explica el efecto en el
+    prorrateo manual. Proveedores llega en V2b.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

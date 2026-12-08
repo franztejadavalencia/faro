@@ -17,13 +17,6 @@ export interface RegistroBitacora {
   metodo: string | null;
 }
 
-export interface PaginaBitacora {
-  items: RegistroBitacora[];
-  total: number;
-  pagina: number;
-  tamano: number;
-}
-
 /** Filtros opcionales; `desde` y `hasta` son `AAAA-MM-DD`, inclusivos, en la zona del negocio. */
 export interface FiltroBitacora {
   idUsuario?: number | null;
