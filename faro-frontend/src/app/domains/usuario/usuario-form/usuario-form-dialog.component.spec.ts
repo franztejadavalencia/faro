@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { of, throwError } from 'rxjs';
 
@@ -14,21 +15,26 @@ import { PersonaService } from '../services/persona.service';
 import { UsuarioService } from '../services/usuario.service';
 import {
   ESPERA_BUSQUEDA_MS,
-  UsuarioFormDialogComponent,
-} from './usuario-form-dialog.component';
+  PersonaSelectorComponent,
+} from '@shared/components/persona-selector/persona-selector.component';
+import { UsuarioFormDialogComponent } from './usuario-form-dialog.component';
 
 /** Lo protegido del componente que el spec maneja directo (la interfaz real la cubren los e2e a mano). */
 interface Interno {
   form: UsuarioFormDialogComponent['form'];
   rolesAsignables: () => Rol[];
-  resultados: () => PersonaBuscada[];
   enviando: () => boolean;
-  buscar(texto: string): void;
-  alElegirPersona(p: PersonaBuscada | null): void;
-  cambiarModo(modo: 'existente' | 'nueva'): void;
   motivoPersona(p: PersonaBuscada): string | null;
   guardar(): Promise<void>;
   cancelar(): Promise<void>;
+}
+
+/** El selector de persona compartido (V2b): la búsqueda y el modo viven ahí. */
+interface InternoSelector {
+  resultados: () => PersonaBuscada[];
+  buscar(texto: string): void;
+  alElegirPersona(p: PersonaBuscada | null): void;
+  cambiarModo(modo: 'existente' | 'nueva'): void;
 }
 
 const ROLES: Rol[] = [
@@ -91,7 +97,9 @@ describe('UsuarioFormDialogComponent', () => {
     const fixture = TestBed.createComponent(UsuarioFormDialogComponent);
     fixture.detectChanges();
     const c = fixture.componentInstance as unknown as Interno;
-    return { fixture, c };
+    const s = fixture.debugElement.query(By.directive(PersonaSelectorComponent))
+      ?.componentInstance as InternoSelector;
+    return { fixture, c, s };
   }
 
   const llenarAcceso = (c: Interno, clave = 'Clave12345') => {
@@ -111,15 +119,15 @@ describe('UsuarioFormDialogComponent', () => {
     });
 
     it('no busca con menos de 2 letras y junta las teclas seguidas en una búsqueda', fakeAsync(() => {
-      const { c } = montar();
-      c.buscar('r');
+      const { s } = montar();
+      s.buscar('r');
       tick(ESPERA_BUSQUEDA_MS);
       expect(buscarPersonas).not.toHaveBeenCalled();
-      c.buscar('ro');
-      c.buscar('ros');
+      s.buscar('ro');
+      s.buscar('ros');
       tick(ESPERA_BUSQUEDA_MS);
       expect(buscarPersonas).toHaveBeenCalledOnceWith('ros');
-      expect(c.resultados().length).toBe(2);
+      expect(s.resultados().length).toBe(2);
     }));
 
     it('una persona que ya tiene usuario sale deshabilitada con su motivo', () => {
@@ -151,8 +159,8 @@ describe('UsuarioFormDialogComponent', () => {
     });
 
     it('crea con una persona nueva en el mismo formulario: recorta y omite lo vacío', async () => {
-      const { c } = montar();
-      c.cambiarModo('nueva');
+      const { c, s } = montar();
+      s.cambiarModo('nueva');
       c.form.controls.persona.patchValue({
         nombre: '  Rosa ',
         paterno: 'Quispe',
@@ -177,8 +185,8 @@ describe('UsuarioFormDialogComponent', () => {
     });
 
     it('con persona nueva el nombre es obligatorio y el documento va completo', async () => {
-      const { c } = montar();
-      c.cambiarModo('nueva');
+      const { c, s } = montar();
+      s.cambiarModo('nueva');
       llenarAcceso(c);
       await c.guardar();
       expect(crearUsuario).not.toHaveBeenCalled();
@@ -191,10 +199,10 @@ describe('UsuarioFormDialogComponent', () => {
     });
 
     it('volver a buscar descarta la persona nueva, y al revés', () => {
-      const { c } = montar();
-      c.cambiarModo('nueva');
+      const { c, s } = montar();
+      s.cambiarModo('nueva');
       c.form.controls.persona.patchValue({ nombre: 'Rosa' });
-      c.cambiarModo('existente');
+      s.cambiarModo('existente');
       expect(c.form.controls.persona.value.nombre).toBe('');
       expect(c.form.controls.persona.disabled).toBeTrue();
       expect(c.form.controls.idPersona.enabled).toBeTrue();

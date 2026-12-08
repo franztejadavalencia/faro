@@ -32,6 +32,44 @@ describe('armarPersonaNueva', () => {
   });
 });
 
+describe('armarPersonaNueva con tipo', () => {
+  it('sin tipo no lo manda (la persona es natural)', () => {
+    expect(armarPersonaNueva({ ...VACIA, nombre: 'Ana' })).toEqual({
+      nombre: 'Ana',
+    });
+  });
+
+  it('una natural lleva sus apellidos y el tipo', () => {
+    expect(
+      armarPersonaNueva({
+        ...VACIA,
+        tipo: 'NATURAL',
+        nombre: 'Ana',
+        paterno: 'Paz',
+      }),
+    ).toEqual({ tipo: 'NATURAL', nombre: 'Ana', paterno: 'Paz' });
+  });
+
+  it('una jurídica lleva la razón social y no los apellidos, aunque hayan quedado escritos', () => {
+    expect(
+      armarPersonaNueva({
+        ...VACIA,
+        tipo: 'JURIDICA',
+        nombre: ' Lácteos SRL ',
+        paterno: 'Paz',
+        materno: 'Rojas',
+        tipoDocumento: 'NIT',
+        documento: '1020304',
+      }),
+    ).toEqual({
+      tipo: 'JURIDICA',
+      nombre: 'Lácteos SRL',
+      tipoDocumento: 'NIT',
+      documento: '1020304',
+    });
+  });
+});
+
 describe('documentoCompleto', () => {
   it('tipo y número juntos o ninguno', () => {
     expect(documentoCompleto('', '')).toBeTrue();

@@ -375,12 +375,13 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         URL, para que no quede en el historial ni en los logs del servidor (OWASP: no poner datos personales en la URL);
         actualizar su spec y la decisión 261
         · hecha 2026-12-08 (decisiones 263 a 266), a la espera de su revisión
-- [ ] V2 · (partida en V2a y V2b por la respuesta 1 de `docs/revisiones/V2.md`; se aplican una por vez, A2)
+- [x] V2 · (partida en V2a y V2b por la respuesta 1 de `docs/revisiones/V2.md`; se aplican una por vez, A2)
 - [x] V2a · **Líneas y productos**: `/lineas` y `/productos` (listas paginadas con búsqueda, filtro por línea, desactivados y reactivar;
         costo y valor solo con `ver_costos`) y el modelo común `Pagina<T>` · CRUD contra D4 · hecha 2026-12-08
-        (decisiones 267 a 269), a la espera de su revisión
-- [ ] V2b · **Proveedores** (`/proveedores`) con el `PersonaSelectorComponent` compartido con usuarios (`permitirJuridica`: en usuarios
-        solo Natural, en proveedores Natural o Jurídica; respuesta 2 y A1 de V2) · CRUD contra D4
+        (decisiones 267 a 269), revisada y cerrada con V2
+- [x] V2b · **Proveedores** (`/proveedores`) con el `PersonaSelectorComponent` compartido con usuarios (`permitirJuridica`: en usuarios
+        solo Natural, en proveedores Natural o Jurídica; respuesta 2 y A1 de V2) · CRUD contra D4 · cerrada 2026-12-08 (decisiones 270 y 271; el nombre de una persona natural queda de solo lectura en la edición hasta que el backend devuelva los apellidos)
+- [ ] (sin fecha) Backend · **proveedores: devolver `paterno` y `materno`** en `ProveedorDto` (hoy solo `nombre` completo) para que el nombre de una persona natural se pueda editar desde Proveedores sin perder los apellidos (pregunta nueva de V2b)
 - [ ] (sin fecha) Backend · **usuarios: rechazar una persona `JURIDICA`** (400 al dar de alta con `idPersona` o `persona.tipo` jurídica) y
         **devolver `tipo` en `GET /api/personas`** para deshabilitar las empresas en el buscador de usuarios (A1 de V2: con V2b aparecen
         empresas proveedoras y hoy el backend las deja ser usuario)

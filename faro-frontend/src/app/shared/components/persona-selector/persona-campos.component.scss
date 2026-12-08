@@ -1,0 +1,22 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.persona-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+@media (max-width: 599px) {
+  .persona-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+.persona-error {
+  margin: -8px 0 8px;
+  font-size: 0.75rem;
+  color: var(--faro-perdida);
+}

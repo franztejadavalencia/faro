@@ -1,6 +1,8 @@
+import { PersonaNueva, TipoDocumento } from '@shared/models/persona.model';
+
 /** Contratos de `/api/usuarios` y `/api/personas` (B7): espejo de `usuario.dto.ts` y `persona.dto.ts`. */
+export type { PersonaNueva, TipoDocumento };
 export type EstadoUsuario = 'ACTIVOS' | 'INACTIVOS' | 'TODOS';
-export type TipoDocumento = 'CI' | 'NIT' | 'OTRO';
 
 export interface RolDeUsuario {
   idRolUsuario: number;
@@ -30,17 +32,6 @@ export interface Usuario {
   totpActivo: boolean;
   rol: RolDeUsuario;
   persona: PersonaDeUsuario;
-}
-
-/** Lo que se envía al dar de alta una persona en el mismo formulario (`PersonaNuevaDto`). */
-export interface PersonaNueva {
-  nombre: string;
-  paterno?: string;
-  materno?: string;
-  tipoDocumento?: TipoDocumento;
-  documento?: string;
-  correo?: string;
-  telefono?: string;
 }
 
 /** `POST /api/usuarios`: una persona existente **o** una nueva, nunca las dos. */

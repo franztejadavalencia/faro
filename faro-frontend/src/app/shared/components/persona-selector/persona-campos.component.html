@@ -1,0 +1,76 @@
+@if (permitirJuridica()) {
+  <mat-form-field appearance="outline">
+    <mat-label>Tipo de persona</mat-label>
+    <mat-select
+      [formControl]="campo('tipo')"
+      (selectionChange)="alCambiarTipo()"
+    >
+      <mat-option value="NATURAL">Natural (una persona)</mat-option>
+      <mat-option value="JURIDICA">Jurídica (una empresa)</mat-option>
+    </mat-select>
+  </mat-form-field>
+}
+<mat-form-field appearance="outline">
+  <mat-label>{{ esJuridica() ? 'Razón social' : 'Nombre' }}</mat-label>
+  <input matInput [formControl]="campo('nombre')" autocomplete="off" />
+  @if (campo('nombre').hasError('required')) {
+    <mat-error>
+      {{ esJuridica() ? 'Ingrese la razón social' : 'Ingrese el nombre' }}
+    </mat-error>
+  }
+</mat-form-field>
+@if (!esJuridica()) {
+  <div class="persona-fila">
+    <mat-form-field appearance="outline">
+      <mat-label>Apellido paterno</mat-label>
+      <input matInput [formControl]="campo('paterno')" autocomplete="off" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Apellido materno</mat-label>
+      <input matInput [formControl]="campo('materno')" autocomplete="off" />
+    </mat-form-field>
+  </div>
+}
+<div class="persona-fila">
+  <mat-form-field appearance="outline">
+    <mat-label>Tipo de documento</mat-label>
+    <mat-select [formControl]="campo('tipoDocumento')">
+      <mat-option value="">Ninguno</mat-option>
+      @for (tipo of tiposDocumento; track tipo) {
+        <mat-option [value]="tipo">{{ tipo }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Número de documento</mat-label>
+    <input matInput [formControl]="campo('documento')" autocomplete="off" />
+  </mat-form-field>
+</div>
+@if (grupo().hasError('documentoIncompleto')) {
+  <p class="persona-error" role="alert">
+    Indique el tipo y el número de documento, o deje los dos vacíos.
+  </p>
+}
+<div class="persona-fila">
+  <mat-form-field appearance="outline">
+    <mat-label>Correo</mat-label>
+    <input
+      matInput
+      type="email"
+      [formControl]="campo('correo')"
+      autocomplete="off"
+    />
+    @if (campo('correo').hasError('email')) {
+      <mat-error>Ingrese un correo válido</mat-error>
+    }
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Teléfono</mat-label>
+    <input
+      matInput
+      type="tel"
+      [formControl]="campo('telefono')"
+      autocomplete="off"
+    />
+  </mat-form-field>
+</div>

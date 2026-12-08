@@ -15,14 +15,3 @@
     grid-template-columns: 1fr;
   }
 }
-
-.form-enlace {
-  align-self: flex-start;
-  margin-bottom: 8px;
-}
-
-.form-error {
-  margin: -8px 0 8px;
-  font-size: 0.75rem;
-  color: var(--faro-perdida);
-}

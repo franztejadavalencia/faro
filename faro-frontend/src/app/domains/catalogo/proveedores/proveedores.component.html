@@ -1,0 +1,144 @@
+<section class="proveedores">
+  <header class="proveedores-cabecera">
+    <h1 class="proveedores-titulo">Proveedores</h1>
+    @if (puedeCrear()) {
+      <button mat-flat-button type="button" (click)="nuevo()">
+        <mat-icon>add</mat-icon>
+        Nuevo proveedor
+      </button>
+    }
+  </header>
+
+  <div class="proveedores-filtros">
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="proveedores-buscar"
+    >
+      <mat-label>Buscar por documento o nombre</mat-label>
+      <input
+        matInput
+        type="search"
+        autocomplete="off"
+        (input)="buscar($any($event.target).value)"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <mat-slide-toggle
+      [checked]="verInactivos()"
+      (change)="alternarInactivos($event.checked)"
+    >
+      Ver también los desactivados
+    </mat-slide-toggle>
+  </div>
+
+  <div class="proveedores-tabla">
+    <table mat-table [dataSource]="proveedores()" aria-label="Proveedores">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Proveedor</th>
+        <td mat-cell *matCellDef="let p">{{ p.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="tipo">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let p">
+          {{ p.tipo === 'JURIDICA' ? 'Empresa' : 'Persona' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="documento">
+        <th mat-header-cell *matHeaderCellDef>Documento</th>
+        <td mat-cell *matCellDef="let p">{{ documento(p) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="correo">
+        <th mat-header-cell *matHeaderCellDef>Correo</th>
+        <td mat-cell *matCellDef="let p">{{ p.correo || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="telefono">
+        <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+        <td mat-cell *matCellDef="let p">{{ p.telefono || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let p">
+          @if (p.activo) {
+            Activo
+          } @else {
+            <span class="proveedores-inactivo"
+              ><mat-icon>block</mat-icon>Desactivado</span
+            >
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="proveedores-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let p" class="proveedores-col-acciones">
+          @if (p.activo) {
+            @if (puedeEditar()) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Editar proveedor"
+                matTooltip="Editar"
+                (click)="editar(p)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+            @if (puedeEliminar()) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Desactivar proveedor"
+                matTooltip="Desactivar"
+                (click)="desactivar(p)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          } @else if (puedeEditar()) {
+            <button
+              mat-stroked-button
+              type="button"
+              aria-label="Reactivar proveedor"
+              (click)="reactivar(p)"
+            >
+              <mat-icon>restore</mat-icon>
+              Reactivar
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="proveedores-vacio" [attr.colspan]="columnas.length">
+          {{
+            cargando()
+              ? 'Cargando…'
+              : q()
+                ? 'Ningún proveedor coincide con la búsqueda.'
+                : 'No hay proveedores. Cree el primero.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamano"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Páginas de proveedores"
+    (page)="cambiarPagina($event)"
+  />
+</section>

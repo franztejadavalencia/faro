@@ -1,4 +1,8 @@
-import { PersonaNueva, TipoDocumento } from '../models/usuario.model';
+import {
+  PersonaNueva,
+  TipoDocumento,
+  TipoPersona,
+} from '../models/persona.model';
 
 /** Valores crudos del subformulario de persona nueva (todo texto; vacío = no se envía). */
 export interface PersonaNuevaForm {
@@ -9,6 +13,8 @@ export interface PersonaNuevaForm {
   documento: string;
   correo: string;
   telefono: string;
+  /** Solo si el formulario lo pide (proveedores); sin él la persona es natural y no se envía. */
+  tipo?: TipoPersona;
 }
 
 /**
@@ -22,8 +28,12 @@ export function armarPersonaNueva(valores: PersonaNuevaForm): PersonaNueva {
   const documento = valores.documento.trim();
   const correo = valores.correo.trim();
   const telefono = valores.telefono.trim();
-  if (paterno) persona.paterno = paterno;
-  if (materno) persona.materno = materno;
+  // Una persona jurídica no lleva apellidos (el backend responde 400): se omiten aunque hayan quedado escritos.
+  if (valores.tipo) persona.tipo = valores.tipo;
+  if (valores.tipo !== 'JURIDICA') {
+    if (paterno) persona.paterno = paterno;
+    if (materno) persona.materno = materno;
+  }
   if (valores.tipoDocumento && documento) {
     persona.tipoDocumento = valores.tipoDocumento;
     persona.documento = documento;

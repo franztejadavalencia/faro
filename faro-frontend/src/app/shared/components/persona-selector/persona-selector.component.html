@@ -1,0 +1,45 @@
+@if (modo() === 'existente') {
+  <app-combobox
+    [formControl]="idPersona()"
+    label="Buscar persona"
+    hint="Escriba al menos 2 letras del nombre o el documento"
+    appearance="outline"
+    [options]="opciones()"
+    [displayWith]="nombrePersona"
+    [valueWith]="idDePersona"
+    [subtextWith]="detallePersona"
+    [disabledReason]="motivoPersona"
+    [busquedaExterna]="true"
+    (textoEscrito)="buscar($event)"
+    (opcionElegida)="alElegirPersona($event)"
+  />
+  <button
+    mat-button
+    type="button"
+    class="selector-enlace"
+    (click)="cambiarModo('nueva')"
+  >
+    <mat-icon>{{
+      permitirJuridica() ? 'add_business' : 'person_add'
+    }}</mat-icon>
+    {{
+      permitirJuridica()
+        ? 'No está en la lista: crear persona o empresa nueva'
+        : 'No está en la lista: crear persona nueva'
+    }}
+  </button>
+} @else {
+  <app-persona-campos
+    [grupo]="persona()"
+    [permitirJuridica]="permitirJuridica()"
+  />
+  <button
+    mat-button
+    type="button"
+    class="selector-enlace"
+    (click)="cambiarModo('existente')"
+  >
+    <mat-icon>search</mat-icon>
+    Buscar una persona que ya existe
+  </button>
+}

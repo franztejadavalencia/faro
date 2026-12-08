@@ -1480,7 +1480,13 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     `LineaService` y `ProductoService`. Listas paginadas en el servidor (`Pagina<T>` en `core/models/http/`, 50 por página, `MatPaginator`) con búsqueda
     con espera de 300 ms, filtro por línea y conmutador de desactivados. El producto muestra su stock y, solo si el backend los envía (`ver_costos`), el costo
     promedio y el valor. Precio y cantidades son texto con su escala, validados con los formatos del backend. «Desactivar línea» explica el efecto en el
-    prorrateo manual. Proveedores llega en V2b.
+    prorrateo manual. 
+  - **Catálogo: proveedores** (V2b, decisiones 270 y 271; `/proveedores`, módulo `proveedores`): `ProveedorService` y la lista paginada con búsqueda por
+    documento o nombre. El alta usa el **`PersonaSelectorComponent`** compartido (`shared/components/persona-selector/`, con `PersonaCamposComponent`): buscar una
+    persona del negocio (con espera de 300 ms y mínimo de 2 letras; las que ya son proveedor salen deshabilitadas) o crearla en el mismo formulario, natural o
+    **jurídica** (razón social, sin apellidos, `permitirJuridica`). Usuarios usa el mismo selector sin `permitirJuridica`. La edición cambia notas, correo y teléfono
+    (y la razón social de una empresa); el documento no cambia y el nombre de una persona natural no se edita aquí. `persona-nueva.util` y los tipos de persona
+    pasaron a `shared/`.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

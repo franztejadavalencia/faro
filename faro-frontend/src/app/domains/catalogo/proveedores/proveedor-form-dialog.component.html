@@ -1,0 +1,103 @@
+<h1 mat-dialog-title>
+  {{ editando ? 'Editar proveedor' : 'Nuevo proveedor' }}
+</h1>
+<mat-dialog-content>
+  <form
+    id="proveedor-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    @if (!editando) {
+      <section aria-labelledby="persona-titulo">
+        <h2 id="persona-titulo" class="form-seccion">Persona o empresa</h2>
+        <app-persona-selector
+          [idPersona]="form.controls.idPersona"
+          [persona]="form.controls.persona"
+          [buscarPersonas]="buscarPersonas"
+          [motivo]="motivoPersona"
+          [permitirJuridica]="true"
+          [(modo)]="modoPersona"
+        />
+      </section>
+    } @else {
+      <section aria-labelledby="contacto-titulo" formGroupName="persona">
+        <h2 id="contacto-titulo" class="form-seccion">Datos de contacto</h2>
+        <p class="form-resumen">
+          {{ editando.tipo === 'JURIDICA' ? 'Empresa' : 'Persona' }}
+          @if (editando.documento) {
+            · {{ editando.tipoDocumento }} {{ editando.documento }} (el
+            documento no se puede cambiar)
+          }
+        </p>
+        <mat-form-field appearance="outline">
+          <mat-label>
+            {{ editando.tipo === 'JURIDICA' ? 'Razón social' : 'Nombre' }}
+          </mat-label>
+          <input matInput formControlName="nombre" autocomplete="off" />
+          @if (editando.tipo !== 'JURIDICA') {
+            <mat-hint>
+              El nombre de una persona no se cambia desde aquí.
+            </mat-hint>
+          }
+          @if (form.controls.persona.controls.nombre.hasError('required')) {
+            <mat-error>Ingrese la razón social</mat-error>
+          }
+        </mat-form-field>
+        <div class="form-fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Correo</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="correo"
+              autocomplete="off"
+            />
+            @if (form.controls.persona.controls.correo.hasError('email')) {
+              <mat-error>Ingrese un correo válido</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input
+              matInput
+              type="tel"
+              formControlName="telefono"
+              autocomplete="off"
+            />
+          </mat-form-field>
+        </div>
+      </section>
+    }
+
+    <section aria-labelledby="notas-titulo">
+      <h2 id="notas-titulo" class="form-seccion">Datos comerciales</h2>
+      <mat-form-field appearance="outline">
+        <mat-label>Notas</mat-label>
+        <textarea matInput rows="3" formControlName="notas"></textarea>
+        <mat-hint>
+          Opcional. {{ form.controls.notas.value.length }}/{{ notasMaximo }}
+        </mat-hint>
+      </mat-form-field>
+    </section>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="proveedor-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

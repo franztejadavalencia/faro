@@ -1,17 +1,7 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,22 +14,18 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import {
-  catchError,
-  debounceTime,
-  distinctUntilChanged,
-  firstValueFrom,
-  of,
-  Subject,
-  switchMap,
-} from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { leerErrorApi } from '@core/utils/aviso.util';
 import { AvisoService } from '@services/sistema/aviso.service';
 import { ConfirmacionService } from '@services/sistema/confirmacion.service';
 import { MsgService } from '@services/sistema/msg.service';
 import { ClaveTemporalComponent } from '@shared/components/clave-temporal/clave-temporal.component';
-import { ComboboxComponent } from '@shared/components/combobox/combobox.component';
+import {
+  ModoPersona,
+  personaCompleta,
+  PersonaSelectorComponent,
+} from '@shared/components/persona-selector/persona-selector.component';
 import { Rol } from '../../permiso/models/rol.model';
 import { RolService } from '../../permiso/services/rol.service';
 import {
@@ -49,30 +35,15 @@ import {
 } from '../models/usuario.model';
 import { PersonaService } from '../services/persona.service';
 import { UsuarioService } from '../services/usuario.service';
-import {
-  armarPersonaNueva,
-  documentoCompleto,
-} from '../utils/persona-nueva.util';
+import { armarPersonaNueva } from '@shared/utils/persona-nueva.util';
 
 export interface UsuarioFormData {
   /** Con usuario, es la edición (rol y contacto); sin él, el alta. */
   usuario?: Usuario;
 }
 
-/** Mínimo de letras para buscar y espera tras la última tecla. */
-export const MIN_LETRAS_BUSQUEDA = 2;
-export const ESPERA_BUSQUEDA_MS = 300;
-
 /** Mensaje del backend cuando el login ya lo usa alguien (decisión 105). */
 const LOGIN_OCUPADO = /nombre de usuario no est[aá] disponible/i;
-
-function personaCompleta(grupo: AbstractControl): ValidationErrors | null {
-  const tipo = String(grupo.get('tipoDocumento')?.value ?? '');
-  const documento = String(grupo.get('documento')?.value ?? '');
-  return documentoCompleto(tipo, documento)
-    ? null
-    : { documentoIncompleto: true };
-}
 
 /**
  * Alta y edición de un usuario (F6a). En el alta, la persona se **busca** (combobox con búsqueda en el
@@ -85,13 +56,13 @@ function personaCompleta(grupo: AbstractControl): ValidationErrors | null {
   selector: 'app-usuario-form-dialog',
   imports: [
     ClaveTemporalComponent,
-    ComboboxComponent,
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    PersonaSelectorComponent,
     ReactiveFormsModule,
   ],
   templateUrl: './usuario-form-dialog.component.html',
@@ -100,7 +71,6 @@ function personaCompleta(grupo: AbstractControl): ValidationErrors | null {
 export class UsuarioFormDialogComponent implements OnInit {
   private readonly aviso = inject(AvisoService);
   private readonly confirmacion = inject(ConfirmacionService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef = inject(
     MatDialogRef<UsuarioFormDialogComponent, boolean>,
   );
@@ -108,30 +78,13 @@ export class UsuarioFormDialogComponent implements OnInit {
   private readonly personas = inject(PersonaService);
   private readonly roles = inject(RolService);
   private readonly usuarios = inject(UsuarioService);
-  private readonly busqueda = new Subject<string>();
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly data = inject<UsuarioFormData>(MAT_DIALOG_DATA);
   protected readonly editando = this.data.usuario;
-  protected readonly modoPersona = signal<'existente' | 'nueva'>('existente');
-  protected readonly resultados = signal<PersonaBuscada[]>([]);
-  protected readonly personaElegida = signal<PersonaBuscada | null>(null);
+  protected readonly modoPersona = signal<ModoPersona>('existente');
   protected readonly rolesAsignables = signal<Rol[]>([]);
   protected readonly enviando = signal(false);
-  protected readonly tiposDocumento: readonly TipoDocumento[] = [
-    'CI',
-    'NIT',
-    'OTRO',
-  ];
-
-  /** Lo elegido va siempre entre las opciones, para que el campo pueda mostrarlo. */
-  protected readonly opcionesPersona = computed(() => {
-    const elegida = this.personaElegida();
-    const lista = this.resultados();
-    return elegida && !lista.some((p) => p.idPersona === elegida.idPersona)
-      ? [elegida, ...lista]
-      : lista;
-  });
 
   protected readonly form = this.fb.group({
     idPersona: this.fb.control<number | null>(null),
@@ -159,51 +112,17 @@ export class UsuarioFormDialogComponent implements OnInit {
     idRolUsuario: this.fb.control<number | null>(null, Validators.required),
   });
 
-  protected readonly nombrePersona = (p: PersonaBuscada): string => p.nombre;
-  protected readonly idPersona = (p: PersonaBuscada): unknown => p.idPersona;
-  protected readonly detallePersona = (p: PersonaBuscada): string =>
-    [p.documento && `${p.tipoDocumento ?? ''} ${p.documento}`.trim(), p.correo]
-      .filter(Boolean)
-      .join(' · ');
+  /** Búsqueda del selector compartido: una persona que ya tiene usuario no se puede elegir. */
+  protected readonly buscarPersonas = (q: string) => this.personas.buscar(q);
   protected readonly motivoPersona = (p: PersonaBuscada): string | null =>
     p.tieneUsuario ? 'Ya tiene un usuario' : null;
   protected readonly nombreRol = (r: Rol): string => r.nombre;
   protected readonly idRol = (r: Rol): unknown => r.idRolUsuario;
 
   ngOnInit(): void {
-    this.busqueda
-      .pipe(
-        debounceTime(ESPERA_BUSQUEDA_MS),
-        distinctUntilChanged(),
-        switchMap((q) =>
-          q.trim().length < MIN_LETRAS_BUSQUEDA
-            ? of<PersonaBuscada[]>([])
-            : this.personas.buscar(q.trim()).pipe(
-                catchError((error: unknown) => {
-                  this.aviso.errorApi(error, 'No se pudo buscar');
-                  return of<PersonaBuscada[]>([]);
-                }),
-              ),
-        ),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((lista) => this.resultados.set(lista));
-
     void this.cargarRoles();
+    // En el alta, el selector de persona activa el modo «existente» al iniciarse.
     if (this.editando) this.prepararEdicion(this.editando);
-    else this.aplicarModo('existente');
-  }
-
-  protected buscar(texto: string): void {
-    this.busqueda.next(texto);
-  }
-
-  protected alElegirPersona(persona: PersonaBuscada | null): void {
-    this.personaElegida.set(persona);
-  }
-
-  protected cambiarModo(modo: 'existente' | 'nueva'): void {
-    this.aplicarModo(modo);
   }
 
   protected async cancelar(): Promise<void> {
@@ -285,30 +204,6 @@ export class UsuarioFormDialogComponent implements OnInit {
     } catch (error) {
       this.aviso.errorApi(error, 'No se pudieron cargar los roles');
     }
-  }
-
-  /** Alterna entre buscar una persona y crearla: cada modo activa solo lo suyo. */
-  private aplicarModo(modo: 'existente' | 'nueva'): void {
-    this.modoPersona.set(modo);
-    const { idPersona, persona } = this.form.controls;
-    if (modo === 'existente') {
-      persona.disable();
-      persona.reset();
-      idPersona.enable();
-      idPersona.setValidators(Validators.required);
-    } else {
-      idPersona.reset(null);
-      this.personaElegida.set(null);
-      idPersona.clearValidators();
-      idPersona.disable();
-      persona.enable();
-      persona.controls.nombre.setValidators([
-        Validators.required,
-        Validators.maxLength(200),
-      ]);
-    }
-    idPersona.updateValueAndValidity();
-    persona.controls.nombre.updateValueAndValidity();
   }
 
   /** En la edición solo se tocan el rol y el contacto: sin persona a buscar, login ni clave. */

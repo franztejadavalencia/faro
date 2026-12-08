@@ -106,6 +106,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'proveedores',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.PROVEEDORES },
+        loadComponent: () =>
+          import('./domains/catalogo/proveedores/proveedores.component').then(
+            (m) => m.ProveedoresComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

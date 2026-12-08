@@ -9,107 +9,13 @@
     @if (!editando) {
       <section aria-labelledby="persona-titulo">
         <h2 id="persona-titulo" class="form-seccion">Persona</h2>
-        @if (modoPersona() === 'existente') {
-          <app-combobox
-            formControlName="idPersona"
-            label="Buscar persona"
-            hint="Escriba al menos 2 letras del nombre o el documento"
-            appearance="outline"
-            [options]="opcionesPersona()"
-            [displayWith]="nombrePersona"
-            [valueWith]="idPersona"
-            [subtextWith]="detallePersona"
-            [disabledReason]="motivoPersona"
-            [busquedaExterna]="true"
-            (textoEscrito)="buscar($event)"
-            (opcionElegida)="alElegirPersona($event)"
-          />
-          <button
-            mat-button
-            type="button"
-            class="form-enlace"
-            (click)="cambiarModo('nueva')"
-          >
-            <mat-icon>person_add</mat-icon>
-            No está en la lista: crear persona nueva
-          </button>
-        } @else {
-          <ng-container formGroupName="persona">
-            <mat-form-field appearance="outline">
-              <mat-label>Nombre</mat-label>
-              <input matInput formControlName="nombre" autocomplete="off" />
-              @if (form.controls.persona.controls.nombre.hasError('required')) {
-                <mat-error>Ingrese el nombre</mat-error>
-              }
-            </mat-form-field>
-            <div class="form-fila">
-              <mat-form-field appearance="outline">
-                <mat-label>Apellido paterno</mat-label>
-                <input matInput formControlName="paterno" autocomplete="off" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Apellido materno</mat-label>
-                <input matInput formControlName="materno" autocomplete="off" />
-              </mat-form-field>
-            </div>
-            <div class="form-fila">
-              <mat-form-field appearance="outline">
-                <mat-label>Tipo de documento</mat-label>
-                <mat-select formControlName="tipoDocumento">
-                  <mat-option value="">Ninguno</mat-option>
-                  @for (tipo of tiposDocumento; track tipo) {
-                    <mat-option [value]="tipo">{{ tipo }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Número de documento</mat-label>
-                <input
-                  matInput
-                  formControlName="documento"
-                  autocomplete="off"
-                />
-              </mat-form-field>
-            </div>
-            @if (form.controls.persona.hasError('documentoIncompleto')) {
-              <p class="form-error" role="alert">
-                Indique el tipo y el número de documento, o deje los dos vacíos.
-              </p>
-            }
-            <div class="form-fila">
-              <mat-form-field appearance="outline">
-                <mat-label>Correo</mat-label>
-                <input
-                  matInput
-                  type="email"
-                  formControlName="correo"
-                  autocomplete="off"
-                />
-                @if (form.controls.persona.controls.correo.hasError('email')) {
-                  <mat-error>Ingrese un correo válido</mat-error>
-                }
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Teléfono</mat-label>
-                <input
-                  matInput
-                  type="tel"
-                  formControlName="telefono"
-                  autocomplete="off"
-                />
-              </mat-form-field>
-            </div>
-          </ng-container>
-          <button
-            mat-button
-            type="button"
-            class="form-enlace"
-            (click)="cambiarModo('existente')"
-          >
-            <mat-icon>search</mat-icon>
-            Buscar una persona que ya existe
-          </button>
-        }
+        <app-persona-selector
+          [idPersona]="form.controls.idPersona"
+          [persona]="form.controls.persona"
+          [buscarPersonas]="buscarPersonas"
+          [motivo]="motivoPersona"
+          [(modo)]="modoPersona"
+        />
       </section>
 
       <section aria-labelledby="acceso-titulo">

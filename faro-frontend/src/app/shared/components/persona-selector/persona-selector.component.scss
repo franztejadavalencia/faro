@@ -1,0 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.selector-enlace {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
