@@ -1,0 +1,34 @@
+.paso-titulo {
+  margin: 8px 0;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.paso-texto {
+  margin: 0 0 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.paso-principal {
+  width: 100%;
+  height: 48px;
+}
+
+.paso-enlace {
+  display: block;
+  margin: 8px auto 0;
+}
+
+.paso-nota {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.paso-instrucciones {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  color: var(--mat-sys-on-surface-variant);
+}

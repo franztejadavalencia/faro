@@ -1,0 +1,65 @@
+@if (paso() === 'escanear') {
+  <h2 class="paso-titulo">Configure la verificación en dos pasos</h2>
+  <ol class="paso-instrucciones">
+    <li>Instale una app autenticadora en su teléfono.</li>
+    <li>Escanee el código QR, o ingrese la clave a mano.</li>
+    <li>Escriba aquí el primer código de 6 dígitos que muestre la app.</li>
+  </ol>
+
+  @if (cargando()) {
+    <p class="paso-texto">Preparando…</p>
+  } @else if (datos(); as d) {
+    <app-qr-enrolamiento [qr]="d.qr" [claveManual]="d.claveManual" />
+
+    <form class="flex flex-col" [formGroup]="form" (ngSubmit)="activar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Código de la app</mat-label>
+        <input
+          #campo
+          matInput
+          class="cifra"
+          formControlName="codigo"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          maxlength="6"
+        />
+        @if (form.controls.codigo.hasError('required')) {
+          <mat-error>Ingrese el código</mat-error>
+        } @else if (form.controls.codigo.hasError('formato')) {
+          <mat-error>El código tiene 6 dígitos</mat-error>
+        }
+      </mat-form-field>
+
+      <button
+        mat-flat-button
+        type="submit"
+        class="paso-principal"
+        [disabled]="enviando()"
+      >
+        {{ enviando() ? 'Activando…' : 'Activar' }}
+      </button>
+    </form>
+  }
+
+  <p class="paso-nota">
+    El acceso vence a los 5 minutos de ingresar su contraseña.
+  </p>
+  <button mat-button type="button" class="paso-enlace" (click)="volver.emit()">
+    Volver a ingresar
+  </button>
+} @else {
+  <h2 class="paso-titulo">La verificación quedó activa</h2>
+  <app-codigos-respaldo
+    [codigos]="codigos()"
+    (confirmado)="guardados.set($event)"
+  />
+  <button
+    mat-flat-button
+    type="button"
+    class="paso-principal"
+    [disabled]="!guardados()"
+    (click)="continuar()"
+  >
+    Continuar
+  </button>
+}

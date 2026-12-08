@@ -1,0 +1,30 @@
+<div class="qr">
+  <img
+    class="qr-imagen"
+    [src]="qr()"
+    width="200"
+    height="200"
+    alt="Código QR para enrolar la app autenticadora"
+  />
+
+  <button
+    mat-button
+    type="button"
+    class="qr-alternar"
+    [attr.aria-expanded]="claveVisible()"
+    aria-controls="qr-clave-manual"
+    (click)="claveVisible.set(!claveVisible())"
+  >
+    ¿No puede escanear? Ingrese la clave a mano
+  </button>
+
+  @if (claveVisible()) {
+    <div id="qr-clave-manual" class="qr-clave">
+      <code class="cifra qr-clave-texto">{{ claveManual() }}</code>
+      <button mat-stroked-button type="button" (click)="copiarClave()">
+        <mat-icon>content_copy</mat-icon>
+        Copiar
+      </button>
+    </div>
+  }
+</div>

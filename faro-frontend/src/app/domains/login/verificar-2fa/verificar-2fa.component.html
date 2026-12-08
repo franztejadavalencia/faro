@@ -1,0 +1,57 @@
+<h2 class="paso-titulo">Verificación en dos pasos</h2>
+<p class="paso-texto">
+  @if (modo() === 'app') {
+    Ingrese el código de 6 dígitos de su app autenticadora.
+  } @else {
+    Ingrese uno de sus códigos de respaldo. Cada uno sirve una sola vez.
+  }
+</p>
+
+<form class="flex flex-col" [formGroup]="form" (ngSubmit)="verificar()">
+  <mat-form-field appearance="outline">
+    <mat-label>{{
+      modo() === 'app' ? 'Código de la app' : 'Código de respaldo'
+    }}</mat-label>
+    <input
+      #campo
+      matInput
+      class="cifra"
+      formControlName="codigo"
+      autocomplete="one-time-code"
+      [attr.inputmode]="modo() === 'app' ? 'numeric' : 'text'"
+      [attr.maxlength]="modo() === 'app' ? 6 : 12"
+    />
+    @if (form.controls.codigo.hasError('required')) {
+      <mat-error>Ingrese el código</mat-error>
+    } @else if (form.controls.codigo.hasError('formato')) {
+      <mat-error>{{
+        modo() === 'app'
+          ? 'El código tiene 6 dígitos'
+          : 'El código de respaldo tiene el formato XXXXX-XXXXX'
+      }}</mat-error>
+    }
+  </mat-form-field>
+
+  <button
+    mat-flat-button
+    type="submit"
+    class="paso-principal"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Verificando…' : 'Verificar' }}
+  </button>
+</form>
+
+<button mat-button type="button" class="paso-enlace" (click)="alternarModo()">
+  {{
+    modo() === 'app' ? 'Usar un código de respaldo' : 'Usar el código de la app'
+  }}
+</button>
+
+<p class="paso-nota">
+  El acceso vence a los 5 minutos de ingresar su contraseña. Si venció, vuelva a
+  ingresar.
+</p>
+<button mat-button type="button" class="paso-enlace" (click)="volver.emit()">
+  Volver a ingresar
+</button>

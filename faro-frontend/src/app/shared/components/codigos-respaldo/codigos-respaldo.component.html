@@ -1,0 +1,31 @@
+<section class="codigos" aria-labelledby="codigos-titulo">
+  <h2 id="codigos-titulo" class="codigos-titulo">Códigos de respaldo</h2>
+  <p class="codigos-aviso">
+    Guárdelos en un lugar seguro. Cada código sirve una sola vez y
+    <strong>no se vuelven a mostrar</strong>.
+  </p>
+
+  <ul class="codigos-lista">
+    @for (codigo of codigos(); track codigo) {
+      <li class="cifra codigos-item">{{ codigo }}</li>
+    }
+  </ul>
+
+  <div class="codigos-acciones">
+    <button mat-stroked-button type="button" (click)="copiarTodos()">
+      <mat-icon>content_copy</mat-icon>
+      Copiar todos
+    </button>
+    <button mat-stroked-button type="button" (click)="descargar()">
+      <mat-icon>download</mat-icon>
+      Descargar (.txt)
+    </button>
+  </div>
+
+  <mat-checkbox
+    [checked]="guardados()"
+    (change)="alternarGuardados($event.checked)"
+  >
+    Guardé mis códigos
+  </mat-checkbox>
+</section>

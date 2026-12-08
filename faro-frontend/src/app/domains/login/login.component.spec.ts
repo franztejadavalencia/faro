@@ -1,18 +1,20 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 
 import { provideSinAnimaciones } from '../../../testing/sin-animaciones';
 import { respuestaSesion } from '../../../testing/sesion-prueba';
 import { AuthService } from '@services/auth/auth.service';
 import { SessionService } from '@services/auth/session.service';
 import { AvisoService } from '@services/sistema/aviso.service';
-import { AVISO_2FA_NO_DISPONIBLE, LoginComponent } from './login.component';
+import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
   let login: jasmine.Spy;
   let cerrarSesion: jasmine.Spy;
+  let configurar2fa: jasmine.Spy;
+  let verificar2fa: jasmine.Spy;
   let navigateByUrl: jasmine.Spy;
   let aviso: jasmine.SpyObj<AvisoService>;
   let debeCambiarClave: ReturnType<typeof signal<boolean>>;
@@ -20,6 +22,8 @@ describe('LoginComponent', () => {
   function crear(volverA: string | null = null) {
     login = jasmine.createSpy('login');
     cerrarSesion = jasmine.createSpy('cerrarSesion');
+    configurar2fa = jasmine.createSpy('configurar2fa').and.returnValue(NEVER);
+    verificar2fa = jasmine.createSpy('verificar2fa');
     navigateByUrl = jasmine.createSpy('navigateByUrl').and.resolveTo(true);
     debeCambiarClave = signal(false);
     aviso = jasmine.createSpyObj('AvisoService', [
@@ -31,7 +35,10 @@ describe('LoginComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         provideSinAnimaciones(),
-        { provide: AuthService, useValue: { login, cerrarSesion } },
+        {
+          provide: AuthService,
+          useValue: { login, cerrarSesion, configurar2fa, verificar2fa },
+        },
         { provide: SessionService, useValue: { debeCambiarClave } },
         { provide: AvisoService, useValue: aviso },
         { provide: Router, useValue: { navigateByUrl } },
@@ -103,16 +110,102 @@ describe('LoginComponent', () => {
     expect(navigateByUrl).toHaveBeenCalledOnceWith('/cambiar-contrasena');
   });
 
-  it('con 2FA pendiente avisa, descarta el token temporal y no navega (A6)', async () => {
-    const fixture = crear();
-    login.and.returnValue(
-      of({ estado: 'VERIFICAR_2FA', tokenTemporal: 'temporal' }),
-    );
-    await ingresar(fixture);
-    expect(cerrarSesion).toHaveBeenCalledTimes(1);
-    expect(aviso.advertencia).toHaveBeenCalledOnceWith(AVISO_2FA_NO_DISPONIBLE);
-    expect(AVISO_2FA_NO_DISPONIBLE).not.toMatch(/F5/);
-    expect(navigateByUrl).not.toHaveBeenCalled();
+  describe('2FA pendiente (F5)', () => {
+    const el = (f: ReturnType<typeof crear>) => f.nativeElement as HTMLElement;
+
+    it('con CONFIGURAR_2FA muestra el paso de configurar, sin cerrar la sesión ni navegar', async () => {
+      const fixture = crear();
+      login.and.returnValue(
+        of({ estado: 'CONFIGURAR_2FA', tokenTemporal: 'temporal' }),
+      );
+      await ingresar(fixture);
+      fixture.detectChanges();
+      expect(el(fixture).querySelector('app-configurar-2fa')).not.toBeNull();
+      expect(el(fixture).querySelector('app-verificar-2fa')).toBeNull();
+      expect(el(fixture).querySelector('form input[type=password]')).toBeNull();
+      expect(cerrarSesion).not.toHaveBeenCalled();
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('con VERIFICAR_2FA muestra el paso de verificar', async () => {
+      const fixture = crear();
+      login.and.returnValue(
+        of({ estado: 'VERIFICAR_2FA', tokenTemporal: 'temporal' }),
+      );
+      await ingresar(fixture);
+      fixture.detectChanges();
+      expect(el(fixture).querySelector('app-verificar-2fa')).not.toBeNull();
+      expect(el(fixture).querySelector('app-configurar-2fa')).toBeNull();
+    });
+
+    it('«Volver a ingresar» descarta el token temporal y devuelve el formulario de clave', async () => {
+      const fixture = crear();
+      login.and.returnValue(
+        of({ estado: 'VERIFICAR_2FA', tokenTemporal: 'temporal' }),
+      );
+      await ingresar(fixture);
+      fixture.detectChanges();
+      const volver = Array.from(el(fixture).querySelectorAll('button')).find(
+        (b) => b.textContent?.includes('Volver a ingresar'),
+      );
+      volver?.click();
+      fixture.detectChanges();
+      expect(cerrarSesion).toHaveBeenCalledTimes(1);
+      expect(el(fixture).querySelector('app-verificar-2fa')).toBeNull();
+      expect(el(fixture).querySelector('input[type=password]')).not.toBeNull();
+    });
+
+    it('verificar con un código válido entra al destino', async () => {
+      const fixture = crear();
+      login.and.returnValue(
+        of({ estado: 'VERIFICAR_2FA', tokenTemporal: 'temporal' }),
+      );
+      verificar2fa.and.returnValue(of(respuestaSesion()));
+      await ingresar(fixture);
+      fixture.detectChanges();
+      const campo = el(fixture).querySelector('app-verificar-2fa input');
+      (campo as HTMLInputElement).value = '123456';
+      campo?.dispatchEvent(new Event('input'));
+      el(fixture)
+        .querySelector('app-verificar-2fa form')
+        ?.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      expect(verificar2fa).toHaveBeenCalledOnceWith('123456');
+      expect(navigateByUrl).toHaveBeenCalledOnceWith('/');
+    });
+
+    it('al activar, los códigos siguen visibles aunque la sesión ya esté guardada (A1)', async () => {
+      const fixture = crear();
+      login.and.returnValue(
+        of({ estado: 'CONFIGURAR_2FA', tokenTemporal: 'temporal' }),
+      );
+      configurar2fa.and.returnValue(
+        of({
+          qr: 'data:image/png;base64,iVBORw0KGgo=',
+          uri: 'otpauth://totp/FARO:ana?secret=ABCD',
+          claveManual: 'ABCD EFGH',
+        }),
+      );
+      const codigos = Array.from({ length: 10 }, (_, i) => `AAAA${i}-BBBB${i}`);
+      verificar2fa.and.returnValue(
+        of({ ...respuestaSesion(), codigosRespaldo: codigos }),
+      );
+      await ingresar(fixture);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const campo = el(fixture).querySelector('app-configurar-2fa input');
+      (campo as HTMLInputElement).value = '123456';
+      campo?.dispatchEvent(new Event('input'));
+      el(fixture)
+        .querySelector('app-configurar-2fa form')
+        ?.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(el(fixture).querySelectorAll('.codigos-item').length).toBe(10);
+      expect(navigateByUrl).not.toHaveBeenCalled();
+      expect(el(fixture).querySelector('input[type=password]')).toBeNull();
+    });
   });
 
   it('ante un error de la API lo avisa y no navega', async () => {

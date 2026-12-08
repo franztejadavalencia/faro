@@ -35,7 +35,7 @@ El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo
 
 | # | Rol | Qué se muestra | Resultado esperado | Pantalla | Por API |
 |---|---|---|---|---|---|
-| 1 | Admin | Login → configurar la 2FA → entrar con código | El login pide `CONFIGURAR_2FA`; tras el primer código, sesión y códigos de respaldo (una sola vez); el siguiente login pide `VERIFICAR_2FA` | F4 (login); **F5 pendiente** | `POST /auth/login`, `/auth/2fa/configurar`, `/auth/2fa/verificar` |
+| 1 | Admin | Login → configurar la 2FA → entrar con código | El login pide `CONFIGURAR_2FA`; tras el primer código, sesión y códigos de respaldo (una sola vez); el siguiente login pide `VERIFICAR_2FA` | F4 y F5 (login y 2FA; la prueba en pantalla es V13) | `POST /auth/login`, `/auth/2fa/configurar`, `/auth/2fa/verificar` |
 | 1b | Admin | Negocios, suspender y activar, bitácora de plataforma | Lista con «Tienda Demo»; suspendido, el dueño **no entra**; activo, entra; la bitácora de plataforma muestra los eventos sin datos comerciales | **V12 pendiente** | `GET /plataforma/negocios`, `POST …/{id}/suspender`, `…/activar`, `GET /plataforma/bitacora` |
 | 2 | Dueño | Dashboard | 7 meses: 6 `CERRADO` y el actual `PRELIMINAR`; la **marca del cambio a General** en el mes 4 (septiembre del ensayo) y la caída de la venta neta con los mismos precios | **V11 pendiente** | `GET /analisis/dashboard?meses=7` |
 | 3 | Dueño | La leche que pierde | En cada mes cerrado: leche con MC > 0 y UN < 0; azúcar con MC < 0; aceite y leche bajo el mínimo; detergente con stock y sin ventas | **V10, V3 pendientes** | `GET /analisis/estado-resultados?mes=`, `/analisis/ranking?mes=`, `GET /inventario/stock` |
@@ -170,7 +170,7 @@ Leche · azúcar por mes (MC / UN): agosto leche **799,20 / −70,71**, azúcar 
 - El `cajero` recibe 403 en el análisis y el dashboard (no tiene esos módulos): el paso opcional del paso 3 se ajustó.
 - El listado de ventas, sin `desde`, es el del día (3 ventas POS por día en el seed); con `desde=AAAA-MM-01` es el del mes.
 - El diario va en orden ascendente; la venta nueva y su reversión están en la última página.
-- Las pantallas de 2FA (F5), POS (V5), análisis (V10, V11), cierre y cuadre (V8, V9), admin (V12) y ventas (V6)
+- Las pantallas de POS (V5), análisis (V10, V11), cierre y cuadre (V8, V9), admin (V12) y ventas (V6)
   no existen aún: **este registro es solo por API**. No se midió el tiempo de la presentación en voz alta.
 
 **Pendiente de este registro:** el ensayo en pantalla (tarea después de V12) y medir el tiempo del recorrido.

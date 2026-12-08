@@ -18,14 +18,20 @@ import { SessionService } from '@services/auth/session.service';
 import { AvisoService } from '@services/sistema/aviso.service';
 import { MsgService } from '@services/sistema/msg.service';
 import { MarcaComponent } from '@shared/components/marca/marca.component';
+import { Configurar2faComponent } from './configurar-2fa/configurar-2fa.component';
+import { Verificar2faComponent } from './verificar-2fa/verificar-2fa.component';
 
-/** Aviso cuando la cuenta pide 2FA: las pantallas llegan en F5 (respuesta 1 y A6 de F4). */
-export const AVISO_2FA_NO_DISPONIBLE =
-  'Esta cuenta requiere verificación en dos pasos, que todavía no está disponible.';
+/**
+ * Paso del login. Es **propio** del componente y no sale de `AuthService.estado2fa()`: al activar la
+ * 2FA, `verificar2fa` borra ese estado y el login volvería a la clave antes de mostrar los códigos de
+ * respaldo, que no se ven dos veces (F5, A1).
+ */
+export type PasoLogin = 'clave' | 'configurar' | 'verificar';
 
 @Component({
   selector: 'app-login',
   imports: [
+    Configurar2faComponent,
     MarcaComponent,
     MatButtonModule,
     MatCardModule,
@@ -33,6 +39,7 @@ export const AVISO_2FA_NO_DISPONIBLE =
     MatIconModule,
     MatInputModule,
     ReactiveFormsModule,
+    Verificar2faComponent,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
@@ -45,6 +52,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
+  protected readonly paso = signal<PasoLogin>('clave');
   protected readonly ocultarClave = signal(true);
   protected readonly enviando = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -66,19 +74,32 @@ export class LoginComponent {
         this.auth.login(usuario.trim(), clave),
       );
       if (respuesta.estado !== 'OK') {
-        // Descarta el token temporal y el estado que `login()` dejó en memoria.
-        this.auth.cerrarSesion();
+        // El token temporal queda en memoria (decisión 123) para el paso que sigue.
         this.form.controls.clave.reset();
-        this.aviso.advertencia(AVISO_2FA_NO_DISPONIBLE);
+        this.paso.set(
+          respuesta.estado === 'CONFIGURAR_2FA' ? 'configurar' : 'verificar',
+        );
         return;
       }
-      this.aviso.exito(this.msg.loged);
-      await this.router.navigateByUrl(this.destino());
+      await this.entrar();
     } catch (error) {
       this.aviso.errorApi(error, 'No se pudo ingresar');
     } finally {
       this.enviando.set(false);
     }
+  }
+
+  /** Fin de la 2FA: la sesión ya está guardada. */
+  protected async entrar(): Promise<void> {
+    this.aviso.exito(this.msg.loged);
+    await this.router.navigateByUrl(this.destino());
+  }
+
+  /** «Volver a ingresar»: descarta el token temporal y el estado de la 2FA. */
+  protected volverALaClave(): void {
+    this.auth.cerrarSesion();
+    this.form.controls.clave.reset();
+    this.paso.set('clave');
   }
 
   /** Con clave temporal, la única pantalla; si no, la dirección pedida antes del login o el inicio. */

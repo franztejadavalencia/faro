@@ -184,6 +184,7 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `shared/components/carga-archivo/`, `mapa-punto/` | ✗ | FARO no sube archivos; `mapa-punto` usa leaflet | — |
 | `shared/institucion/`, `shared/proyecto/`, `shared/ciclo-vida/`, `shared/catalogo-base/`, `shared/documento-adjunto/`, `shared/costeo-personal/` | ✗ | Dominios de SIAP | — |
 | `domains/login/login.component.ts`, `models/request-status.model.ts` | ~ | Sin notiflix; sin `components/seleccion-rol-operativo/`, servidor ni «continuar sin conexión». Hecho en F4: usuario y clave, `?volverA=`, 2FA pendiente con aviso (decisión 148); sin `request-status.model.ts` (señal `enviando`) | F4 |
+| `domains/login/{configurar-2fa,verificar-2fa}`, `shared/components/{qr-enrolamiento,codigos-respaldo}` | ✗ | SIAP-Dev no tiene 2FA: pantallas nuevas de FARO (contrato de `architecture.md` §11). Hecho en F5 | F5 |
 | `domains/usuario/**` (incl. `cambiar-contrasena`) | ~ | Persona de FARO con buscador (no `@institucion`, sin unidad organizacional); clave temporal; restablecer clave; sin notiflix | F6 (`cambiar-contrasena`: F4, hecha como página, no diálogo) |
 | `domains/permiso/components/permiso-rol-usuario/` | R | Matriz módulos × opciones con casillas (`mat-table`); el rol Dueño se muestra de solo lectura (decisiones 44 y 45) | F6 |
 | `domains/permiso/components/rol-usuario/` | ~ | Roles del negocio; sin notiflix | F6 |

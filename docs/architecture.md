@@ -1435,6 +1435,11 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
   - `AuthService`: `login` (unión por `estado`), `configurar2fa` y `verificar2fa` con el token
     temporal **solo en memoria**, `cambiarClave`, `refrescarSesion` (`GET /auth/sesion`) y
     `cerrarSesion` (decisión 123). El `tokenInterceptor` pone el token solo a la API.
+  - **2FA en el login** (F5, decisiones 249 a 251): `LoginComponent` lleva su **propia** señal de paso
+    (`clave` | `configurar` | `verificar`) y muestra `Configurar2faComponent` o `Verificar2faComponent` en `/login`,
+    sin rutas nuevas. No usa `AuthService.estado2fa()` para decidir: `verificar2fa` lo borra al activar y los códigos de
+    respaldo (una sola vez) desaparecerían. `shared/components/qr-enrolamiento` y `codigos-respaldo` son presentacionales
+    y los reutiliza F6. El secreto, el QR y los códigos viven solo en señales del componente.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

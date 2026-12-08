@@ -2,52 +2,77 @@
   <mat-card class="login-tarjeta" appearance="outlined">
     <mat-card-content>
       <h1 class="login-marca"><app-marca /></h1>
-      <p class="login-lema">Ingrese a su negocio</p>
 
-      <form class="flex flex-col" [formGroup]="form" (ngSubmit)="ingresar()">
-        <mat-form-field appearance="outline">
-          <mat-label>Usuario</mat-label>
-          <input matInput formControlName="usuario" autocomplete="username" />
-          @if (form.controls.usuario.hasError('required')) {
-            <mat-error>Ingrese su usuario</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Contraseña</mat-label>
-          <input
-            matInput
-            formControlName="clave"
-            autocomplete="current-password"
-            [type]="ocultarClave() ? 'password' : 'text'"
+      @switch (paso()) {
+        @case ('configurar') {
+          <app-configurar-2fa
+            (terminado)="entrar()"
+            (volver)="volverALaClave()"
           />
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            [attr.aria-label]="
-              ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'
-            "
-            (click)="ocultarClave.set(!ocultarClave())"
-          >
-            <mat-icon>{{
-              ocultarClave() ? 'visibility_off' : 'visibility'
-            }}</mat-icon>
-          </button>
-          @if (form.controls.clave.hasError('required')) {
-            <mat-error>Ingrese su contraseña</mat-error>
-          }
-        </mat-form-field>
+        }
+        @case ('verificar') {
+          <app-verificar-2fa
+            (terminado)="entrar()"
+            (volver)="volverALaClave()"
+          />
+        }
+        @default {
+          <p class="login-lema">Ingrese a su negocio</p>
 
-        <button
-          mat-flat-button
-          type="submit"
-          class="login-ingresar"
-          [disabled]="enviando()"
-        >
-          {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
-        </button>
-      </form>
+          <form
+            class="flex flex-col"
+            [formGroup]="form"
+            (ngSubmit)="ingresar()"
+          >
+            <mat-form-field appearance="outline">
+              <mat-label>Usuario</mat-label>
+              <input
+                matInput
+                formControlName="usuario"
+                autocomplete="username"
+              />
+              @if (form.controls.usuario.hasError('required')) {
+                <mat-error>Ingrese su usuario</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Contraseña</mat-label>
+              <input
+                matInput
+                formControlName="clave"
+                autocomplete="current-password"
+                [type]="ocultarClave() ? 'password' : 'text'"
+              />
+              <button
+                mat-icon-button
+                matSuffix
+                type="button"
+                [attr.aria-label]="
+                  ocultarClave() ? 'Mostrar contraseña' : 'Ocultar contraseña'
+                "
+                (click)="ocultarClave.set(!ocultarClave())"
+              >
+                <mat-icon>{{
+                  ocultarClave() ? 'visibility_off' : 'visibility'
+                }}</mat-icon>
+              </button>
+              @if (form.controls.clave.hasError('required')) {
+                <mat-error>Ingrese su contraseña</mat-error>
+              }
+            </mat-form-field>
+
+            <button
+              mat-flat-button
+              type="submit"
+              class="login-ingresar"
+              [disabled]="enviando()"
+            >
+              {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+            </button>
+          </form>
+        }
+      }
     </mat-card-content>
   </mat-card>
 </main>

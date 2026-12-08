@@ -157,15 +157,21 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         B4; con `debeCambiarClave` solo deja entrar a cambiar contraseña; cerrar sesión en una
         pestaña cierra las demás · cerrada 2026-11-29 (decisiones 148 a 154; incluye `seed:dueno` en el
         backend para la prueba manual)
-- [ ] F5 · Pantallas 2FA: configurar (QR + primer código + códigos de respaldo una sola vez) y
+- [x] F5 · Pantallas 2FA: configurar (QR + primer código + códigos de respaldo una sola vez) y
         verificar (código o respaldo) dentro del login · flujo completo contra B5 con una app
         TOTP real
+        · cerrada 2026-12-08 (decisiones 249 a 251: paso propio del login sin rutas nuevas, códigos de respaldo
+        con copiar, descargar y casilla obligatoria, piezas compartidas para F6; la prueba con la app real la hace
+        el usuario tras reiniciar `faro_dev`, pasos en `docs/revisiones/F5.md`)
 - [ ] F6 · Pantallas de usuarios (buscador de persona con alta en el mismo formulario, clave
         temporal, restablecer, desbloquear), de permisos (matriz `mat-table`, Dueño de solo
         lectura, roles propios), **consulta de la bitácora del negocio** (filtros por
         usuario, evento y fecha) y **2FA del dueño** (activar con QR y códigos, desactivar,
         regenerar códigos; decisión 97) · CRUD funcional contra B6 y B7; bitácora filtrable
-        contra B7; 2FA del dueño contra B7
+        contra B7; 2FA del dueño contra B7. De la revisión de F5: activar y desactivar la 2FA
+        responden el **token nuevo** (suben `version_sesion`): se guarda la sesión **antes** de
+        mostrar los códigos (`CodigosRespaldoComponent` y `QrEnrolamientoComponent` de F5), o el
+        siguiente 401 cierra la sesión y los códigos se pierden; spec del caso
 
 ## Fase 2: Dominio de FARO (Sonnet; "(Opus)" donde se indica)
 Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después de su D.
