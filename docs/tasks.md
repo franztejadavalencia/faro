@@ -330,7 +330,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         · cerrada 2026-12-07 (decisiones 237 a 242: serie anclada al hoy real con `hoy` como parámetro, solo
         `DEMO_CLAVE` nueva, fallo a mitad deja lo escrito, venta y compra anuladas en el mes actual, historias
         comprobadas mes a mes por el e2e, `registrarEnNegocio` también sin usuario)
-- [ ] D18 · Guion de la defensa `docs/defensa.md` (solo documentación): recorrido de la demo
+- [x] D18 · Guion de la defensa `docs/defensa.md` (solo documentación): recorrido de la demo
         (login con enrolamiento 2FA del admin, dashboard, la leche que pierde, POS en vivo,
         anulación, cierre con cuadre) para ensayarlo · recorrido ensayado completo sobre los
         datos de D17. De la revisión de D17:
@@ -340,6 +340,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         - La anulación en vivo usa otra venta del mes actual (la última de hoy ya está anulada).
         - Antes de ensayar: `DEMO_CLAVE` y `ADMIN_*` en `.env.development` y `npm run seed:demo`
           sobre `faro_dev` vacía; si el admin ya tenía 2FA, el guion no enrola en vivo.
+        · cerrada 2026-12-08 (decisiones 243 a 248: ensayado por API sobre los datos de D17, con dos columnas
+        «pantalla» y «por API»; el ensayo en pantalla queda en la tarea V13; `faro_dev` se reinicia antes de la
+        defensa real)
 - [ ] V1 · Registro autoservicio (con `fecha_inicio`) + configuración del negocio (régimen con
         historial, prorrateo, categorías de gasto) · flujo contra D1 y D2
 - [ ] V2 · Catálogo: líneas, productos, proveedores (buscador de persona) · CRUD contra D4
@@ -363,6 +366,12 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         los datos de D17
 - [ ] V12 · Admin de plataforma: negocios, suspender, restablecer y desbloquear, **restablecer la
         2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D16
+- [ ] V13 · Ensayo en pantalla del guion `docs/defensa.md` (decisión 243): recorrer los seis pasos sobre las
+        pantallas F5 y V1 a V12 con un `faro_dev` recién sembrada, completar la columna «pantalla» y el registro
+        (incluido el tiempo del recorrido en voz alta) · recorrido completo en pantalla sin recurrir a Swagger.
+        De la revisión de D18: en `defensa.md` (paso 1b), «spec §3» → **spec §2**; el paso opcional «sin
+        `ver_costos`» se muestra creando en vivo un rol con `estado_resultados.ver` sin `ver_costos` (el cajero
+        no tiene análisis), o se quita del guion.
 
 **Orden sugerido**: B1, B2, B2b, B3–B8, A7 → B9 → F2–F6 (en paralelo con D1 cuando haya
 contrato) → D1, D2, V1 → D3 → D4, V2 → D5 → D6 → D7, D8, V3 → D9, V4 → D10, V5, V6 → D11, V7
