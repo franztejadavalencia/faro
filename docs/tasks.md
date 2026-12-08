@@ -364,16 +364,17 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         · cerrada 2026-12-08 (decisiones 243 a 248: ensayado por API sobre los datos de D17, con dos columnas
         «pantalla» y «por API»; el ensayo en pantalla queda en la tarea V13; `faro_dev` se reinicia antes de la
         defensa real)
-- [ ] V1 · (partida en V1a y V1b por la respuesta 1 de `docs/revisiones/V1.md`; se aplican una por vez, A2)
+- [x] V1 · (partida en V1a y V1b por la respuesta 1 de `docs/revisiones/V1.md`; se aplican una por vez, A2)
 - [x] V1a · **Registro autoservicio** en `/registro` (público; formulario en pasos con nombre, NIT, valuación, régimen
         inicial, mes de inicio y cuenta; login automático al terminar) · flujo contra D2; el catálogo de regímenes pasa a
         público en el backend · hecha 2026-12-08 (decisiones 260 a 262), a la espera de su revisión
-- [ ] V1b · **Configuración del negocio**: datos (valuación y mes de inicio en solo lectura), régimen con historial y
+- [x] V1b · **Configuración del negocio**: datos (valuación y mes de inicio en solo lectura), régimen con historial y
         cambio, criterio de prorrateo con porcentajes por línea y categorías de gasto · flujo contra D1, D2 y D4.
         De la revisión de V1a: el correo que el registro pasa al login cuando falla el login automático va en el
         `state` de la navegación (`router.navigate([RUTAS.LOGIN], { state: { usuario } })`), no en `?usuario=` de la
         URL, para que no quede en el historial ni en los logs del servidor (OWASP: no poner datos personales en la URL);
         actualizar su spec y la decisión 261
+        · hecha 2026-12-08 (decisiones 263 a 266), a la espera de su revisión
 - [ ] V2 · Catálogo: líneas, productos, proveedores (buscador de persona) · CRUD contra D4
 - [ ] V3 · Inventario: carga de inventario inicial, ajustes, kardex, stock valorado con aviso de
         mínimo · contra D7 y D8

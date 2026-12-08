@@ -88,6 +88,25 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'configuracion/negocio',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.NEGOCIO },
+        loadComponent: () =>
+          import('./domains/negocio/negocio/negocio.component').then(
+            (m) => m.NegocioComponent,
+          ),
+      },
+      {
+        path: 'configuracion/categorias-gasto',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.CATEGORIAS_GASTO },
+        loadComponent: () =>
+          import('./domains/negocio/categorias-gasto/categorias-gasto.component').then(
+            (m) => m.CategoriasGastoComponent,
+          ),
+      },
+      {
         // La 2FA del dueño es una acción de la cuenta (`@SoloAutenticado`): sin módulo; el 403 del
         // backend se explica en la pantalla (F6, respuesta 2).
         path: 'cuenta/seguridad',

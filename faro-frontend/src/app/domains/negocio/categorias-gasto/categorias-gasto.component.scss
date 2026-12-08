@@ -1,0 +1,63 @@
+.categorias {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.categorias-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.categorias-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.categorias-ayuda {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.categorias-filtros {
+  margin-bottom: 16px;
+}
+
+.categorias-tabla {
+  overflow-x: auto;
+}
+
+.categorias-col-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.categoria-inactiva {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.categorias-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

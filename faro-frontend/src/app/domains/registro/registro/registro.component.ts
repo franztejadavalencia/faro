@@ -261,8 +261,7 @@ export class RegistroComponent implements OnInit {
       // Red, 429 o 401: la cuenta existe; se sigue por el login.
     }
     this.aviso.advertencia(AVISO_CUENTA_CREADA);
-    await this.router.navigate([RUTAS.LOGIN], {
-      queryParams: { usuario: correo },
-    });
+    // En el `state` y no en la URL: así el correo no queda en el historial ni en los logs (OWASP).
+    await this.router.navigate([RUTAS.LOGIN], { state: { usuario: correo } });
   }
 }

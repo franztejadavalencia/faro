@@ -1,0 +1,128 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title
+      >Criterio de prorrateo de los gastos indirectos</mat-card-title
+    >
+  </mat-card-header>
+  <mat-card-content>
+    <p class="prorrateo-ayuda">
+      Es la forma de repartir entre sus productos los gastos del mes que no son
+      de un producto en particular. El cambio rige desde el próximo cierre.
+    </p>
+
+    <mat-radio-group
+      class="prorrateo-opciones"
+      aria-label="Criterio de prorrateo"
+      [value]="criterio()"
+      [disabled]="!puedeEditar()"
+      (change)="elegir($event.value)"
+    >
+      @for (o of opciones; track o.codigo) {
+        <mat-radio-button [value]="o.codigo">
+          {{ o.nombre }}
+          <span class="prorrateo-texto">{{ o.descripcion }}</span>
+        </mat-radio-button>
+      }
+    </mat-radio-group>
+
+    @if (puedeEditar()) {
+      <div class="seccion-acciones">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="!criterioCambiado() || enviandoCriterio()"
+          (click)="descartarCriterio()"
+        >
+          Descartar
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!criterioCambiado() || enviandoCriterio()"
+          (click)="guardarCriterio()"
+        >
+          {{ enviandoCriterio() ? 'Guardando…' : 'Guardar criterio' }}
+        </button>
+      </div>
+    }
+
+    @if (esManual()) {
+      <h3 class="prorrateo-subtitulo">Porcentaje por línea</h3>
+      <p class="seccion-nota" role="note">
+        <mat-icon>info</mat-icon>
+        {{ avisoCierre }}
+      </p>
+
+      @if (cargandoLineas()) {
+        <p class="prorrateo-texto">Cargando…</p>
+      } @else if (lineas().length === 0) {
+        <p class="prorrateo-texto">
+          Aún no hay líneas: créelas en el catálogo de productos y vuelva aquí
+          para repartir los porcentajes.
+        </p>
+      } @else {
+        <div class="prorrateo-campos">
+          @for (l of lineas(); track l.idLinea; let i = $index) {
+            <mat-form-field appearance="outline" class="prorrateo-campo">
+              <mat-label>{{ l.linea }}</mat-label>
+              <input
+                matInput
+                inputmode="decimal"
+                autocomplete="off"
+                [formControl]="campos.at(i)"
+              />
+              <span matTextSuffix>%</span>
+              @if (campos.at(i).hasError('porcentaje')) {
+                <mat-error>Hasta 100, con 2 decimales como máximo</mat-error>
+              }
+            </mat-form-field>
+          }
+        </div>
+
+        <p class="prorrateo-suma" role="status" aria-live="polite">
+          @if (suma().centesimas === null) {
+            <mat-icon>error</mat-icon>
+            Revise los porcentajes: alguno no es válido.
+          } @else if (suma().completo) {
+            <mat-icon>check_circle</mat-icon>
+            Completo: suma <span class="cifra">100,00</span> %.
+          } @else if (suma().sobran > 0) {
+            <mat-icon>error</mat-icon>
+            Suma
+            <span class="cifra">{{ legible(suma().centesimas ?? 0) }}</span> %:
+            se pasa por <span class="cifra">{{ legible(suma().sobran) }}</span
+            >.
+          } @else {
+            <mat-icon>pending</mat-icon>
+            Suma
+            <span class="cifra">{{ legible(suma().centesimas ?? 0) }}</span> %:
+            le faltan
+            <span class="cifra">{{ legible(suma().faltan) }}</span> para llegar
+            a 100.
+          }
+        </p>
+
+        @if (puedeEditar()) {
+          <div class="seccion-acciones">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!lineasCambiadas() || enviandoLineas()"
+              (click)="descartarLineas()"
+            >
+              Descartar
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!puedeGuardarLineas()"
+              (click)="guardarLineas()"
+            >
+              {{ enviandoLineas() ? 'Guardando…' : 'Guardar porcentajes' }}
+            </button>
+          </div>
+        }
+      }
+    }
+  </mat-card-content>
+</mat-card>

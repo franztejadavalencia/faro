@@ -1,0 +1,49 @@
+<h1 mat-dialog-title>
+  {{ data.categoria ? 'Renombrar categoría' : 'Nueva categoría de gasto' }}
+</h1>
+<mat-dialog-content>
+  <form
+    id="categoria-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" autocomplete="off" required />
+      <mat-hint>{{ form.controls.nombre.value.length }}/100</mat-hint>
+      @if (form.controls.nombre.hasError('required')) {
+        <mat-error>Ingrese el nombre de la categoría</mat-error>
+      }
+    </mat-form-field>
+    @if (data.categoria) {
+      <p class="categoria-nota">
+        También cambia el nombre de su cuenta contable
+        {{ data.categoria.cuenta.codigo }}.
+      </p>
+    } @else {
+      <p class="categoria-nota">
+        Se crea junto con su propia cuenta contable de gastos indirectos.
+      </p>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="categoria-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

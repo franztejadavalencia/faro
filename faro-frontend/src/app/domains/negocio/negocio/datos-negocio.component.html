@@ -1,0 +1,80 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Datos del negocio</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (!puedeEditar()) {
+      <p class="seccion-nota" role="status">
+        <mat-icon>lock</mat-icon>
+        Solo lectura. {{ motivoSinPermiso }}
+      </p>
+    }
+    <form
+      id="datos-form"
+      class="flex flex-col"
+      [formGroup]="form"
+      (ngSubmit)="guardar()"
+    >
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del negocio</mat-label>
+        <input matInput formControlName="nombre" autocomplete="off" required />
+        <mat-hint>{{ form.controls.nombre.value.length }}/200</mat-hint>
+        @if (form.controls.nombre.hasError('required')) {
+          <mat-error>Ingrese el nombre del negocio</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>NIT</mat-label>
+        <input
+          matInput
+          formControlName="nit"
+          autocomplete="off"
+          inputmode="numeric"
+        />
+        <mat-hint
+          >Opcional. De 5 a 20 dígitos; si lo deja vacío se borra.</mat-hint
+        >
+        @if (form.controls.nit.hasError('pattern')) {
+          <mat-error>El NIT debe tener de 5 a 20 dígitos</mat-error>
+        }
+      </mat-form-field>
+    </form>
+
+    <dl class="datos-fijos">
+      <div>
+        <dt><mat-icon>lock</mat-icon>Método de valuación</dt>
+        <dd>{{ valuacion() }}</dd>
+      </div>
+      <div>
+        <dt><mat-icon>lock</mat-icon>Mes en que empezó a usar FARO</dt>
+        <dd>
+          {{ mesInicio() }}
+          <span class="datos-fecha"
+            >(desde el {{ negocio().fechaInicio | formatoFecha }})</span
+          >
+        </dd>
+      </div>
+    </dl>
+    <p class="datos-motivo">{{ motivoFijos }}</p>
+  </mat-card-content>
+  @if (puedeEditar()) {
+    <mat-card-actions class="seccion-acciones">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="!form.dirty || enviando()"
+        (click)="descartar()"
+      >
+        Descartar cambios
+      </button>
+      <button
+        mat-flat-button
+        type="submit"
+        form="datos-form"
+        [disabled]="!form.dirty || enviando()"
+      >
+        {{ enviando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </mat-card-actions>
+  }
+</mat-card>

@@ -1,0 +1,77 @@
+<h1 mat-dialog-title>Cambiar régimen tributario</h1>
+<mat-dialog-content>
+  <form
+    id="cambio-regimen-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    <mat-radio-group
+      formControlName="regimen"
+      class="cambio-opciones"
+      aria-label="Régimen nuevo"
+    >
+      @for (r of data.regimenes; track r.codigo) {
+        <mat-radio-button [value]="r.codigo">
+          {{ r.nombre }}
+          <span class="cambio-texto">
+            @if (r.factura) {
+              Con factura. IVA {{ tasa(r.tasaIva) }} e IT {{ tasa(r.tasaIt) }}.
+            } @else {
+              Sin factura: el impuesto fijo se registra como un gasto.
+            }
+          </span>
+        </mat-radio-button>
+      }
+    </mat-radio-group>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Rige desde</mat-label>
+      <mat-select formControlName="fechaDesde" required>
+        @for (m of data.meses; track m.valor) {
+          <mat-option [value]="m.valor">{{ m.etiqueta }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>Desde el día 1 de ese mes.</mat-hint>
+    </mat-form-field>
+
+    <ul class="cambio-avisos">
+      <li>
+        No se recalculan los documentos ya registrados: cada uno conserva el
+        régimen de su fecha.
+      </li>
+      <li>
+        Con los mismos precios, la venta neta cambia (cambian el IVA y el IT).
+      </li>
+    </ul>
+
+    @if (conflicto(); as texto) {
+      <div class="cambio-alerta" role="alert">
+        <mat-icon>warning</mat-icon>
+        <div>
+          <p>{{ texto }}</p>
+          <p>{{ explicacion }}</p>
+        </div>
+      </div>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="cambio-regimen-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Cambiar régimen' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,112 @@
+<section class="categorias">
+  <header class="categorias-cabecera">
+    <h1 class="categorias-titulo">Categorías de gasto</h1>
+    @if (puedeCrear()) {
+      <button mat-flat-button type="button" (click)="nueva()">
+        <mat-icon>add</mat-icon>
+        Nueva categoría
+      </button>
+    }
+  </header>
+
+  <p class="categorias-ayuda">
+    Las categorías agrupan sus gastos indirectos (alquiler, luz, sueldos…). Cada
+    una tiene su propia cuenta contable, que se crea sola.
+  </p>
+
+  <div class="categorias-filtros">
+    <mat-slide-toggle
+      [checked]="verInactivas()"
+      (change)="alternarInactivas($event.checked)"
+    >
+      Ver también las desactivadas
+    </mat-slide-toggle>
+  </div>
+
+  <div class="categorias-tabla">
+    <table
+      mat-table
+      [dataSource]="categorias()"
+      aria-label="Categorías de gasto"
+    >
+      <ng-container matColumnDef="cuenta">
+        <th mat-header-cell *matHeaderCellDef>Cuenta</th>
+        <td mat-cell *matCellDef="let c" class="cifra">
+          {{ c.cuenta.codigo }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Categoría</th>
+        <td mat-cell *matCellDef="let c">{{ c.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.activa) {
+            Activa
+          } @else {
+            <span class="categoria-inactiva">
+              <mat-icon>block</mat-icon>Desactivada
+            </span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="categorias-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let c" class="categorias-col-acciones">
+          @if (c.activa) {
+            @if (puedeEditar()) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Renombrar categoría"
+                matTooltip="Renombrar"
+                (click)="renombrar(c)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+            @if (puedeEliminar()) {
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Desactivar categoría"
+                matTooltip="Desactivar"
+                (click)="desactivar(c)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          } @else if (puedeEditar()) {
+            <button
+              mat-stroked-button
+              type="button"
+              aria-label="Reactivar categoría"
+              (click)="reactivar(c)"
+            >
+              <mat-icon>restore</mat-icon>
+              Reactivar
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="categorias-vacio" [attr.colspan]="columnas.length">
+          {{
+            cargando()
+              ? 'Cargando…'
+              : 'No hay categorías. Cree la primera para poder registrar gastos.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+</section>

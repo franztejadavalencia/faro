@@ -218,7 +218,7 @@ describe('RegistroComponent', () => {
     expect(registrar).toHaveBeenCalledTimes(1);
     expect(aviso.advertencia).toHaveBeenCalledOnceWith(AVISO_CUENTA_CREADA);
     expect(navigate).toHaveBeenCalledOnceWith(['/login'], {
-      queryParams: { usuario: 'ana@correo.com' },
+      state: { usuario: 'ana@correo.com' },
     });
     expect(JSON.stringify(navigate.calls.allArgs())).not.toContain(
       'una-clave-larga',

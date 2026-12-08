@@ -1,0 +1,22 @@
+.negocio {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.negocio-cabecera {
+  margin-bottom: 16px;
+}
+
+.negocio-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.negocio-secciones {
+  display: grid;
+  gap: 16px;
+}
+
+.negocio-estado {
+  color: var(--mat-sys-on-surface-variant);
+}

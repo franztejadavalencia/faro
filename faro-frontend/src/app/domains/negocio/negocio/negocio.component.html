@@ -1,0 +1,25 @@
+<section class="negocio">
+  <header class="negocio-cabecera">
+    <h1 class="negocio-titulo">Mi negocio</h1>
+  </header>
+
+  @if (negocio(); as n) {
+    <div class="negocio-secciones">
+      <app-datos-negocio [negocio]="n" (guardado)="alGuardar($event)" />
+      <app-regimen-negocio
+        [negocio]="n"
+        (cambiado)="alCambiarRegimen($event)"
+      />
+      <app-prorrateo-negocio [negocio]="n" (guardado)="alGuardar($event)" />
+    </div>
+  } @else if (cargando()) {
+    <p class="negocio-estado">Cargando…</p>
+  } @else if (fallo()) {
+    <p class="negocio-estado">
+      No se pudieron cargar los datos del negocio.
+      <button mat-stroked-button type="button" (click)="cargar()">
+        Reintentar
+      </button>
+    </p>
+  }
+</section>

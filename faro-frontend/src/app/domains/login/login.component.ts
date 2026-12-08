@@ -58,13 +58,16 @@ export class LoginComponent {
   protected readonly ocultarClave = signal(true);
   protected readonly enviando = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    // Tras un registro cuyo login automático falló llega `?usuario=<correo>` (A1 de V1): solo el correo, nunca la clave.
-    usuario: [
-      this.route.snapshot.queryParamMap.get('usuario') ?? '',
-      [Validators.required],
-    ],
+    // Tras un registro cuyo login automático falló llega el correo en el `state` de la navegación (A1 de
+    // V1): no queda en la URL ni en los logs del servidor. Solo el correo, nunca la clave.
+    usuario: [this.usuarioPrecargado(), [Validators.required]],
     clave: ['', [Validators.required]],
   });
+
+  private usuarioPrecargado(): string {
+    const usuario = this.router.currentNavigation()?.extras.state?.['usuario'];
+    return typeof usuario === 'string' ? usuario : '';
+  }
 
   protected async ingresar(): Promise<void> {
     if (this.enviando()) return;

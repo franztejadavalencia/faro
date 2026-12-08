@@ -1468,7 +1468,14 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     del sistema, no del frontend), cuándo empieza (selector de **13 meses** calculados con el día de hoy en La Paz), su cuenta (el correo es el usuario;
     contraseña de 8 caracteres y 72 bytes con confirmación) y un resumen. `POST /api/registro` responde 201 **sin sesión**: el frontend abre la sesión
     con `POST /auth/login` y las mismas credenciales, una sola vez; si eso falla **no reintenta el registro** (daría el 409 genérico) y lleva a
-    `/login?usuario=<correo>`. La clave nunca va a la URL, a los avisos, a `console` ni al almacenamiento.
+    `/login` con el correo en el **`state` de la navegación**, no en la URL (decisión 263). La clave nunca va a la URL, a los avisos, a `console` ni al almacenamiento.
+  - **Configuración del negocio** (V1b, decisiones 263 a 266; módulo `negocio`, `/configuracion/negocio`, y `categorias_gasto`,
+    `/configuracion/categorias-gasto`; ambas rutas ya salen del menú del backend): `domains/negocio/` con `NegocioService`, `CategoriaGastoService`
+    y `RegimenService`, más `CierreService` en `domains/cierre/` (solo `GET /cierre`). La página «Mi negocio» agrupa tres secciones que guardan por
+    separado y comparten `cambiosSinEnviarGuard`: **datos** (nombre y NIT; el método de valuación y el mes de inicio solo se ven, decisiones 8 y 59),
+    **régimen** (vigente con sus tasas, historial y «Cambiar régimen» con los meses que el backend aceptaría, decisión 161) y **prorrateo** (criterio y,
+    con `MANUAL_LINEA`, el porcentaje por línea con suma en vivo en centésimas enteras, decisión 264). Las categorías de gasto se crean, renombran,
+    desactivan y reactivan con el texto del backend en los 409. Utilidades comunes de mes (La Paz) en `shared/utils/mes.util.ts`.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

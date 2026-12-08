@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.regimen-vigente {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+.regimen-subtitulo {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.regimen-historial {
+  margin: 0 0 16px;
+  padding: 0 0 0 8px;
+  list-style: none;
+  border-left: 2px solid var(--faro-azul);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 4px 0 4px 12px;
+  }
+}
+
+.regimen-mes {
+  min-width: 11ch;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.regimen-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: var(--faro-azul);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.regimen-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.seccion-acciones {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 16px;
+}

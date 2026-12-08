@@ -52,17 +52,18 @@ describe('LoginComponent', () => {
             snapshot: {
               queryParamMap: convertToParamMap({
                 ...(volverA ? { volverA } : {}),
-                ...(usuario ? { usuario } : {}),
               }),
             },
           },
         },
       ],
     });
-    navigateByUrl = spyOn(
-      TestBed.inject(Router),
-      'navigateByUrl',
-    ).and.resolveTo(true);
+    const router = TestBed.inject(Router);
+    // El correo llega en el `state` de la navegación en curso, no en la URL (A1 de V1).
+    Object.defineProperty(router, 'currentNavigation', {
+      value: signal(usuario ? { extras: { state: { usuario } } } : null),
+    });
+    navigateByUrl = spyOn(router, 'navigateByUrl').and.resolveTo(true);
     const fixture = TestBed.createComponent(LoginComponent);
     fixture.detectChanges();
     return fixture;
@@ -85,7 +86,7 @@ describe('LoginComponent', () => {
     await fixture.whenStable();
   }
 
-  it('trae el correo precargado tras un registro cuyo login automático falló, y la clave vacía', () => {
+  it('trae el correo precargado (del `state`, no de la URL) tras un registro cuyo login automático falló, y la clave vacía', () => {
     const fixture = crear(null, 'ana@correo.com');
     const campos = (fixture.nativeElement as HTMLElement).querySelectorAll(
       'input',

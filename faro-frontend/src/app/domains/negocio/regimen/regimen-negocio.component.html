@@ -1,0 +1,61 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Régimen tributario</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <p class="regimen-vigente">
+      <strong>{{ vigente().nombre }}</strong>
+      <span>
+        desde {{ desde(vigente().fechaDesde) }}.
+        @if (vigente().factura) {
+          Con factura. IVA {{ tasa(vigente().tasaIva) }} e IT
+          {{ tasa(vigente().tasaIt) }}.
+        } @else {
+          Sin factura: el impuesto fijo se registra como un gasto.
+        }
+      </span>
+    </p>
+
+    <h3 class="regimen-subtitulo">Historial</h3>
+    <ol class="regimen-historial" aria-label="Historial de regímenes">
+      @for (r of historial(); track r.fechaDesde; let primero = $first) {
+        <li>
+          <span class="regimen-mes">{{ desde(r.fechaDesde) }}</span>
+          <span>{{ r.nombre }}</span>
+          @if (primero) {
+            <span class="regimen-marca"
+              ><mat-icon>check_circle</mat-icon>Vigente hoy</span
+            >
+          }
+        </li>
+      } @empty {
+        <li class="regimen-vacio">
+          {{ cargando() ? 'Cargando…' : 'Sin historial.' }}
+        </li>
+      }
+    </ol>
+
+    <p class="regimen-nota">
+      Un cambio rige desde el día 1 de un mes y no recalcula lo ya registrado:
+      cada compra, venta o gasto usa el régimen de su fecha.
+    </p>
+    @if (!cargando() && puedeEditar() && meses().length === 0) {
+      <p class="regimen-nota" role="status">
+        <mat-icon>info</mat-icon>
+        {{ motivoSinMeses }}
+      </p>
+    }
+  </mat-card-content>
+  @if (puedeEditar()) {
+    <mat-card-actions class="seccion-acciones">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="cargando() || meses().length === 0 || otros().length === 0"
+        (click)="cambiar()"
+      >
+        Cambiar régimen
+      </button>
+    </mat-card-actions>
+  }
+</mat-card>
