@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.clave-campo {
+  width: 100%;
+}
+
+.clave-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}

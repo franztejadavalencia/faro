@@ -1,0 +1,215 @@
+<h1 mat-dialog-title>{{ editando ? 'Editar usuario' : 'Nuevo usuario' }}</h1>
+<mat-dialog-content>
+  <form
+    id="usuario-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    @if (!editando) {
+      <section aria-labelledby="persona-titulo">
+        <h2 id="persona-titulo" class="form-seccion">Persona</h2>
+        @if (modoPersona() === 'existente') {
+          <app-combobox
+            formControlName="idPersona"
+            label="Buscar persona"
+            hint="Escriba al menos 2 letras del nombre o el documento"
+            appearance="outline"
+            [options]="opcionesPersona()"
+            [displayWith]="nombrePersona"
+            [valueWith]="idPersona"
+            [subtextWith]="detallePersona"
+            [disabledReason]="motivoPersona"
+            [busquedaExterna]="true"
+            (textoEscrito)="buscar($event)"
+            (opcionElegida)="alElegirPersona($event)"
+          />
+          <button
+            mat-button
+            type="button"
+            class="form-enlace"
+            (click)="cambiarModo('nueva')"
+          >
+            <mat-icon>person_add</mat-icon>
+            No está en la lista: crear persona nueva
+          </button>
+        } @else {
+          <ng-container formGroupName="persona">
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre</mat-label>
+              <input matInput formControlName="nombre" autocomplete="off" />
+              @if (form.controls.persona.controls.nombre.hasError('required')) {
+                <mat-error>Ingrese el nombre</mat-error>
+              }
+            </mat-form-field>
+            <div class="form-fila">
+              <mat-form-field appearance="outline">
+                <mat-label>Apellido paterno</mat-label>
+                <input matInput formControlName="paterno" autocomplete="off" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Apellido materno</mat-label>
+                <input matInput formControlName="materno" autocomplete="off" />
+              </mat-form-field>
+            </div>
+            <div class="form-fila">
+              <mat-form-field appearance="outline">
+                <mat-label>Tipo de documento</mat-label>
+                <mat-select formControlName="tipoDocumento">
+                  <mat-option value="">Ninguno</mat-option>
+                  @for (tipo of tiposDocumento; track tipo) {
+                    <mat-option [value]="tipo">{{ tipo }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Número de documento</mat-label>
+                <input
+                  matInput
+                  formControlName="documento"
+                  autocomplete="off"
+                />
+              </mat-form-field>
+            </div>
+            @if (form.controls.persona.hasError('documentoIncompleto')) {
+              <p class="form-error" role="alert">
+                Indique el tipo y el número de documento, o deje los dos vacíos.
+              </p>
+            }
+            <div class="form-fila">
+              <mat-form-field appearance="outline">
+                <mat-label>Correo</mat-label>
+                <input
+                  matInput
+                  type="email"
+                  formControlName="correo"
+                  autocomplete="off"
+                />
+                @if (form.controls.persona.controls.correo.hasError('email')) {
+                  <mat-error>Ingrese un correo válido</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Teléfono</mat-label>
+                <input
+                  matInput
+                  type="tel"
+                  formControlName="telefono"
+                  autocomplete="off"
+                />
+              </mat-form-field>
+            </div>
+          </ng-container>
+          <button
+            mat-button
+            type="button"
+            class="form-enlace"
+            (click)="cambiarModo('existente')"
+          >
+            <mat-icon>search</mat-icon>
+            Buscar una persona que ya existe
+          </button>
+        }
+      </section>
+
+      <section aria-labelledby="acceso-titulo">
+        <h2 id="acceso-titulo" class="form-seccion">Acceso</h2>
+        <mat-form-field appearance="outline">
+          <mat-label>Usuario (login)</mat-label>
+          <input matInput formControlName="usuario" autocomplete="off" />
+          <mat-hint
+            >Se recomienda el correo: el usuario es único en toda la
+            plataforma.</mat-hint
+          >
+          @if (form.controls.usuario.hasError('required')) {
+            <mat-error>Ingrese el usuario</mat-error>
+          } @else if (form.controls.usuario.hasError('pattern')) {
+            <mat-error>El usuario no puede llevar espacios</mat-error>
+          } @else if (form.controls.usuario.hasError('ocupado')) {
+            <mat-error>Ese nombre de usuario no está disponible.</mat-error>
+          }
+        </mat-form-field>
+        <app-clave-temporal [control]="form.controls.claveTemporal" />
+      </section>
+    } @else {
+      <section aria-labelledby="contacto-titulo" formGroupName="persona">
+        <h2 id="contacto-titulo" class="form-seccion">Datos de contacto</h2>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre" autocomplete="off" />
+          @if (form.controls.persona.controls.nombre.hasError('required')) {
+            <mat-error>Ingrese el nombre</mat-error>
+          }
+        </mat-form-field>
+        <div class="form-fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Apellido paterno</mat-label>
+            <input matInput formControlName="paterno" autocomplete="off" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Apellido materno</mat-label>
+            <input matInput formControlName="materno" autocomplete="off" />
+          </mat-form-field>
+        </div>
+        <div class="form-fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Correo</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="correo"
+              autocomplete="off"
+            />
+            @if (form.controls.persona.controls.correo.hasError('email')) {
+              <mat-error>Ingrese un correo válido</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input
+              matInput
+              type="tel"
+              formControlName="telefono"
+              autocomplete="off"
+            />
+          </mat-form-field>
+        </div>
+      </section>
+    }
+
+    <section aria-labelledby="rol-titulo">
+      <h2 id="rol-titulo" class="form-seccion">Rol</h2>
+      <mat-form-field appearance="outline">
+        <mat-label>Rol</mat-label>
+        <mat-select formControlName="idRolUsuario" required>
+          @for (rol of rolesAsignables(); track rol.idRolUsuario) {
+            <mat-option [value]="rol.idRolUsuario">{{ rol.nombre }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>El rol Dueño no se asigna.</mat-hint>
+        @if (form.controls.idRolUsuario.hasError('required')) {
+          <mat-error>Elija un rol</mat-error>
+        }
+      </mat-form-field>
+    </section>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="usuario-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    (click)="cancelar()"
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

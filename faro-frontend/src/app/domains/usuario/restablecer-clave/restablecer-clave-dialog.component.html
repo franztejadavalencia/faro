@@ -1,0 +1,28 @@
+<h1 mat-dialog-title>Restablecer clave</h1>
+<mat-dialog-content>
+  <p class="restablecer-advertencia">
+    Se cerrarán las sesiones abiertas de
+    <strong>{{ data.usuario.nombre }}</strong> y tendrá que cambiar esta clave
+    al entrar.
+  </p>
+  <app-clave-temporal [control]="clave" etiqueta="Nueva clave temporal" />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+    (click)="restablecer()"
+  >
+    {{ enviando() ? 'Restableciendo…' : 'Restablecer' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

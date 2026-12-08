@@ -3,7 +3,9 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@guards/auth.guard';
 import { cambiosSinEnviarGuard } from '@guards/cambios-sin-enviar.guard';
 import { debeCambiarClaveGuard } from '@guards/debe-cambiar-clave.guard';
+import { permisoGuard } from '@guards/permiso.guard';
 import { redirectGuard } from '@guards/redirect.guard';
+import { MODULOS } from '@shared/constants/modulos';
 
 /**
  * `/login` sin sesión; el resto cuelga del layout, que exige sesión y, con clave temporal, solo deja
@@ -38,6 +40,34 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./domains/usuario/cambiar-contrasena/cambiar-contrasena.component').then(
             (m) => m.CambiarContrasenaComponent,
+          ),
+      },
+      {
+        path: 'seguridad/usuarios',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.USUARIOS },
+        loadComponent: () =>
+          import('./domains/usuario/usuarios/usuarios.component').then(
+            (m) => m.UsuariosComponent,
+          ),
+      },
+      {
+        path: 'seguridad/roles',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.ROLES },
+        loadComponent: () =>
+          import('./domains/permiso/roles/roles.component').then(
+            (m) => m.RolesComponent,
+          ),
+      },
+      {
+        path: 'seguridad/roles/:id/permisos',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.ROLES },
+        loadComponent: () =>
+          import('./domains/permiso/matriz-permisos/matriz-permisos.component').then(
+            (m) => m.MatrizPermisosComponent,
           ),
       },
       {

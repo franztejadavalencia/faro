@@ -1,0 +1,48 @@
+<h1 mat-dialog-title>{{ data.rol ? 'Editar rol' : 'Nuevo rol' }}</h1>
+<mat-dialog-content>
+  <form
+    id="rol-form"
+    class="flex flex-col"
+    [formGroup]="form"
+    (ngSubmit)="guardar()"
+  >
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" autocomplete="off" required />
+      @if (form.controls.nombre.hasError('required')) {
+        <mat-error>Ingrese el nombre del rol</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <textarea matInput rows="2" formControlName="descripcion"></textarea>
+      <mat-hint
+        >Opcional. {{ form.controls.descripcion.value.length }}/200</mat-hint
+      >
+    </mat-form-field>
+    @if (!data.rol) {
+      <p class="rol-nota">
+        El rol nace sin permisos: se los da después, en la matriz.
+      </p>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button
+    mat-raised-button
+    type="submit"
+    form="rol-form"
+    class="boton-form-aceptar"
+    [disabled]="enviando()"
+  >
+    {{ enviando() ? 'Guardando…' : 'Guardar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    class="boton-form-cancelar"
+    mat-dialog-close
+  >
+    Cancelar
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,82 @@
+<section class="roles">
+  <header class="roles-cabecera">
+    <h1 class="roles-titulo">Roles y permisos</h1>
+    @if (puedeCrear()) {
+      <button mat-flat-button type="button" (click)="nuevo()">
+        <mat-icon>add</mat-icon>
+        Nuevo rol
+      </button>
+    }
+  </header>
+
+  <div class="roles-tabla">
+    <table mat-table [dataSource]="roles()" aria-label="Roles del negocio">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Rol</th>
+        <td mat-cell *matCellDef="let r">{{ r.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="descripcion">
+        <th mat-header-cell *matHeaderCellDef>Descripción</th>
+        <td mat-cell *matCellDef="let r">{{ r.descripcion || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="tipo">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let r">
+          @if (r.esFijo) {
+            <span class="rol-marca"><mat-icon>lock</mat-icon>Fijo</span>
+          } @else {
+            Propio
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="roles-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let r" class="roles-col-acciones">
+          <button mat-stroked-button type="button" (click)="permisos(r)">
+            <mat-icon>grid_on</mat-icon>
+            Permisos
+          </button>
+          @if (puedeEditar()) {
+            <span [matTooltip]="r.esFijo ? motivoFijo : 'Editar'">
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Editar rol"
+                [disabled]="r.esFijo"
+                (click)="editar(r)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            </span>
+          }
+          @if (puedeEliminar()) {
+            <span [matTooltip]="r.esFijo ? motivoFijo : 'Eliminar'">
+              <button
+                mat-icon-button
+                type="button"
+                aria-label="Eliminar rol"
+                [disabled]="r.esFijo"
+                (click)="eliminar(r)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </span>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="roles-vacio" [attr.colspan]="columnas.length">
+          {{ cargando() ? 'Cargando…' : 'No hay roles.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+</section>

@@ -163,15 +163,29 @@ Backend (B) y frontend (F). Pueden avanzar en paralelo cuando haya contrato.
         · cerrada 2026-12-08 (decisiones 249 a 251: paso propio del login sin rutas nuevas, códigos de respaldo
         con copiar, descargar y casilla obligatoria, piezas compartidas para F6; la prueba con la app real la hace
         el usuario tras reiniciar `faro_dev`, pasos en `docs/revisiones/F5.md`)
-- [ ] F6 · Pantallas de usuarios (buscador de persona con alta en el mismo formulario, clave
-        temporal, restablecer, desbloquear), de permisos (matriz `mat-table`, Dueño de solo
-        lectura, roles propios), **consulta de la bitácora del negocio** (filtros por
-        usuario, evento y fecha) y **2FA del dueño** (activar con QR y códigos, desactivar,
-        regenerar códigos; decisión 97) · CRUD funcional contra B6 y B7; bitácora filtrable
-        contra B7; 2FA del dueño contra B7. De la revisión de F5: activar y desactivar la 2FA
-        responden el **token nuevo** (suben `version_sesion`): se guarda la sesión **antes** de
-        mostrar los códigos (`CodigosRespaldoComponent` y `QrEnrolamientoComponent` de F5), o el
-        siguiente 401 cierra la sesión y los códigos se pierden; spec del caso
+- [ ] F6 · (partida en F6a, F6b y F6c por la respuesta 1 de `docs/revisiones/F6.md`; se aplican una por vez, A2)
+- [x] F6a · Pantallas de **usuarios**: lista con filtro de estado y buscador, alta con buscador de persona y
+        persona nueva en el mismo formulario, clave temporal (escribirla o «Generar»), editar, restablecer
+        clave, desbloquear y dar de baja · CRUD funcional contra B7; la fila propia, el Dueño y los dados de
+        baja sin acciones · hecha 2026-12-08 (decisiones 252 a 254), a la espera de su revisión
+- [x] F6b · Pantallas de **roles y permisos**: lista y CRUD de roles propios, matriz módulos × opciones
+        (`mat-table`, Dueño y rol propio de solo lectura, casillas sin permiso deshabilitadas por la
+        anti-escalada) · contra B6. De la revisión de F6a: mover `clave-temporal.util.ts` (y su spec) de
+        `domains/usuario/utils` a `shared/utils`, para que `shared/components/clave-temporal` no importe de
+        un dominio · hecha 2026-12-08 (decisiones 255 y 256; el generador ya está en `shared/utils`), a la
+        espera de su revisión
+- [ ] F6c · **Bitácora del negocio** (filtros por usuario, evento y fecha, con etiquetas en español y el
+        código como respaldo; al cerrar se compara a mano con `EVENTOS_BITACORA`) y **2FA del dueño** en
+        `/cuenta/seguridad` con «Seguridad de la cuenta» en el menú de cuenta solo para el Dueño (activar con
+        QR y códigos, desactivar, regenerar; decisión 97) · bitácora filtrable contra B7; 2FA del dueño contra
+        B7. De la revisión de F5: activar y desactivar la 2FA responden el **token nuevo** (suben
+        `version_sesion`): se guarda la sesión **antes** de mostrar los códigos (`CodigosRespaldoComponent` y
+        `QrEnrolamientoComponent` de F5), o el siguiente 401 cierra la sesión y los códigos se pierden; spec
+        del caso
+- [ ] (sin fecha, solo si la demo lo pide) Backend · **reactivar usuario**: `POST /usuarios/:id/reactivar` y su
+        botón en «Dados de baja» (hoy se crea un usuario nuevo sobre la misma persona; respuesta 4 de F6)
+- [ ] (posterior) **Bitácora de actividad** como pestaña de la bitácora (`GET /bitacora/actividad`, B9): filtros
+        de usuario, módulo, fechas y Nº de solicitud (respuesta 5 de F6)
 
 ## Fase 2: Dominio de FARO (Sonnet; "(Opus)" donde se indica)
 Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después de su D.

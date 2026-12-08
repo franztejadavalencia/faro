@@ -180,14 +180,14 @@ Rutas relativas a `D:\SIAP-Dev\siap-backend\src` (backend) y `D:\SIAP-Dev\siap-f
 | `shared/components/notas-dialog/`, `editar-valor-dialog/`, `motivo-dialog/` | ~ | Versión de SIAP-Dev (ya sin notiflix); confirman con `ConfirmacionService` (regla 7). `editar-valor-dialog` con números devuelve texto (decisión 131) | F3 |
 | `shared/components/selector-imagenes/`, `foto/` | ✗ | Leen archivos adjuntos; FARO no sube archivos (decisión 125) | — |
 | `core/services/sistema/confirmacion.service.ts`, `core/components/confirmar-dialog/` | = | `confirmar({ titulo, mensaje, textoAceptar, peligro }): Promise<boolean>` con un `ConfirmarDialogComponent` de Material: sin límite de texto, con saltos de línea, botón de aceptar en `--faro-perdida` con `peligro` (decisiones 117 y 127, SPEC-44 D6). Reemplaza el `ConfirmDialogComponent` + `confirmar(mensaje): Observable<boolean>` de la decisión 46 | F3 |
-| — | nuevo | Buscador de persona con alta en el mismo formulario (decisión 43), sobre el `combobox` | F6 |
+| — | nuevo | Buscador de persona con alta en el mismo formulario (decisión 43), sobre el `combobox`. Hecho en F6a (`domains/usuario/usuario-form`) | F6a |
 | `shared/components/carga-archivo/`, `mapa-punto/` | ✗ | FARO no sube archivos; `mapa-punto` usa leaflet | — |
 | `shared/institucion/`, `shared/proyecto/`, `shared/ciclo-vida/`, `shared/catalogo-base/`, `shared/documento-adjunto/`, `shared/costeo-personal/` | ✗ | Dominios de SIAP | — |
 | `domains/login/login.component.ts`, `models/request-status.model.ts` | ~ | Sin notiflix; sin `components/seleccion-rol-operativo/`, servidor ni «continuar sin conexión». Hecho en F4: usuario y clave, `?volverA=`, 2FA pendiente con aviso (decisión 148); sin `request-status.model.ts` (señal `enviando`) | F4 |
 | `domains/login/{configurar-2fa,verificar-2fa}`, `shared/components/{qr-enrolamiento,codigos-respaldo}` | ✗ | SIAP-Dev no tiene 2FA: pantallas nuevas de FARO (contrato de `architecture.md` §11). Hecho en F5 | F5 |
-| `domains/usuario/**` (incl. `cambiar-contrasena`) | ~ | Persona de FARO con buscador (no `@institucion`, sin unidad organizacional); clave temporal; restablecer clave; sin notiflix | F6 (`cambiar-contrasena`: F4, hecha como página, no diálogo) |
-| `domains/permiso/components/permiso-rol-usuario/` | R | Matriz módulos × opciones con casillas (`mat-table`); el rol Dueño se muestra de solo lectura (decisiones 44 y 45) | F6 |
-| `domains/permiso/components/rol-usuario/` | ~ | Roles del negocio; sin notiflix | F6 |
+| `domains/usuario/**` (incl. `cambiar-contrasena`) | ~ | Persona de FARO con buscador (no `@institucion`, sin unidad organizacional); clave temporal; restablecer clave; sin notiflix | **F6a hecha** (usuarios, alta con buscador de persona y clave temporal con «Generar»); `cambiar-contrasena`: F4, como página, no diálogo |
+| `domains/permiso/components/permiso-rol-usuario/` | R | Matriz módulos × opciones con casillas (`mat-table`); el rol Dueño se muestra de solo lectura (decisiones 44 y 45) | **F6b hecha** (`domains/permiso/matriz-permisos`) |
+| `domains/permiso/components/rol-usuario/` | ~ | Roles del negocio; sin notiflix | **F6b hecha** (`domains/permiso/roles`, `rol-form`) |
 | `domains/permiso/components/modulo-sistema/`, `opcion-modulo-sistema/` | ✗ | Módulos y opciones cambian por migración (decisión 45) | — |
 
 ### Raíz del frontend

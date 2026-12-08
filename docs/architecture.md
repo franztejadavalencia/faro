@@ -1440,6 +1440,19 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     sin rutas nuevas. No usa `AuthService.estado2fa()` para decidir: `verificar2fa` lo borra al activar y los códigos de
     respaldo (una sola vez) desaparecerían. `shared/components/qr-enrolamiento` y `codigos-respaldo` son presentacionales
     y los reutiliza F6. El secreto, el QR y los códigos viven solo en señales del componente.
+  - **Usuarios** (F6a, decisiones 252 a 254; `/seguridad/usuarios`, módulo `usuarios`): `domains/usuario/` con
+    `UsuarioService`, `PersonaService` y tres componentes (lista con `mat-table`, diálogo de alta y edición, diálogo de
+    restablecer clave). El alta busca la persona con el `combobox` de F3 (`busquedaExterna`, 300 ms, mínimo 2 letras; la que
+    ya tiene usuario sale deshabilitada) o la crea en el mismo formulario. `shared/components/clave-temporal` (escribir,
+    «Generar» con `crypto.getRandomValues` y *rejection sampling*, copiar) la reutiliza restablecer. La fila propia, el Dueño
+    y los dados de baja no tienen acciones; el backend sigue siendo la autoridad (409 y 403).
+  - **Roles y permisos** (F6b, decisiones 255 y 256; `/seguridad/roles` y `/seguridad/roles/:id/permisos`, módulo `roles`):
+    `domains/permiso/` con `RolService`, la lista de roles (`mat-table`, alta y edición en un diálogo), y la **matriz**: una fila por
+    módulo con encabezado de grupo (el backend ya entrega `grupo` con el nombre y en orden de menú), una columna por opción y una
+    casilla solo donde el módulo la admite; se guarda con **un solo** `PUT` del conjunto completo y salir con cambios pide
+    confirmación. Solo lectura para el Dueño (fijo), para el rol del propio editor (se compara por nombre: la sesión trae el nombre
+    del rol) y sin `roles.editar`; las casillas de pares que el editor no tiene (`SessionService.tieneOpcionModuloSistema`) quedan
+    deshabilitadas. El backend sigue decidiendo (403 con los pares, 409).
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

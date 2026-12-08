@@ -1,0 +1,28 @@
+.form-seccion {
+  margin: 8px 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.form-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+@media (max-width: 599px) {
+  .form-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-enlace {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
+.form-error {
+  margin: -8px 0 8px;
+  font-size: 0.75rem;
+  color: var(--faro-perdida);
+}

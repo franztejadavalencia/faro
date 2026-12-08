@@ -1,0 +1,53 @@
+.roles {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.roles-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.roles-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.roles-tabla {
+  overflow-x: auto;
+}
+
+.roles-col-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.rol-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.roles-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

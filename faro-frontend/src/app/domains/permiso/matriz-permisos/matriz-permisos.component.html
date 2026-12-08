@@ -1,0 +1,111 @@
+<section class="matriz">
+  <header class="matriz-cabecera">
+    <div>
+      <a mat-button routerLink="/seguridad/roles" class="matriz-volver">
+        <mat-icon>arrow_back</mat-icon>
+        Roles
+      </a>
+      <h1 class="matriz-titulo">
+        Permisos del rol {{ matriz()?.rol?.nombre ?? '' }}
+      </h1>
+    </div>
+    @if (matriz() && !motivoSoloLectura()) {
+      <div class="matriz-acciones">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="!hayCambios() || guardando()"
+          (click)="descartar()"
+        >
+          Descartar cambios
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!hayCambios() || guardando()"
+          (click)="guardar()"
+        >
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (motivoSoloLectura(); as motivo) {
+    <p class="matriz-aviso" role="status">
+      <mat-icon>lock</mat-icon>
+      Solo lectura. {{ motivo }}
+    </p>
+  }
+
+  @if (cargando()) {
+    <p class="matriz-vacio">Cargando…</p>
+  } @else if (matriz()) {
+    <div class="matriz-tabla">
+      <table
+        mat-table
+        [dataSource]="filas()"
+        aria-label="Permisos por módulo y opción"
+      >
+        <ng-container matColumnDef="grupo">
+          <td
+            mat-cell
+            *matCellDef="let fila"
+            [attr.colspan]="columnasTabla().length"
+            class="matriz-grupo"
+          >
+            {{ fila.nombre }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="modulo">
+          <th mat-header-cell *matHeaderCellDef>Módulo</th>
+          <td mat-cell *matCellDef="let fila" class="matriz-modulo">
+            {{ fila.modulo.nombre }}
+          </td>
+        </ng-container>
+
+        @for (col of columnas(); track col.codigo) {
+          <ng-container [matColumnDef]="col.codigo">
+            <th mat-header-cell *matHeaderCellDef class="matriz-celda">
+              {{ col.nombre }}
+            </th>
+            <td mat-cell *matCellDef="let fila" class="matriz-celda">
+              @if (admite(fila, col.codigo)) {
+                @let motivo = motivoCasilla(fila.modulo.codigo, col.codigo);
+                <span
+                  [matTooltip]="motivo ?? ''"
+                  [matTooltipDisabled]="!motivo"
+                >
+                  <mat-checkbox
+                    [checked]="marcado(fila.modulo.codigo, col.codigo)"
+                    [disabled]="!!motivo"
+                    [aria-label]="col.nombre + ' en ' + fila.modulo.nombre"
+                    (change)="
+                      alternar(fila.modulo.codigo, col.codigo, $event.checked)
+                    "
+                  />
+                </span>
+              } @else {
+                <span class="matriz-no-aplica" aria-hidden="true">—</span>
+                <span class="visually-hidden">No aplica</span>
+              }
+            </td>
+          </ng-container>
+        }
+
+        <tr mat-header-row *matHeaderRowDef="columnasTabla()"></tr>
+        <tr
+          mat-row
+          *matRowDef="let fila; columns: ['grupo']; when: esGrupo"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let fila; columns: columnasTabla(); when: esModulo"
+        ></tr>
+      </table>
+    </div>
+  } @else {
+    <p class="matriz-vacio">No se pudo cargar la matriz.</p>
+  }
+</section>

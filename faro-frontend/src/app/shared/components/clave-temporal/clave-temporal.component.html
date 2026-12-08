@@ -1,0 +1,43 @@
+<mat-form-field appearance="outline" class="clave-campo">
+  <mat-label>{{ etiqueta() }}</mat-label>
+  <input
+    matInput
+    class="cifra"
+    autocomplete="new-password"
+    [type]="visible() ? 'text' : 'password'"
+    [formControl]="control()"
+  />
+  <button
+    mat-icon-button
+    matSuffix
+    type="button"
+    [attr.aria-label]="visible() ? 'Ocultar clave' : 'Mostrar clave'"
+    (click)="visible.set(!visible())"
+  >
+    <mat-icon>{{ visible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+  </button>
+  <mat-hint
+    >Mínimo 8 caracteres. Entréguela en persona: tendrá que cambiarla.</mat-hint
+  >
+  @if (control().hasError('required')) {
+    <mat-error>Ingrese la clave temporal</mat-error>
+  } @else if (control().hasError('minlength')) {
+    <mat-error>La clave debe tener al menos 8 caracteres</mat-error>
+  }
+</mat-form-field>
+
+<div class="clave-acciones">
+  <button mat-stroked-button type="button" (click)="generar()">
+    <mat-icon>autorenew</mat-icon>
+    Generar
+  </button>
+  <button
+    mat-stroked-button
+    type="button"
+    [disabled]="!control().value"
+    (click)="copiar()"
+  >
+    <mat-icon>content_copy</mat-icon>
+    Copiar
+  </button>
+</div>

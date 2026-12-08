@@ -1,0 +1,75 @@
+.matriz {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.matriz-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.matriz-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.matriz-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.matriz-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.matriz-tabla {
+  overflow-x: auto;
+}
+
+.matriz-grupo {
+  padding-top: 16px;
+  font-weight: 600;
+  color: var(--faro-azul);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.matriz-modulo {
+  padding-left: 24px;
+  white-space: nowrap;
+}
+
+.matriz-celda {
+  text-align: center;
+}
+
+.matriz-no-aplica {
+  color: var(--mat-sys-outline);
+}
+
+.matriz-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
