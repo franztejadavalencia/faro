@@ -6,7 +6,7 @@ import { SessionService } from '@services/auth/session.service';
 import { InicioComponent } from './inicio.component';
 
 describe('InicioComponent', () => {
-  function crear(puede: boolean) {
+  function crear(puede: boolean, modulos = ['dashboard']) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -17,7 +17,7 @@ describe('InicioComponent', () => {
               nombre: 'Ana',
               negocio: { nombre: 'Tienda Demo' },
             }),
-            puedeVer: (m: string) => puede && m === 'dashboard',
+            puedeVer: (m: string) => puede && modulos.includes(m),
           },
         },
       ],
@@ -39,5 +39,12 @@ describe('InicioComponent', () => {
     ).toContain('Ver el dashboard');
     TestBed.resetTestingModule();
     expect(crear(false).querySelector('a')).toBeNull();
+  });
+
+  it('al admin le enlaza los negocios y la bitácora de plataforma', () => {
+    const el = crear(true, ['negocios', 'bitacora_plataforma']);
+    expect(
+      Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href')),
+    ).toEqual(['/plataforma/negocios', '/plataforma/bitacora']);
   });
 });

@@ -647,6 +647,15 @@ describe('Admin de plataforma (e2e)', () => {
           i.idNegocio === negocio.idNegocio,
       );
       expect(suspendidos.map((i) => i.usuario?.id)).toEqual([admin.idUsuario]);
+      // V12: el nombre del negocio afectado (dato de cuenta); `null` en lo que pasa sin negocio.
+      const [{ nombre }] = await dataSource.query<{ nombre: string }[]>(
+        `SELECT nombre FROM negocio WHERE id_negocio = $1`,
+        [negocio.idNegocio],
+      );
+      expect(suspendidos[0].negocio).toBe(nombre);
+      for (const item of items) {
+        if (item.idNegocio === null) expect(item.negocio).toBeNull();
+      }
       expect(JSON.stringify(body)).not.toMatch(
         /gastoTotal|1500|falsificado|numero/,
       );

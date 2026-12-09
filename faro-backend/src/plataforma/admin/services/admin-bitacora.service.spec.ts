@@ -83,6 +83,30 @@ describe('AdminBitacoraService: qué ve la plataforma (D16, respuesta 1)', () =>
     expect(campos).toContain('b.idNegocio');
   });
 
+  it('cada fila trae el nombre del negocio afectado, o `null` sin negocio (V12)', async () => {
+    const { consulta, servicio } = armar();
+    const fila = { evento: 'LOGIN_FALLIDO', usuario: null, detalle: null };
+    consulta.getManyAndCount.mockResolvedValue([
+      [
+        {
+          ...fila,
+          idBitacora: 2,
+          idNegocio: 4,
+          negocio: { idNegocio: 4, nombre: 'Tienda Demo' },
+        },
+        { ...fila, idBitacora: 1, idNegocio: null, negocio: null },
+      ],
+      2,
+    ]);
+    const { items } = await servicio.consultar({});
+    expect(items.map((i) => i.negocio)).toEqual(['Tienda Demo', null]);
+    const campos = (consulta.select.mock.calls[0] as [string[]])[0];
+    expect(campos.filter((c) => c.startsWith('n.'))).toEqual([
+      'n.idNegocio',
+      'n.nombre',
+    ]);
+  });
+
   it('los filtros se suman con AND al criterio de visibilidad', async () => {
     const { consulta, servicio } = armar();
     await servicio.consultar({

@@ -148,6 +148,8 @@ export class RegistroBitacoraPlataformaDto {
   usuario!: { id: number; nombre: string } | null;
   /** El negocio afectado; `null` en lo que pasa antes de tener negocio. */
   idNegocio!: number | null;
+  /** Nombre del negocio afectado (dato de cuenta); `null` sin negocio. */
+  negocio!: string | null;
   ip!: string | null;
   detalle!: Record<string, unknown> | null;
   url!: string | null;

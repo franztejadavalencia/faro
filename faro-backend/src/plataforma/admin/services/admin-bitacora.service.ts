@@ -46,6 +46,7 @@ export class AdminBitacoraService {
       .createQueryBuilder('b')
       .leftJoin('b.usuario', 'u')
       .leftJoin('u.persona', 'p')
+      .leftJoin('b.negocio', 'n')
       .select([
         'b.idBitacora',
         'b.idNegocio',
@@ -59,6 +60,8 @@ export class AdminBitacoraService {
         'p.nombre',
         'p.paterno',
         'p.materno',
+        'n.idNegocio',
+        'n.nombre',
       ])
       .where(
         new Brackets((visibles) =>
@@ -111,6 +114,7 @@ export class AdminBitacoraService {
             }
           : null,
         idNegocio: f.idNegocio,
+        negocio: f.negocio?.nombre ?? null,
         ip: f.ip,
         detalle: f.detalle,
         url: f.url,

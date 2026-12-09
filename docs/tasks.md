@@ -408,8 +408,10 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [x] V10 · Estado de resultados (cerrado y preliminar) y ranking · contra D14; enlaces «Ver estado de resultados» en Cierre mensual
 - [x] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D15 con
         los datos de D17
-- [ ] V12 · Admin de plataforma: negocios, suspender, restablecer y desbloquear, **restablecer la
+- [x] V12 · Admin de plataforma: negocios, suspender, restablecer y desbloquear, **restablecer la
         2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D16
+        · cerrada 2026-12-09 (decisiones 296 a 298; la bitácora de plataforma suma el nombre del negocio; la prueba en
+        pantalla queda para V13)
 - [ ] V13 · Ensayo en pantalla del guion `docs/defensa.md` (decisión 243): recorrer los seis pasos sobre las
         pantallas F5 y V1 a V12 con un `faro_dev` recién sembrada, completar la columna «pantalla» y el registro
         (incluido el tiempo del recorrido en voz alta) · recorrido completo en pantalla sin recurrir a Swagger.

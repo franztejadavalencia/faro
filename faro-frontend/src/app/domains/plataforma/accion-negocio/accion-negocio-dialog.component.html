@@ -1,0 +1,87 @@
+<h2 mat-dialog-title>{{ def.titulo }}</h2>
+
+@if (claveTemporal(); as clave) {
+  <mat-dialog-content>
+    <p>
+      Entregue esta clave temporal a
+      {{ data.negocio.dueno?.nombre }} ({{ data.negocio.dueno?.usuario }}).
+      <strong>No se vuelve a mostrar.</strong>
+    </p>
+    <!-- Texto y no un campo: el gestor de contraseñas no debe ofrecer guardarla (A1). -->
+    <p class="accion-clave cifra">{{ clave }}</p>
+    <button mat-stroked-button type="button" (click)="copiar()">
+      <mat-icon>content_copy</mat-icon>
+      Copiar
+    </button>
+    @if (copiaFallida()) {
+      <p class="accion-error" role="alert">Cópiela a mano.</p>
+    }
+    <mat-checkbox
+      class="accion-anotada"
+      [checked]="anotada()"
+      (change)="anotada.set($event.checked)"
+    >
+      Ya la copié o la anoté
+    </mat-checkbox>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="!anotada()"
+      (click)="cerrarConClave()"
+    >
+      Cerrar
+    </button>
+  </mat-dialog-actions>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="enviar()">
+    <mat-dialog-content>
+      <p>{{ advertencia }}</p>
+
+      <mat-form-field appearance="outline" class="accion-campo">
+        <mat-label>
+          {{ def.motivoObligatorio ? 'Motivo' : 'Motivo (opcional)' }}
+        </mat-label>
+        <textarea
+          matInput
+          rows="3"
+          formControlName="motivo"
+          [maxlength]="maxMotivo"
+        ></textarea>
+        <mat-hint>Lo verá el negocio en su bitácora.</mat-hint>
+        <mat-error>Indique el motivo.</mat-error>
+      </mat-form-field>
+
+      @if (def.pideCodigo) {
+        <mat-form-field appearance="outline" class="accion-campo">
+          <mat-label>Su código de verificación</mat-label>
+          <input
+            matInput
+            formControlName="codigo"
+            autocomplete="one-time-code"
+            maxlength="20"
+          />
+          <mat-hint>
+            Use un código nuevo de su app: el que usó para entrar no sirve otra
+            vez.
+          </mat-hint>
+          <mat-error>Escriba el código.</mat-error>
+        </mat-form-field>
+      }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button
+        mat-button
+        type="button"
+        [disabled]="enviando()"
+        (click)="cancelar()"
+      >
+        Cancelar
+      </button>
+      <button mat-flat-button type="submit" [disabled]="enviando()">
+        {{ def.boton }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+}

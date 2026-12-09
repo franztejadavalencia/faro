@@ -65,6 +65,24 @@ describe('app.routes', () => {
     expect(await ir('/acceso-denegado')).toBe('/acceso-denegado');
   });
 
+  it('sin el permiso de plataforma, sus pantallas llevan a acceso denegado', async () => {
+    abrirSesion();
+    expect(await ir('/plataforma/negocios')).toBe('/acceso-denegado');
+    expect(await ir('/plataforma/bitacora')).toBe('/acceso-denegado');
+  });
+
+  it('con el permiso, las pantallas de plataforma se abren', async () => {
+    TestBed.inject(SessionService).guardar({
+      ...respuestaSesion(),
+      permisos: [
+        { modulo: 'negocios', opcion: 'ver' },
+        { modulo: 'bitacora_plataforma', opcion: 'ver' },
+      ],
+    });
+    expect(await ir('/plataforma/negocios')).toBe('/plataforma/negocios');
+    expect(await ir('/plataforma/bitacora')).toBe('/plataforma/bitacora');
+  });
+
   it('una dirección sin pantalla cae en el comodín dentro del layout, sin redirigir', async () => {
     abrirSesion();
     expect(await ir('/no-existe')).toBe('/no-existe');

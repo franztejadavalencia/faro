@@ -1,0 +1,95 @@
+.negocios {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.negocios-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.negocios-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.negocios-buscar {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.negocios-tabla {
+  overflow-x: auto;
+}
+
+.negocios-secundario {
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.negocios-col-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  font-size: 0.875rem;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+// Alerta en el color de pérdida de FARO (decisión 23); el ícono y el texto dicen lo mismo.
+.marca-alerta {
+  color: var(--faro-perdida);
+}
+
+.negocios-celda-detalle {
+  padding: 0;
+  border-bottom-width: 0;
+}
+
+.negocios-fila-detalle {
+  height: 0;
+}
+
+.negocios-detalle {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 8px 16px 16px;
+  background: var(--mat-sys-surface-container-low);
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.negocios-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

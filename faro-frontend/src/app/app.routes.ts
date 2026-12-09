@@ -350,6 +350,24 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'plataforma/negocios',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.NEGOCIOS },
+        loadComponent: () =>
+          import('./domains/plataforma/negocios/negocios.component').then(
+            (m) => m.NegociosComponent,
+          ),
+      },
+      {
+        path: 'plataforma/bitacora',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.BITACORA_PLATAFORMA },
+        loadComponent: () =>
+          import('./domains/plataforma/bitacora/bitacora-plataforma.component').then(
+            (m) => m.BitacoraPlataformaComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

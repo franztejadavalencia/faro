@@ -19,6 +19,16 @@ import { MODULOS } from '@shared/constants/modulos';
           <a routerLink="/dashboard">Ver el dashboard</a>
         </p>
       }
+      @if (puedeVerNegocios()) {
+        <p class="inicio-enlace">
+          <a routerLink="/plataforma/negocios">Ver los negocios</a>
+        </p>
+      }
+      @if (puedeVerBitacoraPlataforma()) {
+        <p class="inicio-enlace">
+          <a routerLink="/plataforma/bitacora">Ver la bitácora de plataforma</a>
+        </p>
+      }
     </section>
   `,
   styles: `
@@ -42,6 +52,12 @@ export class InicioComponent {
   private readonly usuario = this.session.usuario;
   protected readonly puedeVerDashboard = computed(() =>
     this.session.puedeVer(MODULOS.DASHBOARD),
+  );
+  protected readonly puedeVerNegocios = computed(() =>
+    this.session.puedeVer(MODULOS.NEGOCIOS),
+  );
+  protected readonly puedeVerBitacoraPlataforma = computed(() =>
+    this.session.puedeVer(MODULOS.BITACORA_PLATAFORMA),
   );
   protected readonly nombre = computed(() => this.usuario()?.nombre ?? '');
   protected readonly negocio = computed(

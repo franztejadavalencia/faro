@@ -1,0 +1,249 @@
+<section class="negocios">
+  <h1 class="negocios-titulo">Negocios</h1>
+
+  <div class="negocios-filtros">
+    <mat-button-toggle-group
+      aria-label="Estado de los negocios"
+      [value]="estado()"
+      (change)="cambiarEstado($event.value)"
+    >
+      <mat-button-toggle [value]="null">Todos</mat-button-toggle>
+      <mat-button-toggle value="ACTIVO">Activos</mat-button-toggle>
+      <mat-button-toggle value="SUSPENDIDO">Suspendidos</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="negocios-buscar"
+    >
+      <mat-label>Buscar por nombre o NIT</mat-label>
+      <input
+        #texto
+        matInput
+        type="search"
+        autocomplete="off"
+        maxlength="100"
+        [value]="busqueda()"
+        (keyup.enter)="buscar(texto.value)"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        aria-label="Buscar"
+        (click)="buscar(texto.value)"
+      >
+        <mat-icon>search</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+
+  <div class="negocios-tabla">
+    <table
+      mat-table
+      multiTemplateDataRows
+      [dataSource]="negocios()"
+      aria-label="Negocios registrados"
+    >
+      <ng-container matColumnDef="negocio">
+        <th mat-header-cell *matHeaderCellDef>Negocio</th>
+        <td mat-cell *matCellDef="let n">
+          {{ n.nombre }}
+          <div class="negocios-secundario">
+            {{ n.nit ? 'NIT ' + n.nit : 'Sin NIT' }}
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let n">
+          @if (n.estado === 'SUSPENDIDO') {
+            <span class="marca marca-alerta">
+              <mat-icon>block</mat-icon>Suspendido
+            </span>
+          } @else {
+            <span class="marca">Activo</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="regimen">
+        <th mat-header-cell *matHeaderCellDef>Régimen</th>
+        <td mat-cell *matCellDef="let n">{{ n.regimen?.nombre ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="usuarios">
+        <th mat-header-cell *matHeaderCellDef>Usuarios activos</th>
+        <td mat-cell *matCellDef="let n" class="cifra">
+          {{ n.usuariosActivos }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="dueno">
+        <th mat-header-cell *matHeaderCellDef>Dueño</th>
+        <td mat-cell *matCellDef="let n">
+          @if (n.dueno; as d) {
+            {{ d.nombre }}
+            <div class="negocios-secundario">{{ d.usuario }}</div>
+            @if (d.bloqueado) {
+              <span class="marca marca-alerta">
+                <mat-icon>lock</mat-icon>Bloqueado
+              </span>
+            }
+            @if (d.dosFactores) {
+              <span class="marca">
+                <mat-icon>verified_user</mat-icon>2FA activa
+              </span>
+            }
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="negocios-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let n" class="negocios-col-acciones">
+          @if (puedeEditar()) {
+            @if (n.estado === 'ACTIVO') {
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Suspender"
+                aria-label="Suspender negocio"
+                (click)="actuar('SUSPENDER', n)"
+              >
+                <mat-icon>block</mat-icon>
+              </button>
+            } @else {
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Activar"
+                aria-label="Activar negocio"
+                (click)="actuar('ACTIVAR', n)"
+              >
+                <mat-icon>check_circle</mat-icon>
+              </button>
+            }
+            @if (n.dueno; as d) {
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Restablecer clave del dueño"
+                aria-label="Restablecer clave del dueño"
+                (click)="actuar('RESTABLECER_CLAVE', n)"
+              >
+                <mat-icon>lock_reset</mat-icon>
+              </button>
+              @if (d.bloqueado) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  matTooltip="Desbloquear al dueño"
+                  aria-label="Desbloquear al dueño"
+                  (click)="actuar('DESBLOQUEAR', n)"
+                >
+                  <mat-icon>lock_open</mat-icon>
+                </button>
+              }
+              @if (d.dosFactores) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  matTooltip="Restablecer 2FA del dueño"
+                  aria-label="Restablecer 2FA del dueño"
+                  (click)="actuar('RESTABLECER_2FA', n)"
+                >
+                  <mat-icon>phonelink_erase</mat-icon>
+                </button>
+              }
+            }
+          }
+          @if (puedeVerBitacora()) {
+            <a
+              mat-icon-button
+              matTooltip="Ver en la bitácora"
+              aria-label="Ver en la bitácora"
+              routerLink="/plataforma/bitacora"
+              [queryParams]="{ idNegocio: n.idNegocio }"
+            >
+              <mat-icon>history</mat-icon>
+            </a>
+          }
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-expanded]="expandido() === n.idNegocio"
+            [attr.aria-label]="
+              expandido() === n.idNegocio
+                ? 'Ocultar los datos'
+                : 'Ver más datos'
+            "
+            (click)="alternarDetalle(n)"
+          >
+            <mat-icon>{{
+              expandido() === n.idNegocio ? 'expand_less' : 'expand_more'
+            }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="expandido">
+        <td
+          mat-cell
+          *matCellDef="let n"
+          [attr.colspan]="columnas.length"
+          class="negocios-celda-detalle"
+        >
+          @if (expandido() === n.idNegocio) {
+            <dl class="negocios-detalle">
+              <dt>Registrado</dt>
+              <dd class="cifra">{{ n.fechaRegistro | formatoFecha }}</dd>
+              <dt>Mes de inicio</dt>
+              <dd>{{ n.fechaInicio | formatoFecha: 'MMMM yyyy' }}</dd>
+              <dt>Valuación</dt>
+              <dd>{{ n.metodoValuacion }}</dd>
+              @if (n.regimen) {
+                <dt>Régimen desde</dt>
+                <dd class="cifra">{{ n.regimen.desde | formatoFecha }}</dd>
+              }
+            </dl>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr
+        mat-row
+        *matRowDef="let fila; columns: columnas"
+        class="negocios-fila"
+      ></tr>
+      <tr
+        mat-row
+        *matRowDef="let fila; columns: ['expandido']"
+        class="negocios-fila-detalle"
+      ></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="negocios-vacio" [attr.colspan]="columnas.length">
+          {{ cargando() ? 'Cargando…' : 'No hay negocios para esos filtros.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamano"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Páginas de negocios"
+    (page)="cambiarPagina($event)"
+  />
+</section>

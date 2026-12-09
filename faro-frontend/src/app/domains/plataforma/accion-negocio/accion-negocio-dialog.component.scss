@@ -1,0 +1,27 @@
+.accion-campo {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.accion-clave {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  font-family: monospace;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  user-select: all;
+  background: var(--mat-sys-surface-container-low);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.accion-anotada {
+  display: block;
+  margin-top: 16px;
+}
+
+.accion-error {
+  margin: 8px 0 0;
+  color: var(--faro-perdida);
+}

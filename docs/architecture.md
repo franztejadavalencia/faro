@@ -1549,7 +1549,8 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     2FA actual del admin** (A1): un fallo da 400, suma al bloqueo del admin y deja `VERIFICACION_2FA_FALLIDA`.
   - `GET /bitacora` (`bitacora_plataforma.ver`; filtros `evento`, `idNegocio`, `desde`, `hasta`): las filas con
     `id_negocio` nulo **y** las acciones del admin (lista cerrada `EVENTOS_DE_ADMIN` con autor de plataforma);
-    nunca eventos comerciales ni `user_agent`.
+    nunca eventos comerciales ni `user_agent`. Cada fila trae `idNegocio` y `negocio` (su nombre, o `null`; V12).
+  - **Frontend** (V12, `domains/plataforma/`): `/plataforma/negocios` y `/plataforma/bitacora`.
   - **Dónde queda el evento**: en la bitácora **del negocio** del dueño, con el admin como autor
     (`BitacoraService.registrarEnNegocio`, que lanza 403 con un negocio en el contexto). Eventos nuevos:
     `NEGOCIO_SUSPENDIDO`, `NEGOCIO_ACTIVADO` y `RESTABLECIMIENTO_2FA`; también `CLAVE_RESTABLECIDA` y
