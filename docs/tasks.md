@@ -402,9 +402,9 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [x] V7 · Gastos y copia de recurrentes · contra D11; el alta manda siempre una `claveEnvio`
         (decisión 212); la copia lista los recurrentes, deja quitar y corregir montos, y una fecha
         (decisiones 210 y 211)
-- [ ] V8 · Contabilidad: plan de cuentas (lectura), diario, mayor con filtro por producto,
+- [x] V8 · Contabilidad: plan de cuentas (lectura), diario, mayor con filtro por producto,
         vista del cuadre · contra D12
-- [ ] V9 · Cierre y reapertura de mes · contra D13
+- [ ] V9 · Cierre y reapertura de mes · contra D13; ajuste menor (revisión de V8): el kardex enlaza su documento solo si `puedeVer` su módulo (compras, ventas o ajustes), si no, texto, como el diario
 - [ ] V10 · Estado de resultados (cerrado y preliminar) y ranking · contra D14
 - [ ] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D15 con
         los datos de D17

@@ -165,7 +165,7 @@ describe('KardexComponent', () => {
     expect(texto).not.toContain('15,000');
   });
 
-  it('marca la anulación con ícono y texto; enlazan la compra y el ajuste, no la venta', async () => {
+  it('marca la anulación con ícono y texto; enlazan la compra y el ajuste', async () => {
     const f = crear();
     await asentar(f);
     expect(el(f).querySelectorAll('.kardex-anulacion').length).toBe(1);

@@ -1,0 +1,164 @@
+<section class="diario">
+  <header class="diario-cabecera">
+    <h1 class="diario-titulo">Libro diario</h1>
+  </header>
+  <p class="diario-ayuda">
+    Cada compra, venta, gasto y ajuste deja un asiento: lo que entra a una
+    cuenta (<strong>debe</strong>) y lo que sale de otra
+    (<strong>haber</strong>), por el mismo valor. Los asientos van en orden:
+    <strong>lo más reciente está al final</strong> del mes.
+  </p>
+
+  <div class="diario-filtros">
+    <app-selector-mes
+      label="Mes"
+      [minimo]="inicio()"
+      [valor]="mes()"
+      (valorChange)="cambiarMes($event)"
+    />
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="diario-tipo"
+    >
+      <mat-label>Tipo de asiento</mat-label>
+      <mat-select
+        [value]="tipo()"
+        (selectionChange)="cambiarTipo($event.value)"
+      >
+        <mat-option [value]="null">Todos</mat-option>
+        @for (t of tipos; track t.codigo) {
+          <mat-option [value]="t.codigo">{{ t.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (ultima() > pagina()) {
+      <button mat-stroked-button type="button" (click)="irAlFinal()">
+        <mat-icon>last_page</mat-icon>
+        Ir a lo más reciente
+      </button>
+    }
+  </div>
+
+  @if (diario(); as d) {
+    <div class="diario-resumen" role="status">
+      <p class="diario-dato">
+        <span class="diario-dato-etiqueta">Asientos</span>
+        <span class="diario-dato-valor cifra">{{
+          d.resumen.cantidadAsientos
+        }}</span>
+      </p>
+      <p class="diario-dato">
+        <span class="diario-dato-etiqueta">Total debe</span>
+        <span class="diario-dato-valor cifra">{{
+          d.resumen.totalDebe | moneda
+        }}</span>
+      </p>
+      <p class="diario-dato">
+        <span class="diario-dato-etiqueta">Total haber</span>
+        <span class="diario-dato-valor cifra">{{
+          d.resumen.totalHaber | moneda
+        }}</span>
+      </p>
+    </div>
+  }
+
+  @if (asientos().length === 0) {
+    <p class="diario-vacio" role="status">
+      {{
+        cargando() ? 'Cargando…' : 'No hay asientos en este mes con ese filtro.'
+      }}
+    </p>
+  }
+
+  @for (a of asientos(); track a.idAsiento) {
+    <article class="asiento" [attr.aria-label]="'Asiento ' + a.numero">
+      <header class="asiento-cabecera">
+        <h2 class="asiento-titulo">
+          Asiento {{ a.numero }}
+          <span class="asiento-fecha">{{ a.fecha | formatoFecha }}</span>
+        </h2>
+        <span
+          class="asiento-tipo"
+          [class.asiento-reversion]="a.tipo === 'REVERSION'"
+        >
+          @if (a.tipo === 'REVERSION') {
+            <mat-icon>undo</mat-icon>
+          }
+          {{ nombreTipo(a.tipo) }}
+        </span>
+      </header>
+      <p class="asiento-glosa">{{ a.glosa }}</p>
+      <p class="asiento-origen">
+        @if (a.documento; as doc) {
+          Documento:
+          @if (puedeAbrir(doc)) {
+            <a [routerLink]="rutaDocumento(doc)">{{
+              etiquetaDocumento(doc)
+            }}</a>
+          } @else {
+            {{ etiquetaDocumento(doc) }}
+          }
+        }
+        @if (a.asientoRevertido; as r) {
+          <span class="asiento-revierte"
+            ><mat-icon>undo</mat-icon>Revierte el asiento {{ r.numero }}</span
+          >
+        }
+      </p>
+      <table
+        class="asiento-lineas"
+        [attr.aria-label]="'Líneas del asiento ' + a.numero"
+      >
+        <thead>
+          <tr>
+            <th scope="col">Cuenta</th>
+            <th scope="col">Producto</th>
+            <th scope="col" class="diario-cifra">Debe</th>
+            <th scope="col" class="diario-cifra">Haber</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of a.lineas; track $index) {
+            <tr>
+              <td>
+                @if (puedeVerMayor()) {
+                  <a
+                    routerLink="/contabilidad/mayor"
+                    [queryParams]="{ idCuenta: l.cuenta.idCuenta }"
+                    >{{ l.cuenta.codigo }} · {{ l.cuenta.nombre }}</a
+                  >
+                } @else {
+                  {{ l.cuenta.codigo }} · {{ l.cuenta.nombre }}
+                }
+              </td>
+              <td>
+                @if (l.producto; as p) {
+                  {{ p.codigo }} · {{ p.nombre }}
+                } @else {
+                  —
+                }
+              </td>
+              <td class="diario-cifra cifra">
+                {{ l.debe === '0.00' ? '' : (l.debe | moneda) }}
+              </td>
+              <td class="diario-cifra cifra">
+                {{ l.haber === '0.00' ? '' : (l.haber | moneda) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </article>
+  }
+
+  <mat-paginator
+    [length]="diario()?.total ?? 0"
+    [pageSize]="tamano"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Páginas de asientos"
+    (page)="cambiarPagina($event)"
+  />
+</section>

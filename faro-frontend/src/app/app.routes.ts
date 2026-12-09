@@ -278,6 +278,42 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'contabilidad/plan-cuentas',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.PLAN_CUENTAS },
+        loadComponent: () =>
+          import('./domains/contabilidad/plan-cuentas/plan-cuentas.component').then(
+            (m) => m.PlanCuentasComponent,
+          ),
+      },
+      {
+        path: 'contabilidad/diario',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.LIBRO_DIARIO },
+        loadComponent: () =>
+          import('./domains/contabilidad/diario/diario.component').then(
+            (m) => m.DiarioComponent,
+          ),
+      },
+      {
+        path: 'contabilidad/mayor',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.LIBRO_MAYOR },
+        loadComponent: () =>
+          import('./domains/contabilidad/mayor/mayor.component').then(
+            (m) => m.MayorComponent,
+          ),
+      },
+      {
+        path: 'contabilidad/cuadre',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.CUADRE },
+        loadComponent: () =>
+          import('./domains/contabilidad/cuadre/cuadre.component').then(
+            (m) => m.CuadreComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

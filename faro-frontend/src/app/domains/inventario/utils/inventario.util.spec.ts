@@ -13,7 +13,7 @@ describe('inventario.util', () => {
     ).toBe('Ajuste 3');
   });
 
-  it('el ajuste y la compra tienen ruta; la venta, todavía no', () => {
+  it('el ajuste, la compra y la venta enlazan a su pantalla', () => {
     expect(
       rutaDeDocumento({ tipo: 'AJUSTE_INVENTARIO', id: 9, numero: 3 }),
     ).toEqual(['/ajustes-inventario', '9']);
@@ -21,6 +21,9 @@ describe('inventario.util', () => {
       '/compras',
       '9',
     ]);
-    expect(rutaDeDocumento({ tipo: 'VENTA', id: 9, numero: 3 })).toBeNull();
+    expect(rutaDeDocumento({ tipo: 'VENTA', id: 9, numero: 3 })).toEqual([
+      '/ventas',
+      '9',
+    ]);
   });
 });

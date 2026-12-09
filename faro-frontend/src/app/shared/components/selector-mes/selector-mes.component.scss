@@ -1,0 +1,9 @@
+.selector-mes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  mat-form-field {
+    min-width: 200px;
+  }
+}

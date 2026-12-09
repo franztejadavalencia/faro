@@ -1,0 +1,222 @@
+<section class="mayor">
+  <header class="mayor-cabecera">
+    <h1 class="mayor-titulo">Libro mayor</h1>
+  </header>
+  <p class="mayor-ayuda">
+    Todos los movimientos de una cuenta, con su saldo después de cada uno. En
+    las cuentas con auxiliar puede ver solo los de <strong>un producto</strong>.
+  </p>
+
+  <form class="mayor-filtros" [formGroup]="form" (ngSubmit)="buscar()">
+    @if (puedeVerPlan()) {
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="mayor-cuenta"
+      >
+        <mat-label>Cuenta</mat-label>
+        <mat-select
+          [value]="idCuenta()"
+          (selectionChange)="cambiarCuenta($event.value)"
+        >
+          @for (c of cuentasConMovimientos(); track c.idCuenta) {
+            <mat-option [value]="c.idCuenta"
+              >{{ c.codigo }} · {{ c.nombre }}</mat-option
+            >
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    @if (llevaAuxiliar() && puedeVerProductos()) {
+      <div class="mayor-producto">
+        <app-buscador-producto
+          [control]="productoControl"
+          label="Producto (auxiliar)"
+          [producto]="productoElegido()"
+          (productoElegido)="elegirProducto($event)"
+        />
+      </div>
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Desde</mat-label>
+      <input matInput [matDatepicker]="desde" formControlName="desde" />
+      <mat-datepicker-toggle matIconSuffix [for]="desde" />
+      <mat-datepicker #desde />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Hasta</mat-label>
+      <input matInput [matDatepicker]="hasta" formControlName="hasta" />
+      <mat-datepicker-toggle matIconSuffix [for]="hasta" />
+      <mat-datepicker #hasta />
+    </mat-form-field>
+    <div class="mayor-atajos" role="group" aria-label="Atajos de fecha">
+      <button mat-stroked-button type="button" (click)="esteMes()">
+        Este mes
+      </button>
+      <button mat-stroked-button type="button" (click)="esteAnio()">
+        Este año
+      </button>
+    </div>
+    <button mat-flat-button type="submit">
+      <mat-icon>search</mat-icon>
+      Consultar
+    </button>
+  </form>
+  @if (fechasInvalidas()) {
+    <p class="mayor-error" role="alert">
+      <mat-icon>error</mat-icon>
+      <span>«Desde» no puede ser posterior a «hasta».</span>
+    </p>
+  }
+
+  @if (!idCuenta()) {
+    <p class="mayor-nota" role="status">
+      <mat-icon>info</mat-icon>
+      @if (puedeVerPlan()) {
+        <span>Elija una cuenta para ver sus movimientos.</span>
+      } @else {
+        <span
+          >Su rol no puede ver el plan de cuentas, así que la cuenta no se elige
+          aquí: llegue a ella desde el
+          <a routerLink="/contabilidad/diario">libro diario</a>.</span
+        >
+      }
+    </p>
+  }
+
+  @if (mayor(); as m) {
+    <div class="mayor-cuenta-datos" role="status">
+      <h2 class="mayor-subtitulo">
+        {{ m.cuenta.codigo }} · {{ m.cuenta.nombre }}
+      </h2>
+      <p class="mayor-detalle">
+        {{ tipoCuenta(m.cuenta.tipo) }} · naturaleza
+        {{ naturaleza(m.cuenta.naturaleza) }}
+        @if (m.producto; as p) {
+          · producto <strong>{{ p.codigo }} · {{ p.nombre }}</strong>
+        }
+      </p>
+      <p class="mayor-saldo">
+        <span class="mayor-dato-etiqueta"
+          >Saldo anterior al {{ m.desde | formatoFecha }}</span
+        >
+        <span class="mayor-dato-valor cifra">{{
+          m.saldoAnterior | moneda
+        }}</span>
+      </p>
+    </div>
+
+    <div class="mayor-tabla">
+      <table
+        mat-table
+        [dataSource]="m.items"
+        aria-label="Movimientos de la cuenta"
+      >
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let x">{{ x.fecha | formatoFecha }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="asiento">
+          <th mat-header-cell *matHeaderCellDef>Asiento</th>
+          <td mat-cell *matCellDef="let x" class="cifra">{{ x.numero }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="glosa">
+          <th mat-header-cell *matHeaderCellDef>Glosa</th>
+          <td mat-cell *matCellDef="let x" class="mayor-glosa">
+            {{ x.glosa }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="documento">
+          <th mat-header-cell *matHeaderCellDef>Documento</th>
+          <td mat-cell *matCellDef="let x">
+            @if (x.documento; as doc) {
+              @if (puedeAbrir(doc)) {
+                <a [routerLink]="rutaDocumento(doc)">{{
+                  etiquetaDocumento(doc)
+                }}</a>
+              } @else {
+                {{ etiquetaDocumento(doc) }}
+              }
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="producto">
+          <th mat-header-cell *matHeaderCellDef>Producto</th>
+          <td mat-cell *matCellDef="let x">
+            @if (x.producto; as p) {
+              {{ p.codigo }} · {{ p.nombre }}
+            } @else {
+              —
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="debe">
+          <th mat-header-cell *matHeaderCellDef class="mayor-cifra">Debe</th>
+          <td mat-cell *matCellDef="let x" class="mayor-cifra cifra">
+            {{ x.debe === '0.00' ? '' : (x.debe | moneda) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="haber">
+          <th mat-header-cell *matHeaderCellDef class="mayor-cifra">Haber</th>
+          <td mat-cell *matCellDef="let x" class="mayor-cifra cifra">
+            {{ x.haber === '0.00' ? '' : (x.haber | moneda) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="saldo">
+          <th mat-header-cell *matHeaderCellDef class="mayor-cifra">Saldo</th>
+          <td mat-cell *matCellDef="let x" class="mayor-cifra cifra">
+            {{ x.saldo | moneda }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mayor-vacio" [attr.colspan]="columnas.length">
+            {{ cargando() ? 'Cargando…' : 'No hay movimientos en este rango.' }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="m.total"
+      [pageSize]="tamano"
+      [pageIndex]="pagina() - 1"
+      [hidePageSize]="true"
+      [showFirstLastButtons]="true"
+      aria-label="Páginas de movimientos"
+      (page)="cambiarPagina($event)"
+    />
+
+    <dl class="mayor-totales">
+      <div>
+        <dt>Total debe</dt>
+        <dd class="cifra">{{ m.totales.debe | moneda }}</dd>
+      </div>
+      <div>
+        <dt>Total haber</dt>
+        <dd class="cifra">{{ m.totales.haber | moneda }}</dd>
+      </div>
+      <div>
+        <dt>Saldo final al {{ m.hasta | formatoFecha }}</dt>
+        <dd class="cifra">{{ m.totales.saldoFinal | moneda }}</dd>
+      </div>
+    </dl>
+    <p class="mayor-ayuda">
+      El saldo se calcula en el sentido de la cuenta ({{
+        naturaleza(m.cuenta.naturaleza).toLowerCase()
+      }}). Las cuentas de ingresos, costos y gastos vuelven a cero cada 1 de
+      enero.
+    </p>
+  }
+</section>

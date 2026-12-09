@@ -41,7 +41,7 @@ El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo
 | 3 | Dueño | La leche que pierde | En cada mes cerrado: leche con MC > 0 y UN < 0; azúcar con MC < 0; aceite y leche bajo el mínimo; detergente con stock y sin ventas | **V10 pendiente** | `GET /analisis/estado-resultados?mes=`, `/analisis/ranking?mes=`, `GET /inventario/stock` |
 | 4 | Cajero | POS en vivo | Una venta de 2 ítems (fecha de hoy): comprobante, stock que baja, asiento en el diario | V5 (POS y comprobante) | `POST /pos/ventas`, `GET /inventario/stock`, `GET /contabilidad/diario` |
 | 5 | Dueño | Anulación en vivo | Otra venta de hoy anulada con motivo: stock repuesto, asiento de reversión, `ANULACION_DOCUMENTO` en la bitácora | V6 (ventas y anulación) | `POST /ventas/{id}/anular`, `GET /bitacora` |
-| 6 | Dueño | Cierre con cuadre | Cerrar el mes actual: 400; reabrir un mes que no es el último: 400; reabrir el último con motivo y volver a cerrar: mismas cifras y cuadre en `cuadra: true` | **V9, V8 pendientes** | `POST /cierre/cerrar`, `/cierre/reabrir`, `GET /cierre`, `GET /contabilidad/cuadre` |
+| 6 | Dueño | Cierre con cuadre | Cerrar el mes actual: 400; reabrir un mes que no es el último: 400; reabrir el último con motivo y volver a cerrar: mismas cifras y cuadre en `cuadra: true` | **V9 pendiente**, cuadre en V8 | `POST /cierre/cerrar`, `/cierre/reabrir`, `GET /cierre`, `GET /contabilidad/cuadre` |
 
 ## 2. Los pasos
 

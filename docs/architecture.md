@@ -1515,6 +1515,10 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     de rango, categoría (solo con `categorias_gasto.ver`), factura, recurrentes y anulados, y el resumen del backend (total pagado, IVA y neto, sin anulados). El alta lleva monto pagado con impuestos, con o sin factura y «Se repite cada mes»; su
     `claveEnvio` y su reenvío son los de compras y ventas. El detalle muestra monto, IVA y neto y anula con motivo. **Copiar del mes anterior** (`/gastos/recurrentes`) lista los recurrentes del mes anterior a una fecha única, deja quitar,
     corregir el monto, poner la factura del mes y cortar la cadena, deshabilita los ya copiados y no lleva `claveEnvio` (idempotente por `uq_gasto_origen`). `MEDIOS_PAGO` y `textoDeFactura` salen de `shared/utils/`.
+  - **Contabilidad** (V8, decisiones 288 y 289; `/contabilidad/plan-cuentas`, `/diario`, `/mayor` y `/cuadre`, módulos `plan_cuentas`, `libro_diario`, `libro_mayor` y `cuadre`): `domains/contabilidad/` con `ContabilidadService` y `CuadreService`, todo de solo lectura.
+    El plan es una tabla con sangría y buscador. El diario va por mes en orden ascendente y paginado por asiento (con «Ir a lo más reciente»), con el mes, el tipo y la página en la URL. El mayor lleva cuenta, producto auxiliar y rango en la URL y funciona
+    por enlace sin `plan_cuentas.ver`. El cuadre muestra el veredicto, las tres igualdades y las diferencias de inventario, y G, el resultado y los valores por producto en un panel cerrado. `SelectorMesComponent` (`shared/components/selector-mes/`,
+    tope en el mes actual y piso en el inicio del negocio con `negocio.ver`) y `rango-fechas.util` son comunes; los documentos del asiento se enlazan si el rol puede ver su módulo.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

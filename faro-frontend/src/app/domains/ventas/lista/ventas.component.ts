@@ -19,18 +19,17 @@ import { AvisoService } from '@services/sistema/aviso.service';
 import { MODULOS } from '@shared/constants/modulos';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
+import {
+  rangoDeHoy,
+  rangoDelMes,
+  RangoDeFechas,
+} from '@shared/utils/rango-fechas.util';
 import { Usuario } from '../../usuario/models/usuario.model';
 import { UsuarioService } from '../../usuario/services/usuario.service';
 import { ResumenVentas, TipoVenta, VentaResumen } from '../models/venta.model';
 import { VentaService } from '../services/venta.service';
 import { nombreDeMedioPagoPos } from '../utils/carrito.util';
-import {
-  nombreDeTipoVenta,
-  rangoDeHoy,
-  rangoDelMes,
-  RangoDeFechas,
-  TIPOS_VENTA,
-} from '../utils/venta.util';
+import { nombreDeTipoVenta, TIPOS_VENTA } from '../utils/venta.util';
 
 const aIso = (fecha: Date | null): string | undefined =>
   fecha && isValid(fecha) ? format(fecha, 'yyyy-MM-dd') : undefined;

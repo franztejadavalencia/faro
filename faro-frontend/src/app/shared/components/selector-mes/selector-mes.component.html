@@ -1,0 +1,28 @@
+<div class="selector-mes" role="group" [attr.aria-label]="label()">
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Mes anterior"
+    [disabled]="!hayAnterior()"
+    (click)="anterior()"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ label() }}</mat-label>
+    <mat-select [value]="valor()" (selectionChange)="elegir($event.value)">
+      @for (o of lista(); track o.valor) {
+        <mat-option [value]="o.valor">{{ o.etiqueta }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <button
+    mat-icon-button
+    type="button"
+    aria-label="Mes siguiente"
+    [disabled]="!haySiguiente()"
+    (click)="siguiente()"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>

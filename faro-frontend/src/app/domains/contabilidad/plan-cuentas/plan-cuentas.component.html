@@ -1,0 +1,121 @@
+<section class="plan">
+  <header class="plan-cabecera">
+    <h1 class="plan-titulo">Plan de cuentas</h1>
+  </header>
+  <p class="plan-ayuda">
+    Son las cuentas con las que el sistema registra cada compra, venta, gasto y
+    ajuste. No se editan: se crean con el negocio. Las cuentas con
+    <strong>auxiliar por producto</strong> guardan, en cada movimiento, de qué
+    producto se trata.
+  </p>
+
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    class="plan-buscar"
+  >
+    <mat-label>Buscar por código o nombre</mat-label>
+    <input
+      matInput
+      type="search"
+      autocomplete="off"
+      (input)="buscar($any($event.target).value)"
+    />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <div class="plan-tabla">
+    <table mat-table [dataSource]="filas()" aria-label="Plan de cuentas">
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef>Código</th>
+        <td mat-cell *matCellDef="let c" class="cifra">{{ c.codigo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Cuenta</th>
+        <td
+          mat-cell
+          *matCellDef="let c"
+          [style.padding-left.px]="16 + sangria(c)"
+          [class.plan-agrupadora]="c.esAgrupadora"
+        >
+          {{ c.nombre }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="tipo">
+        <th mat-header-cell *matHeaderCellDef>Tipo</th>
+        <td mat-cell *matCellDef="let c">{{ tipo(c.tipo) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="naturaleza">
+        <th mat-header-cell *matHeaderCellDef>Naturaleza</th>
+        <td mat-cell *matCellDef="let c">{{ naturaleza(c.naturaleza) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="auxiliar">
+        <th mat-header-cell *matHeaderCellDef>Auxiliar por producto</th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.usaAuxiliarProducto) {
+            <span class="plan-marca"
+              ><mat-icon>inventory_2</mat-icon>Auxiliar</span
+            >
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="agrupadora">
+        <th mat-header-cell *matHeaderCellDef>Agrupadora</th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.esAgrupadora) {
+            <span class="plan-marca"
+              ><mat-icon>account_tree</mat-icon>Agrupadora</span
+            >
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="plan-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let c" class="plan-col-acciones">
+          @if (!c.esAgrupadora) {
+            <a
+              mat-stroked-button
+              routerLink="/contabilidad/mayor"
+              [queryParams]="{ idCuenta: c.idCuenta }"
+              [attr.aria-label]="'Ver el mayor de ' + c.nombre"
+            >
+              <mat-icon>menu_book</mat-icon>
+              Ver mayor
+            </a>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="plan-vacio" [attr.colspan]="columnas().length">
+          {{
+            cargando()
+              ? 'Cargando…'
+              : q()
+                ? 'Ninguna cuenta coincide con la búsqueda.'
+                : 'No hay cuentas.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <p class="plan-ayuda">
+    «Agrupadora» es una cuenta que reúne a otras (por ejemplo, los gastos de
+    operación) y no recibe movimientos por sí sola.
+  </p>
+</section>

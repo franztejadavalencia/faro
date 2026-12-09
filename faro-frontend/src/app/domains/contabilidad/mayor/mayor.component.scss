@@ -1,0 +1,126 @@
+.mayor {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.mayor-titulo {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.mayor-subtitulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.mayor-ayuda,
+.mayor-detalle {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mayor-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.mayor-cuenta {
+  min-width: 320px;
+}
+
+.mayor-producto {
+  min-width: 280px;
+}
+
+.mayor-atajos {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.mayor-nota,
+.mayor-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.mayor-nota {
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+}
+
+.mayor-error {
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+}
+
+.mayor-saldo {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 12px;
+}
+
+.mayor-dato-etiqueta {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mayor-dato-valor {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.mayor-tabla {
+  overflow-x: auto;
+}
+
+.mayor-glosa {
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+.mayor-cifra {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mayor-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.mayor-totales {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 32px;
+  margin: 16px 0 8px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  dt {
+    font-size: 0.875rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+}
