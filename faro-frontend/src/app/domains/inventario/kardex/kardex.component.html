@@ -1,0 +1,159 @@
+<section class="kardex">
+  <a mat-button routerLink="/inventario" class="kardex-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver al stock
+  </a>
+
+  @if (noEncontrado()) {
+    <p class="kardex-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span>No se encontró el producto.</span>
+    </p>
+  } @else {
+    <header class="kardex-cabecera">
+      <h1 class="kardex-titulo">
+        Kardex
+        @if (kardex(); as k) {
+          · {{ k.producto.codigo }} · {{ k.producto.nombre }}
+        }
+      </h1>
+    </header>
+
+    <form class="kardex-filtros" [formGroup]="form" (ngSubmit)="buscar()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Desde</mat-label>
+        <input matInput [matDatepicker]="desde" formControlName="desde" />
+        <mat-datepicker-toggle matIconSuffix [for]="desde" />
+        <mat-datepicker #desde />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Hasta</mat-label>
+        <input matInput [matDatepicker]="hasta" formControlName="hasta" />
+        <mat-datepicker-toggle matIconSuffix [for]="hasta" />
+        <mat-datepicker #hasta />
+      </mat-form-field>
+      <button mat-flat-button type="submit">
+        <mat-icon>search</mat-icon>
+        Consultar
+      </button>
+    </form>
+    @if (fechasInvalidas()) {
+      <p class="kardex-error" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>«Desde» no puede ser posterior a «hasta».</span>
+      </p>
+    }
+
+    @if (kardex(); as k) {
+      <p class="kardex-saldo-anterior">
+        <span class="kardex-saldo-etiqueta"
+          >Saldo anterior al {{ k.desde | formatoFecha }}</span
+        >
+        <span class="cifra">{{ cantidad(k.saldoAnterior.cantidad) }}</span>
+        @if (k.saldoAnterior.valor !== undefined) {
+          <span class="cifra">· {{ k.saldoAnterior.valor | moneda }}</span>
+        }
+      </p>
+    }
+
+    <div class="kardex-tabla">
+      <table
+        mat-table
+        [dataSource]="items()"
+        aria-label="Movimientos del kardex"
+      >
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let m">{{ m.fecha | formatoFecha }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Movimiento</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="kardex-tipo">
+              <mat-icon>{{
+                m.tipo === 'ENTRADA' ? 'south_west' : 'north_east'
+              }}</mat-icon>
+              {{ m.tipo === 'ENTRADA' ? 'Entrada' : 'Salida' }}
+            </span>
+            @if (m.esAnulacion) {
+              <span class="kardex-anulacion"
+                ><mat-icon>undo</mat-icon>Anulación</span
+              >
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="documento">
+          <th mat-header-cell *matHeaderCellDef>Documento</th>
+          <td mat-cell *matCellDef="let m">
+            @if (ruta(m.documento); as destino) {
+              <a [routerLink]="destino">{{ etiqueta(m.documento) }}</a>
+            } @else {
+              {{ etiqueta(m.documento) }}
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef class="kardex-cifra">
+            Cantidad
+          </th>
+          <td mat-cell *matCellDef="let m" class="kardex-cifra cifra">
+            {{ cantidad(m.cantidad) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="costo">
+          <th mat-header-cell *matHeaderCellDef class="kardex-cifra">
+            Costo unitario
+          </th>
+          <td mat-cell *matCellDef="let m" class="kardex-cifra cifra">
+            {{ m.costoUnitario | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="valor">
+          <th mat-header-cell *matHeaderCellDef class="kardex-cifra">Valor</th>
+          <td mat-cell *matCellDef="let m" class="kardex-cifra cifra">
+            {{ m.valor | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="saldo">
+          <th mat-header-cell *matHeaderCellDef class="kardex-cifra">Saldo</th>
+          <td mat-cell *matCellDef="let m" class="kardex-cifra cifra">
+            {{ cantidad(m.saldoCantidad) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="saldoValor">
+          <th mat-header-cell *matHeaderCellDef class="kardex-cifra">
+            Saldo valorado
+          </th>
+          <td mat-cell *matCellDef="let m" class="kardex-cifra cifra">
+            {{ m.saldoValor | moneda }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="kardex-vacio" [attr.colspan]="columnas().length">
+            {{ cargando() ? 'Cargando…' : 'No hay movimientos en este rango.' }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="kardex()?.total ?? 0"
+      [pageSize]="tamano"
+      [pageIndex]="pagina() - 1"
+      [hidePageSize]="true"
+      [showFirstLastButtons]="true"
+      aria-label="Páginas del kardex"
+      (page)="cambiarPagina($event)"
+    />
+  }
+</section>

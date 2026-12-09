@@ -1487,6 +1487,10 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     **jurídica** (razón social, sin apellidos, `permitirJuridica`). Usuarios usa el mismo selector sin `permitirJuridica`. La edición cambia notas, correo y teléfono
     (y la razón social de una empresa); el documento no cambia y el nombre de una persona natural no se edita aquí. `persona-nueva.util` y los tipos de persona
     pasaron a `shared/`.
+  - **Inventario: stock y kardex** (V3a, decisiones 272 a 274; `/inventario` y `/inventario/kardex/:idProducto`, módulo `inventario`): `domains/inventario/` con `InventarioService`.
+    El stock valorado es una lista paginada con búsqueda, filtro por línea y «Solo bajo el mínimo»; el aviso (`bajoMinimo`) lo calcula el backend y se muestra con ícono y texto. El kardex
+    muestra el saldo anterior, los movimientos del rango (por defecto el mes en curso en La Paz, que el backend devuelve) y el saldo tras cada uno; una anulación lleva ícono y texto. Costos, valores y
+    saldo valorado solo se pintan si llegan (`inventario.ver_costos`). «Ajuste N» enlaza al ajuste (V3b); compra y venta, como texto hasta V4 y V5.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

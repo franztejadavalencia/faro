@@ -115,6 +115,24 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'inventario',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.INVENTARIO },
+        loadComponent: () =>
+          import('./domains/inventario/stock/stock.component').then(
+            (m) => m.StockComponent,
+          ),
+      },
+      {
+        path: 'inventario/kardex/:idProducto',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.INVENTARIO },
+        loadComponent: () =>
+          import('./domains/inventario/kardex/kardex.component').then(
+            (m) => m.KardexComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],
