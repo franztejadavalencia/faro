@@ -377,6 +377,9 @@ describe('Ventas (e2e)', () => {
         totalCosto: '54.00',
       });
       expect(res.body.lineas[0].precioUnitario).toBe('11.1100');
+      expect(res.body.lineas[0].unidad).toMatch(
+        /^(UNIDAD|KILOGRAMO|LITRO|METRO)$/,
+      );
       const [asiento] = await asientosDe(res.body.idVenta);
       const lineas = await lineasDeAsiento(asiento.id_asiento);
       const suma = (k: 'debe' | 'haber') =>
@@ -950,6 +953,9 @@ describe('Ventas (e2e)', () => {
         negocio: { nombre: 'Tienda L', nit: null },
         idVenta: delPos.idVenta,
       });
+      expect(comprobante.body.lineas[0].unidad).toMatch(
+        /^(UNIDAD|KILOGRAMO|LITRO|METRO)$/,
+      );
       expect(claves(comprobante.body)).not.toContain('costo');
       expect(claves(comprobante.body)).not.toContain('totalCosto');
       await http()

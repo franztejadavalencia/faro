@@ -20,8 +20,6 @@ import { nombreDeMedioPagoPos } from '../utils/carrito.util';
  * la leyenda de que **no es una factura** (spec §4.6). «Imprimir» usa el diálogo del navegador; los estilos
  * `@media print` globales (`styles/_impresion.scss`) ocultan el menú y la barra y dejan solo el comprobante en un
  * ancho de ticket. Sirve también para reimprimir. Una venta que no es del POS da 404 y se explica.
- *
- * Las líneas no traen la unidad del producto, así que la cantidad se ve como llega (3 decimales).
  */
 @Component({
   selector: 'app-comprobante',
@@ -49,8 +47,7 @@ export class ComprobanteComponent implements OnInit {
   );
 
   protected readonly medio = nombreDeMedioPagoPos;
-  protected readonly cantidad = (valor: string): string =>
-    cantidadLegible(valor, 'KILOGRAMO');
+  protected readonly cantidad = cantidadLegible;
 
   private id = 0;
 

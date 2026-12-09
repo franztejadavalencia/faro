@@ -772,7 +772,7 @@ el del comprobante interno.
     catálogo** leído en el servidor (decisión 206): `precio_unitario = precio_venta` y `bruto =
     redondearMonto(cantidad × precio)`; un `precio` o una `fecha` en el cuerpo → 400
     (`forbidNonWhitelisted`). Responde el **comprobante** (`ComprobanteDto`): `negocio { nombre, nit }`,
-    número, fecha, `horaRegistro`, `cajero`, medio de pago, líneas con cantidad, precio e importe,
+    número, fecha, `horaRegistro`, `cajero`, medio de pago, líneas con `unidad`, cantidad, precio e importe,
     `total` y `anulado`; **sin costos**. `GET /api/pos/ventas/:id` (`pos.ver`) lo reimprime; una
     venta resumida ahí → 404.
   - **Resumida** (`POST /api/ventas`, `ventas.crear`): `{ fecha, idUsuario?, medioPago, claveEnvio?,
@@ -792,7 +792,7 @@ el del comprobante interno.
     `idUsuario`, `tipo` e `incluirAnulados`; cada fila con número, fecha, tipo, `vendedor`, régimen,
     medio de pago, totales (`totalNeto` = VN), `cantidadLineas` y la anulación, y la página con
     `resumen { cantidad, totalBruto, totalNeto }` de todo el filtro **sin anuladas**.
-    `GET /api/ventas/:id` con sus líneas y `fechaRegistro`. Sin `ventas.ver_costos` se omiten
+    `GET /api/ventas/:id` con sus líneas (cada una con su `unidad`, decisión 284) y `fechaRegistro`. Sin `ventas.ver_costos` se omiten
     `costo` y `totalCosto` (la venta neta y los impuestos no son costos, decisión 49).
 
 **`gasto`** (D11): `id_categoria_gasto` (FK compuesta; de ahí sale la cuenta `5.2.1.NN`),
@@ -1507,6 +1507,10 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     calcula el total y el vuelto en enteros (`carrito.util.ts`, con el `ROUND_HALF_UP` por línea del backend). Cada venta trae su `claveEnvio` (`nuevaClaveEnvio()`, UUID v4 con `getRandomValues`), la misma en todo reintento; tras un envío sin
     respuesta el carrito queda de solo lectura con «Reenviar», y un 200 va al comprobante. `beforeunload` y `cambiosSinEnviarGuard` protegen un carrito lleno. El comprobante (sin costos, con la leyenda de que no es factura) se imprime con
     estilos `@media print` globales (`styles/_impresion.scss`, ticket de 80 mm).
+  - **Ventas** (V6, decisiones 283 y 284; `/ventas`, `/ventas/nueva` y `/ventas/:id`, módulo `ventas`): `VentaService` en `domains/ventas/`. La lista muestra por defecto hoy y sin anuladas, con atajos «Hoy» y «Este mes»,
+    rango, empleado (solo con `usuarios.ver`), tipo y anuladas, y el resumen del filtro que trae el backend (cobrado y venta neta, sin anuladas). La venta manual resumida lleva fecha, vendedor (solo con `usuarios.ver`), medio de pago y líneas de
+    **cantidad e importe cobrado** con el `BuscadorProductoComponent`, un total cobrado informativo en centavos enteros y avisos de stock sin bloquear; su `claveEnvio` y su reenvío son los de compras (solo lectura tras un envío sin
+    respuesta, 200 como guardada). El detalle sirve para el POS y la resumida (IVA, IT y venta neta siempre; costo solo si llega) y anula con motivo (500), con el 400 del backend tal cual.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

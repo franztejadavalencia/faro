@@ -30,6 +30,7 @@ const COMPROBANTE: Comprobante = {
       idProducto: 1,
       codigo: 'R1',
       nombre: 'Refresco',
+      unidad: 'LITRO',
       cantidad: '2.000',
       precioUnitario: '5.00',
       importe: '10.00',
@@ -38,6 +39,7 @@ const COMPROBANTE: Comprobante = {
       idProducto: 2,
       codigo: 'P1',
       nombre: 'Pan',
+      unidad: 'UNIDAD',
       cantidad: '10.000',
       precioUnitario: '3.00',
       importe: '30.00',
@@ -97,6 +99,11 @@ describe('ComprobanteComponent', () => {
     expect(texto).toContain('Rosa Quispe');
     expect(texto).toContain('QR (banco)');
     expect(texto).toContain('Refresco');
+    // Por litro, 3 decimales; por unidad, entero.
+    const cantidades = Array.from(
+      el(f).querySelectorAll('.comprobante-lineas tbody tr'),
+    ).map((fila) => fila.querySelectorAll('td')[1].textContent?.trim());
+    expect(cantidades).toEqual(['2,000', '10']);
     expect(texto).toContain('Bs 5,00');
     expect(texto).toContain('Bs 10,00');
     expect(texto).toContain('Bs 30,00');

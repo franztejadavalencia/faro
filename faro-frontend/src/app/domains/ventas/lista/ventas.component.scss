@@ -1,0 +1,117 @@
+.ventas {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.ventas-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ventas-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.ventas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.ventas-atajos {
+  display: flex;
+  gap: 8px;
+}
+
+.ventas-filtro {
+  min-width: 180px;
+}
+
+.ventas-nota {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ventas-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.ventas-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 4px;
+}
+
+.ventas-dato {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.ventas-dato-etiqueta {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ventas-dato-valor {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.ventas-tabla {
+  overflow-x: auto;
+}
+
+.ventas-col-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.ventas-cifra {
+  text-align: right;
+}
+
+.ventas-anulada {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.ventas-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

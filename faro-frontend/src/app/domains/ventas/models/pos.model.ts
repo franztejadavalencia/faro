@@ -1,3 +1,5 @@
+import { UnidadProducto } from '../../catalogo/models/producto.model';
+
 /** Espejo de `ventas/dto/venta.dto.ts` (D10): la venta del POS y su comprobante interno. */
 
 export type MedioPago = 'EFECTIVO' | 'BANCO';
@@ -19,6 +21,8 @@ export interface LineaComprobante {
   idProducto: number;
   codigo: string;
   nombre: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad: UnidadProducto;
   cantidad: string;
   precioUnitario: string;
   /** Cantidad × precio, redondeado a 2 decimales. */

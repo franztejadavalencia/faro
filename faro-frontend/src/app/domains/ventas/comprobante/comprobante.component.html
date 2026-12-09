@@ -60,7 +60,7 @@
             <tr>
               <td>{{ l.nombre }}</td>
               <td class="comprobante-cifra cifra">
-                {{ cantidad(l.cantidad) }}
+                {{ cantidad(l.cantidad, l.unidad) }}
               </td>
               <td class="comprobante-cifra cifra">
                 {{ l.precioUnitario | moneda }}

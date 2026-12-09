@@ -1,0 +1,187 @@
+.venta {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.venta-volver {
+  margin-bottom: 8px;
+}
+
+.venta-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.venta-subtitulo {
+  margin: 8px 0 4px;
+  font-size: 1.125rem;
+}
+
+.venta-bloqueo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.venta-bloqueo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.venta-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.venta-vendedor {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.venta-medio {
+  min-width: 180px;
+}
+
+.venta-ayuda {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.venta-contador {
+  margin: 0 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.venta-tabla {
+  overflow-x: auto;
+}
+
+.venta-lineas {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 8px;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    padding: 4px 8px;
+    vertical-align: top;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.venta-linea-error {
+  background: color-mix(in srgb, var(--faro-perdida) 6%, transparent);
+}
+
+.venta-numero {
+  width: 200px;
+}
+
+.venta-col-quitar {
+  width: 56px;
+  text-align: right;
+}
+
+.venta-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.venta-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.venta-total-etiqueta {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.venta-total-valor {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.venta-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.venta-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.venta-stock-aviso {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}

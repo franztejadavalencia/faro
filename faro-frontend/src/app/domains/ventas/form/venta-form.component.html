@@ -1,0 +1,241 @@
+<section class="venta">
+  <a mat-button routerLink="/ventas" class="venta-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a las ventas
+  </a>
+
+  <header class="venta-cabecera">
+    <h1 class="venta-titulo">Venta manual</h1>
+  </header>
+
+  <p class="venta-nota" role="note">
+    <mat-icon>info</mat-icon>
+    <span
+      >Para cargar ventas resumidas (por ejemplo, las de un día) sin usar el
+      punto de venta. Escriba la cantidad y el importe cobrado por cada
+      producto, con impuestos.</span
+    >
+  </p>
+
+  @if (bloqueado()) {
+    <div class="venta-bloqueo" role="alert">
+      <mat-icon>wifi_off</mat-icon>
+      <div>
+        <p>
+          No sabemos si la venta se registró. Mientras tanto el formulario no se
+          puede cambiar: así se manda exactamente lo mismo.
+        </p>
+        <p>
+          Si ya se había guardado, al reenviar verá la venta registrada; si no,
+          se registrará ahora.
+        </p>
+        <div class="venta-bloqueo-acciones">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="enviando()"
+            (click)="reenviar()"
+          >
+            <mat-icon>refresh</mat-icon>
+            {{ enviando() ? 'Reenviando…' : 'Reenviar' }}
+          </button>
+          <a mat-stroked-button routerLink="/ventas">Salir</a>
+        </div>
+      </div>
+    </div>
+  }
+
+  <form class="venta-datos" [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha</mat-label>
+      <input
+        matInput
+        [matDatepicker]="fecha"
+        [max]="hoyFecha"
+        formControlName="fecha"
+        required
+        (dateChange)="alElegirFecha($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="fecha" />
+      <mat-datepicker #fecha />
+      @if (form.controls.fecha.hasError('required')) {
+        <mat-error>Indique la fecha de la venta.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (puedeVerUsuarios()) {
+      <div class="venta-vendedor">
+        <app-combobox
+          formControlName="idUsuario"
+          label="Vendedor"
+          placeholder="Yo"
+          hint="Opcional. Por defecto, la venta queda a su nombre"
+          appearance="outline"
+          [options]="usuarios()"
+          [displayWith]="nombreUsuario"
+          [valueWith]="idUsuario"
+          [subtextWith]="loginUsuario"
+        />
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="venta-medio">
+      <mat-label>Medio de pago</mat-label>
+      <mat-select formControlName="medioPago">
+        @for (m of medios; track m.codigo) {
+          <mat-option [value]="m.codigo">{{ m.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  <p class="venta-ayuda">
+    La fecha no puede ser posterior a hoy, ni anterior al último movimiento de
+    un producto, ni caer en un mes cerrado.
+  </p>
+
+  <h2 class="venta-subtitulo">Productos</h2>
+  <p class="venta-contador" role="status">
+    {{ cantidadLineas() }} de {{ maxLineas }} líneas
+    @if (llegoAlTope()) {
+      · llegó al máximo; registre esta venta y cargue el resto en otra.
+    }
+  </p>
+  @if (esPasada()) {
+    <p class="venta-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span
+        >El stock que se ve es el de hoy, no el de la fecha de la venta.</span
+      >
+    </p>
+  }
+
+  <div class="venta-tabla">
+    <table class="venta-lineas" aria-label="Productos de la venta">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Cantidad</th>
+          <th scope="col">Importe cobrado</th>
+          <th scope="col"><span class="visually-hidden">Quitar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lineas(); track l.clave; let i = $index) {
+          <tr [class.venta-linea-error]="!!l.error">
+            <td>
+              <app-buscador-producto
+                [control]="l.control"
+                [label]="'Producto ' + (i + 1)"
+                [producto]="l.producto"
+                [excluir]="usados()"
+                (productoElegido)="elegirProducto(l.clave, $event)"
+              />
+              @if (avisoStock(l); as aviso) {
+                <p class="venta-stock-aviso">
+                  <mat-icon>warning</mat-icon>{{ aviso }}
+                </p>
+              }
+              @if (intentado() && errores().get(l.clave)?.producto; as m) {
+                <p class="venta-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+              @if (l.error) {
+                <p class="venta-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ l.error }}
+                </p>
+              }
+            </td>
+            <td>
+              <mat-form-field
+                appearance="outline"
+                subscriptSizing="dynamic"
+                class="venta-numero"
+              >
+                <mat-label>Cantidad</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [value]="l.cantidad"
+                  [disabled]="bloqueado()"
+                  (input)="escribirCantidad(l.clave, $any($event.target).value)"
+                />
+                @if (l.producto) {
+                  <span matTextSuffix>{{ unidad(l.producto) }}</span>
+                }
+              </mat-form-field>
+              @if (intentado() && errores().get(l.clave)?.cantidad; as m) {
+                <p class="venta-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+            </td>
+            <td>
+              <mat-form-field
+                appearance="outline"
+                subscriptSizing="dynamic"
+                class="venta-numero"
+              >
+                <mat-label>Importe cobrado</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [value]="l.importe"
+                  [disabled]="bloqueado()"
+                  (input)="escribirImporte(l.clave, $any($event.target).value)"
+                />
+                <span matTextPrefix>Bs&nbsp;</span>
+              </mat-form-field>
+              @if (intentado() && errores().get(l.clave)?.importe; as m) {
+                <p class="venta-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+            </td>
+            <td class="venta-col-quitar">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Quitar la línea ' + (i + 1)"
+                matTooltip="Quitar la línea"
+                [disabled]="bloqueado()"
+                (click)="quitarLinea(l.clave)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="venta-total" role="status">
+    <span class="venta-total-etiqueta">Total cobrado (suma de lo escrito)</span>
+    <span class="venta-total-valor cifra">{{ totalCobrado() | moneda }}</span>
+  </p>
+
+  <div class="venta-pie">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="llegoAlTope() || bloqueado()"
+      (click)="agregarLinea()"
+    >
+      <mat-icon>add</mat-icon>
+      Agregar línea
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="enviando() || bloqueado()"
+      (click)="registrar()"
+    >
+      <mat-icon>check</mat-icon>
+      {{ enviando() ? 'Registrando…' : 'Registrar' }}
+    </button>
+  </div>
+</section>

@@ -29,6 +29,7 @@ import { MODULOS } from '@shared/constants/modulos';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
 import { nuevaClaveEnvio } from '@shared/utils/clave-envio.util';
 import { hoyEnNegocio } from '@shared/utils/fecha-negocio.util';
+import { sumarImportes } from '@shared/utils/importes.util';
 import { Producto } from '../../catalogo/models/producto.model';
 import { Proveedor } from '../../catalogo/models/proveedor.model';
 import { ProveedorService } from '../../catalogo/services/proveedor.service';
@@ -46,7 +47,6 @@ import {
   MAX_LINEAS_COMPRA,
   MEDIOS_PAGO,
   OBSERVACION_MAXIMA,
-  sumarImportes,
 } from '../utils/compra.util';
 
 export const ESPERA_BUSQUEDA_MS = 300;

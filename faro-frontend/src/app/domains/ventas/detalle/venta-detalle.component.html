@@ -1,0 +1,189 @@
+<section class="detalle">
+  <a mat-button routerLink="/ventas" class="detalle-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a las ventas
+  </a>
+
+  @if (noEncontrado()) {
+    <p class="detalle-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span>No se encontró la venta.</span>
+    </p>
+  } @else if (venta(); as v) {
+    <header class="detalle-cabecera">
+      <h1 class="detalle-titulo">Venta {{ v.numero }}</h1>
+      <div class="detalle-acciones">
+        @if (verComprobante()) {
+          <a mat-stroked-button [routerLink]="['/pos/comprobante', v.idVenta]">
+            <mat-icon>receipt</mat-icon>
+            Ver comprobante
+          </a>
+        }
+        @if (puedeAnular()) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="anulando()"
+            (click)="anular()"
+          >
+            <mat-icon>block</mat-icon>
+            Anular
+          </button>
+        }
+      </div>
+    </header>
+
+    <dl class="detalle-datos">
+      <div>
+        <dt>Fecha</dt>
+        <dd>{{ v.fecha | formatoFecha }}</dd>
+      </div>
+      <div>
+        <dt>Registrada</dt>
+        <dd>{{ v.fechaRegistro | formatoFecha: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div>
+        <dt>Tipo</dt>
+        <dd>{{ tipo(v.tipo) }}</dd>
+      </div>
+      <div>
+        <dt>Vendedor</dt>
+        <dd>{{ v.vendedor.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Régimen</dt>
+        <dd>{{ v.regimen.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Medio de pago</dt>
+        <dd>{{ medio(v.medioPago) }}</dd>
+      </div>
+      <div>
+        <dt>Estado</dt>
+        <dd>
+          @if (v.anulado) {
+            <span class="detalle-anulada"
+              ><mat-icon>block</mat-icon>Anulada</span
+            >
+          } @else {
+            Vigente
+          }
+        </dd>
+      </div>
+      @if (v.anulado) {
+        <div class="detalle-ancho">
+          <dt>Motivo de la anulación</dt>
+          <dd>{{ v.motivoAnulacion }}</dd>
+        </div>
+        @if (v.usuarioAnulacion; as u) {
+          <div>
+            <dt>Anulada por</dt>
+            <dd>{{ u.nombre }}</dd>
+          </div>
+        }
+      }
+    </dl>
+
+    <h2 class="detalle-subtitulo">Productos</h2>
+    <div class="detalle-tabla">
+      <table mat-table [dataSource]="v.lineas" aria-label="Líneas de la venta">
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let l">{{ l.codigo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Producto</th>
+          <td mat-cell *matCellDef="let l">{{ l.nombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">
+            Cantidad
+          </th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ cantidad(l.cantidad, l.unidad) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="precio">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">
+            Precio unitario
+          </th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ l.precioUnitario | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cobrado">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">
+            Cobrado
+          </th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ l.bruto | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="iva">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">IVA</th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ l.iva | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="it">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">IT</th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ l.it | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="neto">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">
+            Venta neta
+          </th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ l.neto | moneda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="costo">
+          <th mat-header-cell *matHeaderCellDef class="detalle-cifra">Costo</th>
+          <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
+            {{ l.costo | moneda }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+      </table>
+    </div>
+
+    <dl class="detalle-totales">
+      <div>
+        <dt>Cobrado</dt>
+        <dd class="cifra">{{ v.totalBruto | moneda }}</dd>
+      </div>
+      <div>
+        <dt>IVA</dt>
+        <dd class="cifra">{{ v.totalIva | moneda }}</dd>
+      </div>
+      <div>
+        <dt>IT</dt>
+        <dd class="cifra">{{ v.totalIt | moneda }}</dd>
+      </div>
+      <div>
+        <dt>Venta neta</dt>
+        <dd class="cifra">{{ v.totalNeto | moneda }}</dd>
+      </div>
+      @if (v.totalCosto !== undefined) {
+        <div>
+          <dt>Costo</dt>
+          <dd class="cifra">{{ v.totalCosto | moneda }}</dd>
+        </div>
+      }
+    </dl>
+  } @else if (cargando()) {
+    <p class="detalle-nota" role="status">Cargando…</p>
+  }
+</section>

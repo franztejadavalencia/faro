@@ -210,6 +210,35 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'ventas',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.VENTAS },
+        loadComponent: () =>
+          import('./domains/ventas/lista/ventas.component').then(
+            (m) => m.VentasComponent,
+          ),
+      },
+      {
+        // Antes de ':id' para que «nueva» no se lea como un id.
+        path: 'ventas/nueva',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.VENTAS },
+        loadComponent: () =>
+          import('./domains/ventas/form/venta-form.component').then(
+            (m) => m.VentaFormComponent,
+          ),
+      },
+      {
+        path: 'ventas/:id',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.VENTAS },
+        loadComponent: () =>
+          import('./domains/ventas/detalle/venta-detalle.component').then(
+            (m) => m.VentaDetalleComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

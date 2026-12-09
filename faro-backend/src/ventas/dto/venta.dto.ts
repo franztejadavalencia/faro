@@ -19,6 +19,7 @@ import { MEDIOS_PAGO, MedioPago } from '@common/constants/documentos.constants';
 import { PaginaDe, PaginacionDto } from '@common/dto/paginacion.dto';
 import { aBooleano, MensajeNumero } from '@catalogo/dto/comunes.dto';
 import { FORMATO_CANTIDAD, FORMATO_MONTO } from '@catalogo/utils/numeros';
+import type { UnidadProducto } from '@catalogo/entities/producto.entity';
 import type { CodigoRegimen } from '@plataforma/constants/plataforma.constants';
 import type { UsuarioAnulacion } from '@seguridad/utils/usuario-anulacion';
 import { TIPOS_VENTA, TipoVenta } from '../constants/ventas.constants';
@@ -132,6 +133,8 @@ export class LineaVentaDto {
   idProducto!: number;
   codigo!: string;
   nombre!: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad!: UnidadProducto;
   cantidad!: string;
   precioUnitario!: string;
   bruto!: string;
@@ -196,6 +199,8 @@ export class LineaComprobanteDto {
   idProducto!: number;
   codigo!: string;
   nombre!: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad!: UnidadProducto;
   cantidad!: string;
   precioUnitario!: string;
   /** Cantidad × precio, redondeado a 2 decimales. */
