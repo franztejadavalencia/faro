@@ -404,7 +404,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         (decisiones 210 y 211)
 - [x] V8 · Contabilidad: plan de cuentas (lectura), diario, mayor con filtro por producto,
         vista del cuadre · contra D12
-- [ ] V9 · Cierre y reapertura de mes · contra D13; ajuste menor (revisión de V8): el kardex enlaza su documento solo si `puedeVer` su módulo (compras, ventas o ajustes), si no, texto, como el diario
+- [x] V9 · Cierre y reapertura de mes · contra D13; ajuste menor (revisión de V8): el kardex enlaza su documento solo si `puedeVer` su módulo (compras, ventas o ajustes), si no, texto, como el diario
 - [ ] V10 · Estado de resultados (cerrado y preliminar) y ranking · contra D14
 - [ ] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D15 con
         los datos de D17

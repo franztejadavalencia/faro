@@ -1,0 +1,182 @@
+<section class="cierre">
+  <header class="cierre-cabecera">
+    <h1 class="cierre-titulo">Cierre mensual</h1>
+  </header>
+  <p class="cierre-ayuda">
+    Cerrar un mes guarda su resultado. Los meses se cierran
+    <strong>en orden</strong>, un mes cerrado
+    <strong>no admite registros ni anulaciones</strong> con fecha de ese mes, y
+    solo se puede reabrir el <strong>último</strong> mes cerrado.
+  </p>
+
+  @if (resumen(); as r) {
+    <div class="cierre-resumen" role="status">
+      <div class="cierre-resumen-cabecera">
+        <h2 class="cierre-subtitulo">
+          <mat-icon>check_circle</mat-icon>
+          Resumen del cierre de {{ r.etiqueta }}
+        </h2>
+        <button mat-button type="button" (click)="descartarResumen()">
+          Descartar
+        </button>
+      </div>
+      <dl class="cierre-cifras">
+        <div>
+          <dt>Criterio de prorrateo</dt>
+          <dd>{{ criterio(r.datos.criterio) }}</dd>
+        </div>
+        <div>
+          <dt>Gasto total del mes</dt>
+          <dd class="cifra">{{ r.datos.gastoTotal | moneda }}</dd>
+        </div>
+        <div>
+          <dt>Gasto sin asignar</dt>
+          <dd class="cifra">{{ r.datos.gastoSinAsignar | moneda }}</dd>
+        </div>
+        <div>
+          <dt>Productos</dt>
+          <dd class="cifra">{{ r.datos.cantidadProductos }}</dd>
+        </div>
+        <div>
+          <dt>Venta neta</dt>
+          <dd class="cifra">{{ r.datos.ventaNeta | moneda }}</dd>
+        </div>
+        <div>
+          <dt>Margen de contribución</dt>
+          <dd class="cifra" [class]="claseSigno(r.datos.margenContribucion)">
+            {{ r.datos.margenContribucion | moneda: true }}
+          </dd>
+        </div>
+        <div>
+          <dt>Utilidad neta</dt>
+          <dd class="cifra" [class]="claseSigno(r.datos.utilidadNeta)">
+            {{ r.datos.utilidadNeta | moneda: true }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+  }
+
+  @if (error(); as e) {
+    <div class="cierre-error" role="alert">
+      <mat-icon>error</mat-icon>
+      <div>
+        <p class="cierre-error-titulo">
+          {{
+            e.accion === 'cerrar'
+              ? 'No se pudo cerrar ' + e.etiqueta
+              : 'No se pudo reabrir ' + e.etiqueta
+          }}
+        </p>
+        @for (m of e.mensajes; track m) {
+          <p>{{ m }}</p>
+        }
+        <p class="cierre-error-enlaces">
+          @if (e.accion === 'cerrar' && puedeVerCuadre()) {
+            <a routerLink="/contabilidad/cuadre" [queryParams]="{ mes: e.mes }"
+              >Ver el cuadre de {{ e.etiqueta }}</a
+            >
+          }
+          @if (
+            e.accion === 'cerrar' && hablaDelProrrateo() && puedeVerNegocio()
+          ) {
+            <a routerLink="/configuracion/negocio">Ir a Mi negocio</a>
+          }
+        </p>
+      </div>
+    </div>
+  }
+
+  <div class="cierre-tabla">
+    <table mat-table [dataSource]="filas()" aria-label="Meses del negocio">
+      <ng-container matColumnDef="mes">
+        <th mat-header-cell *matHeaderCellDef>Mes</th>
+        <td mat-cell *matCellDef="let m">{{ etiqueta(m.mes) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let m">
+          <span class="cierre-estado"
+            ><mat-icon>{{ estado(m).icono }}</mat-icon
+            >{{ estado(m).texto }}</span
+          >
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cierre">
+        <th mat-header-cell *matHeaderCellDef>Cierre</th>
+        <td mat-cell *matCellDef="let m">
+          @if (m.estado === 'CERRADO' && m.fechaCierre) {
+            {{ m.fechaCierre | formatoFecha: 'dd/MM/yyyy HH:mm' }}
+            @if (m.usuarioCierre; as u) {
+              <span class="cierre-detalle">por {{ u.nombre }}</span>
+            }
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="reapertura">
+        <th mat-header-cell *matHeaderCellDef>Última reapertura</th>
+        <td mat-cell *matCellDef="let m" class="cierre-reapertura">
+          @if (m.fechaReapertura) {
+            {{ m.fechaReapertura | formatoFecha: 'dd/MM/yyyy HH:mm' }}
+            @if (m.usuarioReapertura; as u) {
+              <span class="cierre-detalle">por {{ u.nombre }}</span>
+            }
+            @if (m.motivoReapertura) {
+              <span class="cierre-detalle">«{{ m.motivoReapertura }}»</span>
+            }
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="cierre-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let m" class="cierre-col-acciones">
+          @if (m.cerrable && puedeCerrar()) {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="enviando()"
+              [attr.aria-label]="'Cerrar ' + etiqueta(m.mes)"
+              (click)="cerrar(m)"
+            >
+              <mat-icon>lock</mat-icon>
+              Cerrar
+            </button>
+          }
+          @if (m.reabrible && puedeReabrir()) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="enviando()"
+              [attr.aria-label]="'Reabrir ' + etiqueta(m.mes)"
+              (click)="reabrir(m)"
+            >
+              <mat-icon>lock_open</mat-icon>
+              Reabrir
+            </button>
+          }
+          @if (motivoNoCerrable(m); as motivo) {
+            <span class="cierre-detalle">{{ motivo }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="cierre-vacio" [attr.colspan]="columnas.length">
+          {{ cargando() ? 'Cargando…' : 'No hay meses para mostrar.' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+</section>

@@ -13,6 +13,7 @@ import { es } from 'date-fns/locale';
 import { of, throwError } from 'rxjs';
 
 import { provideSinAnimaciones } from '../../../../testing/sin-animaciones';
+import { SessionService } from '@services/auth/session.service';
 import { AvisoService } from '@services/sistema/aviso.service';
 import { Kardex } from '../models/inventario.model';
 import { InventarioService } from '../services/inventario.service';
@@ -86,7 +87,11 @@ describe('KardexComponent', () => {
   let kardex: jasmine.Spy;
   let aviso: jasmine.SpyObj<AvisoService>;
 
-  function crear(respuesta: unknown = of(KARDEX)) {
+  /** Los módulos que el rol puede ver; por defecto, todos. */
+  function crear(
+    respuesta: unknown = of(KARDEX),
+    permisos: string[] | 'todos' = 'todos',
+  ) {
     kardex = jasmine.createSpy('kardex').and.returnValue(respuesta);
     aviso = jasmine.createSpyObj('AvisoService', ['error', 'errorApi']);
     TestBed.configureTestingModule({
@@ -103,6 +108,13 @@ describe('KardexComponent', () => {
         },
         { provide: InventarioService, useValue: { kardex } },
         { provide: AvisoService, useValue: aviso },
+        {
+          provide: SessionService,
+          useValue: {
+            puedeVer: (m: string) =>
+              permisos === 'todos' || permisos.includes(m),
+          },
+        },
       ],
     });
     const f = TestBed.createComponent(KardexComponent);
@@ -182,6 +194,61 @@ describe('KardexComponent', () => {
       '/ajustes-inventario/9',
     ]);
     expect(el(f).textContent).toContain('Compra 12');
+  });
+
+  describe('enlaces a los documentos según el permiso', () => {
+    const unSoloMovimiento = (
+      tipo: 'COMPRA' | 'VENTA' | 'AJUSTE_INVENTARIO',
+    ): Kardex => ({
+      ...KARDEX,
+      items: [
+        {
+          ...KARDEX.items[0],
+          documento: { tipo, id: 9, numero: 3 },
+        },
+      ],
+      total: 1,
+    });
+    const casos: [
+      'COMPRA' | 'VENTA' | 'AJUSTE_INVENTARIO',
+      string,
+      string,
+      string,
+    ][] = [
+      ['COMPRA', 'compras', '/compras/9', 'Compra 3'],
+      ['VENTA', 'ventas', '/ventas/9', 'Venta 3'],
+      [
+        'AJUSTE_INVENTARIO',
+        'ajustes_inventario',
+        '/ajustes-inventario/9',
+        'Ajuste 3',
+      ],
+    ];
+    for (const [tipo, modulo, ruta, texto] of casos) {
+      it(`${tipo}: enlaza con ${modulo}.ver y, sin él, queda como texto`, async () => {
+        const con = crear(of(unSoloMovimiento(tipo)), [modulo]);
+        await asentar(con);
+        const enlace = Array.from(el(con).querySelectorAll('td a')).find((a) =>
+          a.textContent?.includes(texto),
+        );
+        expect(enlace?.getAttribute('href')).toBe(ruta);
+        TestBed.resetTestingModule();
+        const sin = crear(of(unSoloMovimiento(tipo)), ['inventario']);
+        await asentar(sin);
+        expect(el(sin).textContent).toContain(texto);
+        expect(
+          Array.from(el(sin).querySelectorAll('td a')).some((a) =>
+            a.textContent?.includes(texto),
+          ),
+        ).toBeFalse();
+      });
+    }
+
+    it('un permiso de otro módulo no abre el documento', async () => {
+      const f = crear(of(unSoloMovimiento('VENTA')), ['compras']);
+      await asentar(f);
+      expect(el(f).querySelectorAll('td a').length).toBe(0);
+    });
   });
 
   it('sin ver_costos no pinta costos, valores ni saldo valorado', async () => {

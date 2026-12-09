@@ -1,4 +1,8 @@
-import { etiquetaDeDocumento, rutaDeDocumento } from './inventario.util';
+import {
+  etiquetaDeDocumento,
+  moduloDeDocumento,
+  rutaDeDocumento,
+} from './inventario.util';
 
 describe('inventario.util', () => {
   it('nombra el documento con su número', () => {
@@ -25,5 +29,17 @@ describe('inventario.util', () => {
       '/ventas',
       '9',
     ]);
+  });
+
+  it('el documento pide el módulo de su pantalla', () => {
+    expect(
+      moduloDeDocumento({ tipo: 'AJUSTE_INVENTARIO', id: 9, numero: 3 }),
+    ).toBe('ajustes_inventario');
+    expect(moduloDeDocumento({ tipo: 'COMPRA', id: 9, numero: 3 })).toBe(
+      'compras',
+    );
+    expect(moduloDeDocumento({ tipo: 'VENTA', id: 9, numero: 3 })).toBe(
+      'ventas',
+    );
   });
 });

@@ -13,13 +13,18 @@ import { format, isAfter, isValid, parseISO } from 'date-fns';
 import { firstValueFrom } from 'rxjs';
 
 import { TAMANO_PAGINA } from '@models/http/pagina.model';
+import { SessionService } from '@services/auth/session.service';
 import { AvisoService } from '@services/sistema/aviso.service';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
-import { Kardex } from '../models/inventario.model';
+import { DocumentoKardex, Kardex } from '../models/inventario.model';
 import { InventarioService } from '../services/inventario.service';
 import { cantidadLegible } from '../../catalogo/utils/producto.util';
-import { etiquetaDeDocumento, rutaDeDocumento } from '../utils/inventario.util';
+import {
+  etiquetaDeDocumento,
+  moduloDeDocumento,
+  rutaDeDocumento,
+} from '../utils/inventario.util';
 
 const aIso = (fecha: Date | null): string | undefined =>
   fecha && isValid(fecha) ? format(fecha, 'yyyy-MM-dd') : undefined;
@@ -56,6 +61,7 @@ export class KardexComponent implements OnInit {
   private readonly aviso = inject(AvisoService);
   private readonly route = inject(ActivatedRoute);
   private readonly servicio = inject(InventarioService);
+  private readonly session = inject(SessionService);
 
   protected readonly tamano = TAMANO_PAGINA;
   protected readonly kardex = signal<Kardex | null>(null);
@@ -98,6 +104,11 @@ export class KardexComponent implements OnInit {
   /** Las cantidades se ven por la unidad del producto (entera en «Unidad»). */
   protected readonly cantidad = (valor: string): string =>
     cantidadLegible(valor, this.kardex()?.producto.unidad ?? 'KILOGRAMO');
+
+  /** El documento se abre solo si el rol puede ver su módulo; si no, queda como texto (V9). */
+  protected puedeAbrir(documento: DocumentoKardex): boolean {
+    return this.session.puedeVer(moduloDeDocumento(documento));
+  }
 
   private idProducto = 0;
 

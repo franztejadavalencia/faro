@@ -3,15 +3,32 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '@environments/environment';
-import { MesDelCierre } from '../models/cierre.model';
+import { Cierre, MesDelCierre } from '../models/cierre.model';
 
-/** Cierre mensual (D13). V1b solo lee la lista para saber cuál es el último mes cerrado; V9 trae el resto. */
+/**
+ * Cierre y reapertura de mes (D13). El mes va explícito (decisión 218): un reintento da 400 «ya está cerrado» en vez
+ * de cerrar el mes siguiente, así que no lleva `claveEnvio`.
+ */
 @Injectable({ providedIn: 'root' })
 export class CierreService {
   private readonly http = inject(HttpClient);
+  private readonly url = `${environment.apiUrl}/cierre`;
 
-  /** Requiere `cierre_mensual.ver`. */
+  /** Los meses desde `fecha_inicio` con su estado, el siguiente a cerrar y el reabrible. */
   listar(): Observable<MesDelCierre[]> {
-    return this.http.get<MesDelCierre[]>(`${environment.apiUrl}/cierre`);
+    return this.http.get<MesDelCierre[]>(this.url);
+  }
+
+  /**
+   * Cierra `mes` (`AAAA-MM`): el siguiente a cerrar y ya terminado, con el cuadre cumplido; responde 200 con el
+   * resumen. 400 con el texto de la regla que falla.
+   */
+  cerrar(mes: string): Observable<Cierre> {
+    return this.http.post<Cierre>(`${this.url}/cerrar`, { mes });
+  }
+
+  /** Reabre el último mes cerrado, con motivo (hasta 500); borra su foto. */
+  reabrir(mes: string, motivo: string): Observable<Cierre> {
+    return this.http.post<Cierre>(`${this.url}/reabrir`, { mes, motivo });
   }
 }

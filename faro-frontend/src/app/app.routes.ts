@@ -314,6 +314,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'cierre',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.CIERRE_MENSUAL },
+        loadComponent: () =>
+          import('./domains/cierre/cierre/cierre.component').then(
+            (m) => m.CierreComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

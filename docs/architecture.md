@@ -1519,6 +1519,9 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     El plan es una tabla con sangría y buscador. El diario va por mes en orden ascendente y paginado por asiento (con «Ir a lo más reciente»), con el mes, el tipo y la página en la URL. El mayor lleva cuenta, producto auxiliar y rango en la URL y funciona
     por enlace sin `plan_cuentas.ver`. El cuadre muestra el veredicto, las tres igualdades y las diferencias de inventario, y G, el resultado y los valores por producto en un panel cerrado. `SelectorMesComponent` (`shared/components/selector-mes/`,
     tope en el mes actual y piso en el inicio del negocio con `negocio.ver`) y `rango-fechas.util` son comunes; los documentos del asiento se enlazan si el rol puede ver su módulo.
+  - **Cierre mensual** (V9, decisiones 290 y 291; `/cierre`, módulo `cierre_mensual`): `domains/cierre/` con `CierreService` (`listar`, `cerrar`, `reabrir`; sin `claveEnvio`, el mes va explícito). La pantalla lista todos los meses con su estado y deja
+    «Cerrar» en el mes que toca (con `cierre_mensual.cerrar`; confirmación con el criterio vigente y el enlace al cuadre) y «Reabrir» en el último cerrado (con `reabrir` y motivo). Tras cerrar muestra el resumen del backend; el 400 queda visible con los
+    enlaces al cuadre y a «Mi negocio», y ante cualquier error, y sobre todo sin respuesta, la lista se vuelve a pedir. El kardex enlaza su documento según el permiso del módulo.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

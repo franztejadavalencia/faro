@@ -87,7 +87,13 @@
         <ng-container matColumnDef="documento">
           <th mat-header-cell *matHeaderCellDef>Documento</th>
           <td mat-cell *matCellDef="let m">
-            <a [routerLink]="ruta(m.documento)">{{ etiqueta(m.documento) }}</a>
+            @if (puedeAbrir(m.documento)) {
+              <a [routerLink]="ruta(m.documento)">{{
+                etiqueta(m.documento)
+              }}</a>
+            } @else {
+              {{ etiqueta(m.documento) }}
+            }
           </td>
         </ng-container>
 

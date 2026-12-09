@@ -10,6 +10,10 @@ const mes = (m: string, estado: MesDelCierre['estado']): MesDelCierre => ({
   mes: m,
   estado,
   fechaCierre: null,
+  usuarioCierre: null,
+  fechaReapertura: null,
+  usuarioReapertura: null,
+  motivoReapertura: null,
   cerrable: false,
   reabrible: false,
 });
