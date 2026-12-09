@@ -133,6 +133,35 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'ajustes-inventario',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.AJUSTES_INVENTARIO },
+        loadComponent: () =>
+          import('./domains/inventario/ajustes/lista/ajustes.component').then(
+            (m) => m.AjustesComponent,
+          ),
+      },
+      {
+        // Antes de ':id' para que «nuevo» no se lea como un id.
+        path: 'ajustes-inventario/nuevo',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.AJUSTES_INVENTARIO },
+        loadComponent: () =>
+          import('./domains/inventario/ajustes/form/ajuste-form.component').then(
+            (m) => m.AjusteFormComponent,
+          ),
+      },
+      {
+        path: 'ajustes-inventario/:id',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.AJUSTES_INVENTARIO },
+        loadComponent: () =>
+          import('./domains/inventario/ajustes/detalle/ajuste-detalle.component').then(
+            (m) => m.AjusteDetalleComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

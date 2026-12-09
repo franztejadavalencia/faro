@@ -31,7 +31,7 @@ import { Linea } from '../../catalogo/models/linea.model';
 import { LineaService } from '../../catalogo/services/linea.service';
 import { StockProducto } from '../models/inventario.model';
 import { InventarioService } from '../services/inventario.service';
-import { cantidadDeStock } from '../utils/inventario.util';
+import { cantidadLegible } from '../../catalogo/utils/producto.util';
 
 export const ESPERA_BUSQUEDA_MS = 300;
 /** Tope del backend por página: las líneas activas se piden de una vez. */
@@ -99,7 +99,7 @@ export class StockComponent implements OnInit {
     'acciones',
   ]);
 
-  protected readonly cantidad = cantidadDeStock;
+  protected readonly cantidad = cantidadLegible;
 
   ngOnInit(): void {
     this.escrito

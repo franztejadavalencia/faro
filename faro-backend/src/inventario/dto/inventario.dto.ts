@@ -10,6 +10,7 @@ import {
 } from 'class-validator';
 import { PaginacionDto } from '@common/dto/paginacion.dto';
 import { aBooleano, recortar } from '@catalogo/dto/comunes.dto';
+import type { UnidadProducto } from '@catalogo/entities/producto.entity';
 import type { TipoKardex } from '../constants/inventario.constants';
 
 export class FiltroStockDto extends PaginacionDto {
@@ -37,6 +38,8 @@ export class StockProductoDto {
   idProducto!: number;
   codigo!: string;
   nombre!: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad!: UnidadProducto;
   linea!: { idLinea: number; nombre: string };
   /** 3 decimales, en la sucursal principal. */
   stock!: string;
@@ -94,7 +97,12 @@ export class MovimientoKardexDto {
 }
 
 export class KardexDto {
-  producto!: { idProducto: number; codigo: string; nombre: string };
+  producto!: {
+    idProducto: number;
+    codigo: string;
+    nombre: string;
+    unidad: UnidadProducto;
+  };
   desde!: string;
   hasta!: string;
   /** El saldo antes de `desde` (la valor se omite sin `ver_costos`). */

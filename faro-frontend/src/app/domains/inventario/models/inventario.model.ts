@@ -1,3 +1,5 @@
+import { UnidadProducto } from '../../catalogo/models/producto.model';
+
 /** Espejo de `inventario/dto/inventario.dto.ts` (D8). Cantidades y costos son texto con su escala. */
 
 export interface FiltroStock {
@@ -13,6 +15,8 @@ export interface StockProducto {
   idProducto: number;
   codigo: string;
   nombre: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad: UnidadProducto;
   linea: { idLinea: number; nombre: string };
   /** 3 decimales, en la sucursal principal. */
   stock: string;
@@ -68,7 +72,12 @@ export interface MovimientoKardex {
 }
 
 export interface Kardex {
-  producto: { idProducto: number; codigo: string; nombre: string };
+  producto: {
+    idProducto: number;
+    codigo: string;
+    nombre: string;
+    unidad: UnidadProducto;
+  };
   desde: string;
   hasta: string;
   /** El saldo antes de `desde`; el valor no llega sin `ver_costos`. */

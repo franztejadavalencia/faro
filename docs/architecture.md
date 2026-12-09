@@ -717,10 +717,10 @@ totales** (decisión 180): no tiene impuestos. Puede haber varios `INICIAL`, tod
   - La anulación va a la bitácora (`ANULACION_DOCUMENTO`, después del `COMMIT`, decisión 203) y
     muestra quién anuló con `conUsuarioAnulacion` (`seguridad/utils/usuario-anulacion.ts`).
 - **Stock valorado y kardex** (D8, `InventarioConsultaService`): `GET /api/inventario/stock`
-  (`q`, `idLinea`, `soloBajoMinimo`; productos activos con `stock`, `stockMinimo`, `bajoMinimo`,
+  (`q`, `idLinea`, `soloBajoMinimo`; productos activos con `unidad`, `stock`, `stockMinimo`, `bajoMinimo`,
   `costoPromedio`, `valor` y el `totalValor` de todo el filtro) y
   `GET /api/inventario/kardex/:idProducto` (`desde` y `hasta`, paginado; `saldoAnterior` y cada
-  movimiento con su documento), con `inventario.ver`; sin `inventario.ver_costos` quedan solo las
+  movimiento con su documento; `producto` trae su `unidad`), con `inventario.ver`; sin `inventario.ver_costos` quedan solo las
   cantidades.
 
 **`compra`** (D9): `id_proveedor` **nullable** (decisión 177, «sin proveedor»), `id_regimen`,
@@ -1487,10 +1487,16 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     **jurídica** (razón social, sin apellidos, `permitirJuridica`). Usuarios usa el mismo selector sin `permitirJuridica`. La edición cambia notas, correo y teléfono
     (y la razón social de una empresa); el documento no cambia y el nombre de una persona natural no se edita aquí. `persona-nueva.util` y los tipos de persona
     pasaron a `shared/`.
-  - **Inventario: stock y kardex** (V3a, decisiones 272 a 274; `/inventario` y `/inventario/kardex/:idProducto`, módulo `inventario`): `domains/inventario/` con `InventarioService`.
+  - **Inventario: stock y kardex** (V3a, decisiones 272, 273 y 275; `/inventario` y `/inventario/kardex/:idProducto`, módulo `inventario`): `domains/inventario/` con `InventarioService`.
     El stock valorado es una lista paginada con búsqueda, filtro por línea y «Solo bajo el mínimo»; el aviso (`bajoMinimo`) lo calcula el backend y se muestra con ícono y texto. El kardex
     muestra el saldo anterior, los movimientos del rango (por defecto el mes en curso en La Paz, que el backend devuelve) y el saldo tras cada uno; una anulación lleva ícono y texto. Costos, valores y
-    saldo valorado solo se pintan si llegan (`inventario.ver_costos`). «Ajuste N» enlaza al ajuste (V3b); compra y venta, como texto hasta V4 y V5.
+    saldo valorado solo se pintan si llegan (`inventario.ver_costos`). Las cantidades se ven por la unidad del producto (`cantidadLegible`). «Ajuste N» enlaza al ajuste; compra y venta, como texto hasta V4 y V5.
+  - **Inventario: ajustes e inventario inicial** (V3b, decisiones 272, 273 y 275; `/ajustes-inventario`, `/ajustes-inventario/nuevo` y `/ajustes-inventario/:id`, módulo `ajustes_inventario`): `AjusteInventarioService`. La lista es paginada
+    y, sin filtros, el backend muestra el mes en curso sin anulados; trae los botones «Nuevo ajuste» y «Cargar inventario inicial» (`?tipo=INICIAL`), ocultos sin `crear`. El formulario (`cambiosSinEnviarGuard`) lleva tipo, fecha,
+    motivo y una tabla de líneas con un buscador de producto en el servidor por línea (excluye los ya agregados, tope de 500 líneas); el costo es obligatorio en el inicial, opcional en un sobrante o conteo y no se pide en una salida;
+    en el conteo la cantidad es la contada y se muestra el stock actual solo con `inventario.ver`. El inicial muestra la fecha de inicio del negocio (solo con `negocio.ver`) y no tiene fecha editable. Los ajustes no tienen
+    `claveEnvio`: «Registrar» se deshabilita mientras envía y, sin respuesta, el formulario se conserva y se avisa que no se sabe si se registró. El 400 del backend va en el aviso y marca las líneas cuyo producto nombra. El
+    detalle muestra las líneas con su signo, costos solo si llegan, y «Anular» con motivo (500) y confirmación.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

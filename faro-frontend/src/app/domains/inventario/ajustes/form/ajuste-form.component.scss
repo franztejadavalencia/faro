@@ -1,0 +1,142 @@
+.ajuste {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.ajuste-volver {
+  margin-bottom: 8px;
+}
+
+.ajuste-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.ajuste-subtitulo {
+  margin: 8px 0 4px;
+  font-size: 1.125rem;
+}
+
+.ajuste-ayuda {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.ajuste-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.ajuste-tipo {
+  min-width: 200px;
+}
+
+.ajuste-motivo {
+  flex: 1 1 320px;
+}
+
+.ajuste-fecha-fija {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-width: 220px;
+}
+
+.ajuste-etiqueta {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ajuste-contador,
+.ajuste-nota {
+  margin: 0 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ajuste-tabla {
+  overflow-x: auto;
+}
+
+.ajuste-lineas {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 8px;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    padding: 4px 8px;
+    vertical-align: top;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.ajuste-linea-error {
+  background: color-mix(in srgb, var(--faro-perdida) 6%, transparent);
+}
+
+.ajuste-numero {
+  width: 200px;
+}
+
+.ajuste-cifra {
+  text-align: right !important;
+}
+
+.ajuste-col-quitar {
+  width: 56px;
+  text-align: right;
+}
+
+.ajuste-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.ajuste-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

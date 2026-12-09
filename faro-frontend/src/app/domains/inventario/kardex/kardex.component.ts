@@ -18,11 +18,8 @@ import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
 import { Kardex } from '../models/inventario.model';
 import { InventarioService } from '../services/inventario.service';
-import {
-  cantidadDeStock,
-  etiquetaDeDocumento,
-  rutaDeDocumento,
-} from '../utils/inventario.util';
+import { cantidadLegible } from '../../catalogo/utils/producto.util';
+import { etiquetaDeDocumento, rutaDeDocumento } from '../utils/inventario.util';
 
 const aIso = (fecha: Date | null): string | undefined =>
   fecha && isValid(fecha) ? format(fecha, 'yyyy-MM-dd') : undefined;
@@ -95,9 +92,12 @@ export class KardexComponent implements OnInit {
     ...(this.hayCostos() ? ['saldoValor'] : []),
   ]);
 
-  protected readonly cantidad = cantidadDeStock;
   protected readonly etiqueta = etiquetaDeDocumento;
   protected readonly ruta = rutaDeDocumento;
+
+  /** Las cantidades se ven por la unidad del producto (entera en «Unidad»). */
+  protected readonly cantidad = (valor: string): string =>
+    cantidadLegible(valor, this.kardex()?.producto.unidad ?? 'KILOGRAMO');
 
   private idProducto = 0;
 

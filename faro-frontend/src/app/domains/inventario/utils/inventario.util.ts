@@ -19,10 +19,10 @@ export function rutaDeDocumento(documento: DocumentoKardex): string[] | null {
 }
 
 /**
- * Una cantidad del stock o del kardex con coma decimal y los decimales que trae la API. Estos endpoints no
- * envían la unidad del producto, así que no se puede recortar a entero por «Unidad» (ver `cantidadLegible`).
+ * Una cantidad con coma decimal y los decimales que trae la API, sin recortar. Para las líneas de un ajuste, que no
+ * traen la unidad del producto.
  */
-export function cantidadDeStock(valor: string | null | undefined): string {
+export function cantidadSinUnidad(valor: string | null | undefined): string {
   if (!valor || !/^-?\d+(\.\d+)?$/.test(valor)) return '—';
   return valor.replace('.', ',');
 }

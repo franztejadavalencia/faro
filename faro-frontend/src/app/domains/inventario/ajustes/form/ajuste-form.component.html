@@ -1,0 +1,246 @@
+<section class="ajuste">
+  <a mat-button routerLink="/ajustes-inventario" class="ajuste-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a los ajustes
+  </a>
+
+  <header class="ajuste-cabecera">
+    <h1 class="ajuste-titulo">
+      {{ esInicial() ? 'Cargar inventario inicial' : 'Nuevo ajuste' }}
+    </h1>
+  </header>
+
+  @if (esInicial()) {
+    <div class="ajuste-ayuda" role="note">
+      <mat-icon>info</mat-icon>
+      <div>
+        <p>
+          El inventario inicial lleva la fecha de inicio del negocio y el costo
+          de cada producto.
+        </p>
+        <p>
+          Puede cargarlo <strong>en tandas</strong>: varios inventarios
+          iniciales, uno tras otro. Un producto entra una sola vez; si ya tiene
+          movimientos no entra: use un sobrante o un conteo.
+        </p>
+      </div>
+    </div>
+  }
+
+  <form class="ajuste-datos" [formGroup]="form" (ngSubmit)="registrar()">
+    @if (!esInicial()) {
+      <mat-form-field appearance="outline" class="ajuste-tipo">
+        <mat-label>Tipo de ajuste</mat-label>
+        <mat-select
+          [value]="tipo()"
+          (selectionChange)="cambiarTipo($event.value)"
+        >
+          @for (t of tipos; track t.codigo) {
+            <mat-option [value]="t.codigo">{{ t.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input
+          matInput
+          [matDatepicker]="fecha"
+          formControlName="fecha"
+          required
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="fecha" />
+        <mat-datepicker #fecha />
+        @if (form.controls.fecha.hasError('required')) {
+          <mat-error>Indique la fecha del ajuste.</mat-error>
+        }
+      </mat-form-field>
+    } @else {
+      <p class="ajuste-fecha-fija">
+        <span class="ajuste-etiqueta">Fecha</span>
+        @if (fechaInicio(); as inicio) {
+          <span>{{ inicio | formatoFecha: "d 'de' MMMM 'de' y" }}</span>
+        } @else {
+          <span>la fecha de inicio del negocio</span>
+        }
+        <span class="ajuste-etiqueta"
+          >El inventario inicial lleva la fecha de inicio.</span
+        >
+      </p>
+    }
+
+    <mat-form-field appearance="outline" class="ajuste-motivo">
+      <mat-label>Motivo</mat-label>
+      <input
+        matInput
+        formControlName="motivo"
+        [maxlength]="motivoMaximo"
+        autocomplete="off"
+        required
+      />
+      <mat-hint align="end"
+        >{{ form.controls.motivo.value.length }} / {{ motivoMaximo }}</mat-hint
+      >
+      @if (form.controls.motivo.hasError('required')) {
+        <mat-error>Indique el motivo del ajuste.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+
+  <h2 class="ajuste-subtitulo">Productos</h2>
+  <p class="ajuste-contador" role="status">
+    {{ cantidadLineas() }} de {{ maxLineas }} líneas
+    @if (llegoAlTope()) {
+      · llegó al máximo; registre este ajuste y cargue el resto en otro.
+    }
+  </p>
+  @if (esConteo()) {
+    <p class="ajuste-nota">
+      Escriba la cantidad <strong>contada</strong> de cada producto: el sistema
+      calcula la diferencia con el stock y registra solo lo que cambia.
+    </p>
+  }
+
+  <div class="ajuste-tabla">
+    <table class="ajuste-lineas" aria-label="Productos del ajuste">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          @if (mostrarStock()) {
+            <th scope="col" class="ajuste-cifra">Stock actual</th>
+          }
+          <th scope="col">
+            {{ esConteo() ? 'Cantidad contada' : 'Cantidad' }}
+          </th>
+          @if (usoCosto() !== 'ninguno') {
+            <th scope="col">
+              Costo unitario{{ usoCosto() === 'opcional' ? ' (opcional)' : '' }}
+            </th>
+          }
+          <th scope="col"><span class="visually-hidden">Quitar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lineas(); track l.clave; let i = $index) {
+          <tr [class.ajuste-linea-error]="!!l.error">
+            <td>
+              <app-combobox
+                [formControl]="l.control"
+                [label]="'Producto ' + (i + 1)"
+                hint="Escriba al menos 2 letras del código o del nombre"
+                appearance="outline"
+                [options]="opciones().get(l.clave) ?? []"
+                [displayWith]="nombreProducto"
+                [valueWith]="idProducto"
+                [busquedaExterna]="true"
+                (textoEscrito)="escribirProducto(l.clave, $event)"
+                (opcionElegida)="elegirProducto(l.clave, $event)"
+              />
+              @if (intentado() && errores().get(l.clave)?.producto; as m) {
+                <p class="ajuste-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+              @if (l.error) {
+                <p class="ajuste-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ l.error }}
+                </p>
+              }
+            </td>
+            @if (mostrarStock()) {
+              <td class="ajuste-cifra cifra">
+                @if (l.producto && l.stock !== null) {
+                  {{ cantidadDe(l.stock, l.producto.unidad) }}
+                } @else {
+                  —
+                }
+              </td>
+            }
+            <td>
+              <mat-form-field
+                appearance="outline"
+                subscriptSizing="dynamic"
+                class="ajuste-numero"
+              >
+                <mat-label>{{
+                  esConteo() ? 'Cantidad contada' : 'Cantidad'
+                }}</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [value]="l.cantidad"
+                  (input)="escribirCantidad(l.clave, $any($event.target).value)"
+                />
+                @if (l.producto) {
+                  <span matTextSuffix>{{ unidad(l.producto) }}</span>
+                }
+              </mat-form-field>
+              @if (intentado() && errores().get(l.clave)?.cantidad; as m) {
+                <p class="ajuste-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+            </td>
+            @if (usoCosto() !== 'ninguno') {
+              <td>
+                <mat-form-field
+                  appearance="outline"
+                  subscriptSizing="dynamic"
+                  class="ajuste-numero"
+                >
+                  <mat-label>Costo unitario</mat-label>
+                  <input
+                    matInput
+                    inputmode="decimal"
+                    autocomplete="off"
+                    [value]="l.costo"
+                    (input)="escribirCosto(l.clave, $any($event.target).value)"
+                  />
+                  <span matTextPrefix>Bs&nbsp;</span>
+                </mat-form-field>
+                @if (intentado() && errores().get(l.clave)?.costo; as m) {
+                  <p class="ajuste-error" role="alert">
+                    <mat-icon>error</mat-icon>{{ m }}
+                  </p>
+                }
+              </td>
+            }
+            <td class="ajuste-col-quitar">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Quitar la línea ' + (i + 1)"
+                matTooltip="Quitar la línea"
+                (click)="quitarLinea(l.clave)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ajuste-pie">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="llegoAlTope()"
+      (click)="agregarLinea()"
+    >
+      <mat-icon>add</mat-icon>
+      Agregar línea
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="enviando()"
+      (click)="registrar()"
+    >
+      <mat-icon>check</mat-icon>
+      {{ enviando() ? 'Registrando…' : 'Registrar' }}
+    </button>
+  </div>
+</section>

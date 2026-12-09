@@ -18,6 +18,7 @@ const LECHE: StockProducto = {
   idProducto: 7,
   codigo: 'L1',
   nombre: 'Leche',
+  unidad: 'LITRO',
   linea: { idLinea: 1, nombre: 'Lácteos' },
   stock: '1.500',
   stockMinimo: '2.000',
@@ -30,6 +31,7 @@ const PAN: StockProducto = {
   idProducto: 8,
   codigo: 'P1',
   nombre: 'Pan',
+  unidad: 'UNIDAD',
   stock: '40.000',
   stockMinimo: '5.000',
   bajoMinimo: false,
@@ -102,7 +104,12 @@ describe('StockComponent', () => {
     expect(texto).toContain('Costo promedio');
     expect(texto).toContain('Bs 127,88');
     expect(texto).toContain('Bajo el mínimo');
+    // Por kilo, litro o metro, 3 decimales; por unidad, entero.
     expect(texto).toContain('1,500');
+    expect(texto).toContain('2,000');
+    expect(texto).not.toContain('40,000');
+    expect(texto).toContain('40');
+    expect(texto).not.toContain('5,000');
     expect(el(f).querySelectorAll('.stock-bajo mat-icon').length).toBe(1);
     // Bajo el mínimo en la página: 1
     expect(el(f).querySelector('.stock-resumen')?.textContent).toContain('1');

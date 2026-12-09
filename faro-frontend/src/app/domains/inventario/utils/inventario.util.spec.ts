@@ -1,5 +1,5 @@
 import {
-  cantidadDeStock,
+  cantidadSinUnidad,
   etiquetaDeDocumento,
   rutaDeDocumento,
 } from './inventario.util';
@@ -26,10 +26,10 @@ describe('inventario.util', () => {
   });
 
   it('muestra la cantidad con coma y sin tocar la escala', () => {
-    expect(cantidadDeStock('12.500')).toBe('12,500');
-    expect(cantidadDeStock('-2.000')).toBe('-2,000');
-    expect(cantidadDeStock('7')).toBe('7');
-    expect(cantidadDeStock(undefined)).toBe('—');
-    expect(cantidadDeStock('abc')).toBe('—');
+    expect(cantidadSinUnidad('12.500')).toBe('12,500');
+    expect(cantidadSinUnidad('-2.000')).toBe('-2,000');
+    expect(cantidadSinUnidad('7')).toBe('7');
+    expect(cantidadSinUnidad(undefined)).toBe('—');
+    expect(cantidadSinUnidad('abc')).toBe('—');
   });
 });

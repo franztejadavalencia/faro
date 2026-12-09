@@ -19,7 +19,7 @@ import { InventarioService } from '../services/inventario.service';
 import { KardexComponent } from './kardex.component';
 
 const KARDEX: Kardex = {
-  producto: { idProducto: 7, codigo: 'L1', nombre: 'Leche' },
+  producto: { idProducto: 7, codigo: 'L1', nombre: 'Leche', unidad: 'LITRO' },
   desde: '2026-12-01',
   hasta: '2026-12-08',
   saldoAnterior: { cantidad: '10.000', valor: '50.00' },
@@ -149,6 +149,20 @@ describe('KardexComponent', () => {
     expect(texto).toContain('13,000');
     expect(texto).toContain('Costo unitario');
     expect(texto).toContain('Bs 5,0000');
+  });
+
+  it('un producto por unidad muestra las cantidades enteras', async () => {
+    const f = crear(
+      of({
+        ...KARDEX,
+        producto: { ...KARDEX.producto, unidad: 'UNIDAD' as const },
+      }),
+    );
+    await asentar(f);
+    const texto = el(f).textContent ?? '';
+    expect(texto).not.toContain('10,000');
+    expect(texto).toContain('15');
+    expect(texto).not.toContain('15,000');
   });
 
   it('marca la anulación con ícono y texto; solo el ajuste enlaza', async () => {

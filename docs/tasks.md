@@ -386,8 +386,8 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         **devolver `tipo` en `GET /api/personas`** para deshabilitar las empresas en el buscador de usuarios (A1 de V2: con V2b aparecen
         empresas proveedoras y hoy el backend las deja ser usuario)
 - [x] V3a · Inventario: stock valorado con aviso de mínimo y kardex (solo lectura) · contra D8
-- [ ] V3b · Inventario: carga de inventario inicial (en tandas) y ajustes con anulación · contra D7
-- [ ] (sin fecha) Backend · **ajustes de inventario: `claveEnvio`** (idempotencia, V3 A1) y **devolver `unidad` en stock y kardex** (decisión 274)
+- [x] V3b · Inventario: carga de inventario inicial (en tandas) y ajustes con anulación · contra D7
+- [ ] (sin fecha) Backend · **ajustes de inventario: `claveEnvio`** (idempotencia, V3 A1; hoy el formulario solo deshabilita el botón y avisa si no hay respuesta)
 - [ ] V4 · Compras: registro y anulación · contra D9; manda siempre una `claveEnvio` (un UUID
         por formulario) y trata el 200 como guardada (decisión 212)
 - [ ] V5 · POS: buscar producto, carrito, cobro, comprobante imprimible (diseño del mockup de

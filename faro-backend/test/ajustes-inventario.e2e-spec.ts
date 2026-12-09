@@ -566,6 +566,9 @@ describe('Ajustes de inventario (e2e)', () => {
         .get(`/api/inventario/kardex/${id}?desde=2026-11-05&hasta=2026-11-30`)
         .set(como(tk(p)))
         .expect(200);
+      expect(res.body.producto.unidad).toMatch(
+        /^(UNIDAD|KILOGRAMO|LITRO|METRO)$/,
+      );
       expect(res.body.saldoAnterior).toEqual({
         cantidad: '3.000',
         valor: '30.00',
@@ -628,6 +631,7 @@ describe('Ajustes de inventario (e2e)', () => {
       expect(res.body.items).toEqual([
         expect.objectContaining({
           idProducto: id,
+          unidad: expect.stringMatching(/^(UNIDAD|KILOGRAMO|LITRO|METRO)$/),
           stock: '2.000',
           stockMinimo: '3.000',
           bajoMinimo: true,
