@@ -1,0 +1,180 @@
+<section class="gasto">
+  <a mat-button routerLink="/gastos" class="gasto-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a los gastos
+  </a>
+
+  <header class="gasto-cabecera">
+    <h1 class="gasto-titulo">Nuevo gasto</h1>
+  </header>
+
+  @if (!puedeVerCategorias()) {
+    <p class="gasto-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span
+        >Su rol no puede ver las categorías de gasto, y sin ellas no se puede
+        registrar un gasto. Pida el permiso «Categorías de gasto · Ver» a quien
+        administra el negocio.</span
+      >
+    </p>
+  } @else {
+    @if (sinCategorias()) {
+      <p class="gasto-nota" role="status">
+        <mat-icon>info</mat-icon>
+        <span
+          >Todavía no hay categorías de gasto activas.
+          <a routerLink="/configuracion/categorias-gasto"
+            >Ir a categorías de gasto</a
+          ></span
+        >
+      </p>
+    }
+
+    @if (bloqueado()) {
+      <div class="gasto-bloqueo" role="alert">
+        <mat-icon>wifi_off</mat-icon>
+        <div>
+          <p>
+            No sabemos si el gasto se registró. Mientras tanto el formulario no
+            se puede cambiar: así se manda exactamente lo mismo.
+          </p>
+          <p>
+            Si ya se había guardado, al reenviar verá el gasto registrado; si
+            no, se registrará ahora.
+          </p>
+          <div class="gasto-bloqueo-acciones">
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="enviando()"
+              (click)="reenviar()"
+            >
+              <mat-icon>refresh</mat-icon>
+              {{ enviando() ? 'Reenviando…' : 'Reenviar' }}
+            </button>
+            <a mat-stroked-button routerLink="/gastos">Salir</a>
+          </div>
+        </div>
+      </div>
+    }
+
+    <form class="gasto-datos" [formGroup]="form" (ngSubmit)="registrar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input
+          matInput
+          [matDatepicker]="fecha"
+          [max]="hoyFecha"
+          formControlName="fecha"
+          required
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="fecha" />
+        <mat-datepicker #fecha />
+        @if (form.controls.fecha.hasError('required')) {
+          <mat-error>Indique la fecha del gasto.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="gasto-categoria">
+        <mat-label>Categoría</mat-label>
+        <mat-select formControlName="idCategoriaGasto" required>
+          @for (c of categorias(); track c.idCategoriaGasto) {
+            <mat-option [value]="c.idCategoriaGasto">{{ c.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.idCategoriaGasto.hasError('required')) {
+          <mat-error>Elija una categoría.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="gasto-descripcion">
+        <mat-label>Descripción</mat-label>
+        <input
+          matInput
+          formControlName="descripcion"
+          [maxlength]="descripcionMaxima"
+          autocomplete="off"
+          required
+        />
+        <mat-hint align="end"
+          >{{ form.controls.descripcion.value.length }} /
+          {{ descripcionMaxima }}</mat-hint
+        >
+        @if (form.controls.descripcion.hasError('required')) {
+          <mat-error>Indique la descripción del gasto.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="gasto-monto">
+        <mat-label>Monto pagado</mat-label>
+        <input
+          matInput
+          inputmode="decimal"
+          formControlName="monto"
+          autocomplete="off"
+          required
+        />
+        <span matTextPrefix>Bs&nbsp;</span>
+        <mat-hint>Lo que pagó, con impuestos</mat-hint>
+        @if (form.controls.monto.hasError('required')) {
+          <mat-error>Indique el monto pagado.</mat-error>
+        } @else if (form.controls.monto.hasError('monto')) {
+          <mat-error
+            >Use un número mayor que 0, con hasta 2 decimales.</mat-error
+          >
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="gasto-medio">
+        <mat-label>Medio de pago</mat-label>
+        <mat-select formControlName="medioPago">
+          @for (m of medios; track m.codigo) {
+            <mat-option [value]="m.codigo">{{ m.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <div class="gasto-factura">
+        <mat-slide-toggle
+          formControlName="conFactura"
+          (change)="alCambiarFactura($event.checked)"
+        >
+          Con factura
+        </mat-slide-toggle>
+        @if (form.controls.conFactura.value) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Número de factura</mat-label>
+            <input
+              matInput
+              formControlName="numeroFactura"
+              [maxlength]="facturaMaxima"
+              autocomplete="off"
+            />
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="gasto-recurrente">
+        <mat-slide-toggle formControlName="esRecurrente">
+          Se repite cada mes
+        </mat-slide-toggle>
+        <p class="gasto-ayuda">
+          Así podrá copiarlo el mes siguiente desde «Copiar del mes anterior».
+        </p>
+      </div>
+    </form>
+
+    <div class="gasto-pie">
+      <a mat-button routerLink="/gastos">Cancelar</a>
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="enviando() || bloqueado()"
+        (click)="registrar()"
+      >
+        <mat-icon>check</mat-icon>
+        {{ enviando() ? 'Registrando…' : 'Registrar' }}
+      </button>
+    </div>
+  }
+</section>

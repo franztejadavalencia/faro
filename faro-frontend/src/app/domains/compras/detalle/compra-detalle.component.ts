@@ -16,14 +16,12 @@ import {
 import { MODULOS } from '@shared/constants/modulos';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
+import { textoDeFactura } from '@shared/utils/factura.util';
+import { nombreDeMedioPago } from '@shared/utils/medio-pago.util';
 import { cantidadLegible } from '../../catalogo/utils/producto.util';
 import { Compra } from '../models/compra.model';
 import { CompraService } from '../services/compra.service';
-import {
-  nombreDeMedioPago,
-  OBSERVACION_MAXIMA,
-  textoDeFactura,
-} from '../utils/compra.util';
+import { OBSERVACION_MAXIMA } from '../utils/compra.util';
 
 /**
  * Detalle de una compra (V4, `/compras/:id`): cabecera, líneas con producto y cantidad y, si llegan

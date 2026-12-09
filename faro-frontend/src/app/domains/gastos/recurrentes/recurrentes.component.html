@@ -1,0 +1,239 @@
+<section class="copia">
+  <a mat-button routerLink="/gastos" class="copia-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a los gastos
+  </a>
+
+  <header class="copia-cabecera">
+    <h1 class="copia-titulo">Copiar del mes anterior</h1>
+  </header>
+
+  <div class="copia-fecha">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Fecha de la copia</mat-label>
+      <input
+        matInput
+        [matDatepicker]="fechaCopia"
+        [max]="hoyFecha"
+        [formControl]="fecha"
+        (dateChange)="alElegirFecha($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="fechaCopia" />
+      <mat-datepicker #fechaCopia />
+    </mat-form-field>
+    <p class="copia-mes" role="status">
+      Se copian los gastos que se repiten de <strong>{{ mes() }}</strong
+      >. Todas las copias llevan la fecha elegida.
+    </p>
+  </div>
+
+  @if (resultado(); as r) {
+    <div class="copia-resultado" role="status">
+      <mat-icon>check_circle</mat-icon>
+      <div>
+        @if (r.copiados.length > 0) {
+          <p>
+            {{
+              r.copiados.length === 1
+                ? 'Se copió 1 gasto:'
+                : 'Se copiaron ' + r.copiados.length + ' gastos:'
+            }}
+          </p>
+          <ul>
+            @for (g of r.copiados; track g.idGasto) {
+              <li>
+                <a [routerLink]="['/gastos', g.idGasto]"
+                  >Gasto {{ g.numero }}</a
+                >
+                · {{ g.descripcion }} · {{ g.bruto | moneda }}
+              </li>
+            }
+          </ul>
+        }
+        @if (r.yaCopiados.length > 0) {
+          <p>Ya estaban copiados (no se duplicaron):</p>
+          <ul>
+            @for (g of r.yaCopiados; track g.idGasto) {
+              <li>
+                <a [routerLink]="['/gastos', g.idGasto]"
+                  >Gasto {{ g.numero }}</a
+                >
+                · {{ g.descripcion }} · {{ g.bruto | moneda }}
+              </li>
+            }
+          </ul>
+        }
+        <a mat-stroked-button routerLink="/gastos">Ver los gastos</a>
+      </div>
+    </div>
+  }
+
+  @if (errorCopia(); as mensajes) {
+    <div class="copia-error" role="alert">
+      <mat-icon>error</mat-icon>
+      <div>
+        @for (m of mensajes; track m) {
+          <p>{{ m }}</p>
+        }
+        @if (ayudaFactura()) {
+          <p>
+            Si el régimen de este mes ya no factura, la copia va sin factura:
+            deje vacío el número de factura.
+          </p>
+        }
+      </div>
+    </div>
+  }
+
+  @if (cargando() && filas().length === 0) {
+    <p class="copia-ayuda" role="status">Cargando…</p>
+  } @else if (filas().length === 0) {
+    <p class="copia-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span>El mes anterior no tiene gastos que se repitan.</span>
+    </p>
+  } @else {
+    @if (hayConFactura()) {
+      <p id="ayuda-factura" class="copia-ayuda">
+        Si el régimen de este mes ya no factura, la copia va sin factura: deje
+        el número de factura vacío.
+      </p>
+    }
+    <div class="copia-tabla">
+      <table class="copia-filas" aria-label="Gastos que se repiten">
+        <thead>
+          <tr>
+            <th scope="col">Copiar</th>
+            <th scope="col">Gasto</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Factura del mes</th>
+            <th scope="col">Seguirá el mes siguiente</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.origen.idGasto) {
+            <tr [class.copia-copiado]="f.origen.yaCopiado">
+              <td>
+                <mat-checkbox
+                  [checked]="f.marcado"
+                  [disabled]="f.origen.yaCopiado"
+                  [attr.aria-label]="'Copiar ' + f.origen.descripcion"
+                  (change)="marcar(f.origen.idGasto, $event.checked)"
+                />
+              </td>
+              <td>
+                <span class="copia-descripcion">{{
+                  f.origen.descripcion
+                }}</span>
+                <span class="copia-detalle"
+                  >{{ f.origen.categoria.nombre }} · Gasto
+                  {{ f.origen.numero }} ·
+                  {{ f.origen.bruto | moneda }}
+                  @if (f.origen.conFactura) {
+                    · con factura
+                  }
+                </span>
+                @if (f.origen.yaCopiado && f.origen.copia; as c) {
+                  <span class="copia-ya"
+                    ><mat-icon>check_circle</mat-icon>Ya copiado:
+                    <a [routerLink]="['/gastos', c.idGasto]"
+                      >gasto N.º {{ c.numero }}</a
+                    >
+                    ({{ c.bruto | moneda }})</span
+                  >
+                }
+              </td>
+              <td>
+                <mat-form-field
+                  appearance="outline"
+                  subscriptSizing="dynamic"
+                  class="copia-campo"
+                >
+                  <mat-label>Monto</mat-label>
+                  <input
+                    matInput
+                    inputmode="decimal"
+                    autocomplete="off"
+                    [attr.aria-label]="'Monto de ' + f.origen.descripcion"
+                    [value]="f.monto"
+                    [disabled]="f.origen.yaCopiado || !f.marcado"
+                    (input)="
+                      escribirMonto(f.origen.idGasto, $any($event.target).value)
+                    "
+                  />
+                  <span matTextPrefix>Bs&nbsp;</span>
+                </mat-form-field>
+                @if (errores().get(f.origen.idGasto); as m) {
+                  <span class="copia-error-campo" role="alert"
+                    ><mat-icon>error</mat-icon>{{ m }}</span
+                  >
+                }
+              </td>
+              <td>
+                @if (f.origen.conFactura && !f.origen.yaCopiado) {
+                  <mat-form-field
+                    appearance="outline"
+                    subscriptSizing="dynamic"
+                    class="copia-campo"
+                  >
+                    <mat-label>Número (opcional)</mat-label>
+                    <input
+                      matInput
+                      autocomplete="off"
+                      aria-describedby="ayuda-factura"
+                      [attr.aria-label]="
+                        'Número de factura de ' + f.origen.descripcion
+                      "
+                      [attr.maxlength]="facturaMaxima"
+                      [value]="f.numeroFactura"
+                      [disabled]="!f.marcado"
+                      (input)="
+                        escribirFactura(
+                          f.origen.idGasto,
+                          $any($event.target).value
+                        )
+                      "
+                    />
+                  </mat-form-field>
+                } @else {
+                  <span class="copia-detalle">—</span>
+                }
+              </td>
+              <td>
+                <mat-checkbox
+                  [checked]="f.seguira"
+                  [disabled]="f.origen.yaCopiado || !f.marcado"
+                  [attr.aria-label]="
+                    'Seguirá el mes siguiente: ' + f.origen.descripcion
+                  "
+                  (change)="
+                    seguirAlMesSiguiente(f.origen.idGasto, $event.checked)
+                  "
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="copia-pie">
+      <a mat-button routerLink="/gastos">Cancelar</a>
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="enviando() || marcadas() === 0"
+        (click)="copiar()"
+      >
+        <mat-icon>content_copy</mat-icon>
+        {{
+          enviando()
+            ? 'Copiando…'
+            : marcadas() === 1
+              ? 'Copiar 1 gasto'
+              : 'Copiar ' + marcadas() + ' gastos'
+        }}
+      </button>
+    </div>
+  }
+</section>

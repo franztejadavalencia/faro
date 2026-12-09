@@ -399,7 +399,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [x] V6 · Ventas manuales resumidas y listado de ventas; anulación · contra D10; la resumida
         manda siempre una `claveEnvio` (un UUID por formulario) y trata el 200 como guardada
         (decisión 208)
-- [ ] V7 · Gastos y copia de recurrentes · contra D11; el alta manda siempre una `claveEnvio`
+- [x] V7 · Gastos y copia de recurrentes · contra D11; el alta manda siempre una `claveEnvio`
         (decisión 212); la copia lista los recurrentes, deja quitar y corregir montos, y una fecha
         (decisiones 210 y 211)
 - [ ] V8 · Contabilidad: plan de cuentas (lectura), diario, mayor con filtro por producto,

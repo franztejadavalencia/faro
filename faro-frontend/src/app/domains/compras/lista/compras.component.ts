@@ -19,11 +19,12 @@ import { AvisoService } from '@services/sistema/aviso.service';
 import { MODULOS } from '@shared/constants/modulos';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
+import { textoDeFactura } from '@shared/utils/factura.util';
+import { nombreDeMedioPago } from '@shared/utils/medio-pago.util';
 import { Proveedor } from '../../catalogo/models/proveedor.model';
 import { ProveedorService } from '../../catalogo/services/proveedor.service';
 import { CompraResumen } from '../models/compra.model';
 import { CompraService } from '../services/compra.service';
-import { nombreDeMedioPago, textoDeFactura } from '../utils/compra.util';
 
 /** Tope del backend por página: los proveedores activos se piden de una vez. */
 const PROVEEDORES_MAXIMOS = 100;

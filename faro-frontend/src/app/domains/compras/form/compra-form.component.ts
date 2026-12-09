@@ -30,6 +30,7 @@ import { MonedaPipe } from '@shared/pipes/moneda.pipe';
 import { nuevaClaveEnvio } from '@shared/utils/clave-envio.util';
 import { hoyEnNegocio } from '@shared/utils/fecha-negocio.util';
 import { sumarImportes } from '@shared/utils/importes.util';
+import { MEDIOS_PAGO } from '@shared/utils/medio-pago.util';
 import { Producto } from '../../catalogo/models/producto.model';
 import { Proveedor } from '../../catalogo/models/proveedor.model';
 import { ProveedorService } from '../../catalogo/services/proveedor.service';
@@ -45,7 +46,6 @@ import { CompraService } from '../services/compra.service';
 import {
   FACTURA_MAXIMA,
   MAX_LINEAS_COMPRA,
-  MEDIOS_PAGO,
   OBSERVACION_MAXIMA,
 } from '../utils/compra.util';
 

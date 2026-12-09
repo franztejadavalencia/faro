@@ -239,6 +239,45 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'gastos',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.GASTOS },
+        loadComponent: () =>
+          import('./domains/gastos/lista/gastos.component').then(
+            (m) => m.GastosComponent,
+          ),
+      },
+      {
+        // Las rutas fijas van antes de ':id' para que no se lean como un id.
+        path: 'gastos/nuevo',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.GASTOS },
+        loadComponent: () =>
+          import('./domains/gastos/form/gasto-form.component').then(
+            (m) => m.GastoFormComponent,
+          ),
+      },
+      {
+        path: 'gastos/recurrentes',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.GASTOS },
+        loadComponent: () =>
+          import('./domains/gastos/recurrentes/recurrentes.component').then(
+            (m) => m.RecurrentesComponent,
+          ),
+      },
+      {
+        path: 'gastos/:id',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.GASTOS },
+        loadComponent: () =>
+          import('./domains/gastos/detalle/gasto-detalle.component').then(
+            (m) => m.GastoDetalleComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

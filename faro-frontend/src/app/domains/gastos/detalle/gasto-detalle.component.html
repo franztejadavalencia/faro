@@ -1,0 +1,117 @@
+<section class="detalle">
+  <a mat-button routerLink="/gastos" class="detalle-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a los gastos
+  </a>
+
+  @if (noEncontrado()) {
+    <p class="detalle-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span>No se encontró el gasto.</span>
+    </p>
+  } @else if (gasto(); as g) {
+    <header class="detalle-cabecera">
+      <h1 class="detalle-titulo">Gasto {{ g.numero }}</h1>
+      @if (puedeAnular()) {
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="anulando()"
+          (click)="anular()"
+        >
+          <mat-icon>block</mat-icon>
+          Anular
+        </button>
+      }
+    </header>
+
+    <dl class="detalle-datos">
+      <div>
+        <dt>Fecha</dt>
+        <dd>{{ g.fecha | formatoFecha }}</dd>
+      </div>
+      <div>
+        <dt>Categoría</dt>
+        <dd>{{ g.categoria.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Factura</dt>
+        <dd>{{ factura(g) }}</dd>
+      </div>
+      <div>
+        <dt>Régimen</dt>
+        <dd>{{ g.regimen.nombre }}</dd>
+      </div>
+      <div>
+        <dt>Medio de pago</dt>
+        <dd>{{ medio(g.medioPago) }}</dd>
+      </div>
+      <div>
+        <dt>Estado</dt>
+        <dd>
+          @if (g.anulado) {
+            <span class="detalle-anulado"
+              ><mat-icon>block</mat-icon>Anulado</span
+            >
+          } @else {
+            Vigente
+          }
+        </dd>
+      </div>
+      <div class="detalle-ancho">
+        <dt>Descripción</dt>
+        <dd>{{ g.descripcion }}</dd>
+      </div>
+      <div>
+        <dt>Se repite cada mes</dt>
+        <dd>
+          @if (g.esRecurrente) {
+            <span class="detalle-recurrente"
+              ><mat-icon>event_repeat</mat-icon>Sí</span
+            >
+          } @else {
+            No
+          }
+        </dd>
+      </div>
+      @if (g.idGastoOrigen; as origen) {
+        <div>
+          <dt>Copiado de</dt>
+          <dd>
+            <a [routerLink]="['/gastos', origen]">Gasto {{ origen }}</a>
+          </dd>
+        </div>
+      }
+      @if (g.anulado) {
+        <div class="detalle-ancho">
+          <dt>Motivo de la anulación</dt>
+          <dd>{{ g.motivoAnulacion }}</dd>
+        </div>
+        @if (g.usuarioAnulacion; as u) {
+          <div>
+            <dt>Anulado por</dt>
+            <dd>{{ u.nombre }}</dd>
+          </div>
+        }
+      }
+    </dl>
+
+    <h2 class="detalle-subtitulo">Desglose</h2>
+    <dl class="detalle-totales">
+      <div>
+        <dt>Monto pagado</dt>
+        <dd class="cifra">{{ g.bruto | moneda }}</dd>
+      </div>
+      <div>
+        <dt>IVA (crédito fiscal)</dt>
+        <dd class="cifra">{{ g.iva | moneda }}</dd>
+      </div>
+      <div>
+        <dt>Neto (a la cuenta de la categoría)</dt>
+        <dd class="cifra">{{ g.neto | moneda }}</dd>
+      </div>
+    </dl>
+  } @else if (cargando()) {
+    <p class="detalle-nota" role="status">Cargando…</p>
+  }
+</section>

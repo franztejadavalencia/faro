@@ -1511,6 +1511,10 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     rango, empleado (solo con `usuarios.ver`), tipo y anuladas, y el resumen del filtro que trae el backend (cobrado y venta neta, sin anuladas). La venta manual resumida lleva fecha, vendedor (solo con `usuarios.ver`), medio de pago y líneas de
     **cantidad e importe cobrado** con el `BuscadorProductoComponent`, un total cobrado informativo en centavos enteros y avisos de stock sin bloquear; su `claveEnvio` y su reenvío son los de compras (solo lectura tras un envío sin
     respuesta, 200 como guardada). El detalle sirve para el POS y la resumida (IVA, IT y venta neta siempre; costo solo si llega) y anula con motivo (500), con el 400 del backend tal cual.
+  - **Gastos** (V7, decisiones 285 a 287; `/gastos`, `/gastos/nuevo`, `/gastos/recurrentes` y `/gastos/:id`, módulo `gastos`): `GastoService` en `domains/gastos/`. La lista muestra por defecto el mes en curso sin anulados, con filtros
+    de rango, categoría (solo con `categorias_gasto.ver`), factura, recurrentes y anulados, y el resumen del backend (total pagado, IVA y neto, sin anulados). El alta lleva monto pagado con impuestos, con o sin factura y «Se repite cada mes»; su
+    `claveEnvio` y su reenvío son los de compras y ventas. El detalle muestra monto, IVA y neto y anula con motivo. **Copiar del mes anterior** (`/gastos/recurrentes`) lista los recurrentes del mes anterior a una fecha única, deja quitar,
+    corregir el monto, poner la factura del mes y cortar la cadena, deshabilita los ya copiados y no lleva `claveEnvio` (idempotente por `uq_gasto_origen`). `MEDIOS_PAGO` y `textoDeFactura` salen de `shared/utils/`.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

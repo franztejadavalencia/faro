@@ -1,0 +1,135 @@
+.gastos {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.gastos-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.gastos-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.gastos-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.gastos-filtro {
+  min-width: 180px;
+}
+
+.gastos-nota {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.gastos-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.gastos-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 4px;
+}
+
+.gastos-dato {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.gastos-dato-etiqueta {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.gastos-dato-valor {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.gastos-tabla {
+  overflow-x: auto;
+}
+
+.gastos-col-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.gastos-cifra {
+  text-align: right;
+}
+
+.gastos-anulado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.gastos-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.gastos-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gastos-descripcion {
+  max-width: 280px;
+  overflow-wrap: anywhere;
+}
+
+.gastos-recurrente {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}

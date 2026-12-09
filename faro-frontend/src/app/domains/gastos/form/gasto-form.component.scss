@@ -1,0 +1,95 @@
+.gasto {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.gasto-volver {
+  margin-bottom: 8px;
+}
+
+.gasto-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.gasto-nota,
+.gasto-bloqueo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.gasto-nota {
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+}
+
+.gasto-bloqueo {
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+}
+
+.gasto-bloqueo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gasto-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.gasto-categoria {
+  min-width: 240px;
+}
+
+.gasto-descripcion {
+  flex: 1 1 100%;
+}
+
+.gasto-monto {
+  width: 220px;
+}
+
+.gasto-medio {
+  min-width: 180px;
+}
+
+.gasto-factura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+}
+
+.gasto-recurrente {
+  flex: 1 1 100%;
+}
+
+.gasto-ayuda {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.gasto-pie {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
