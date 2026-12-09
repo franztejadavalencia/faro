@@ -1,0 +1,318 @@
+<section class="pos">
+  <header class="pos-cabecera">
+    <h1 class="pos-titulo">Punto de venta</h1>
+  </header>
+
+  @if (!puedeCrear()) {
+    <p class="pos-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span>Su rol puede ver el punto de venta, pero no registrar ventas.</span>
+    </p>
+  } @else {
+    @if (bloqueado()) {
+      <div class="pos-bloqueo" role="alert">
+        <mat-icon>wifi_off</mat-icon>
+        <div>
+          <p>
+            No sabemos si la venta se cobró. Mientras tanto el carrito no se
+            puede cambiar: así se manda exactamente lo mismo.
+          </p>
+          <p>
+            Si ya se había guardado, al reenviar verá la venta registrada; si
+            no, se registrará ahora.
+          </p>
+          <div class="pos-bloqueo-acciones">
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="enviando()"
+              (click)="reenviar()"
+            >
+              <mat-icon>refresh</mat-icon>
+              {{ enviando() ? 'Reenviando…' : 'Reenviar' }}
+            </button>
+            <a mat-stroked-button routerLink="/">Salir</a>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="pos-cuerpo">
+      <div class="pos-busqueda">
+        @if (puedeBuscar()) {
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            class="pos-buscar"
+          >
+            <mat-label>Buscar por código o nombre</mat-label>
+            <input
+              #buscador
+              matInput
+              type="search"
+              autocomplete="off"
+              enterkeyhint="search"
+              [value]="busqueda()"
+              [disabled]="bloqueado()"
+              (input)="alEscribir($any($event.target).value)"
+              (keydown.enter)="alEnter($event)"
+              (keydown.arrowdown)="moverActivo($event, 1)"
+              (keydown.arrowup)="moverActivo($event, -1)"
+            />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          @if (resultados().length > 0) {
+            <ul class="pos-resultados" aria-label="Resultados de la búsqueda">
+              @for (p of resultados(); track p.idProducto; let i = $index) {
+                <li>
+                  <button
+                    type="button"
+                    class="pos-resultado"
+                    [class.pos-activo]="i === indiceActivo()"
+                    [attr.aria-current]="i === indiceActivo() ? 'true' : null"
+                    [disabled]="bloqueado()"
+                    (click)="agregar(p)"
+                  >
+                    <span class="pos-resultado-nombre">
+                      <span class="pos-resultado-codigo">{{ p.codigo }}</span>
+                      {{ p.nombre }}
+                    </span>
+                    <span class="pos-resultado-precio cifra">{{
+                      p.precioVenta | moneda
+                    }}</span>
+                    <span class="pos-resultado-stock">
+                      @if (
+                        avisoStock({
+                          stock: p.stock,
+                          cantidad: '1',
+                          unidad: p.unidad,
+                        });
+                        as aviso
+                      ) {
+                        <span class="pos-stock-aviso"
+                          ><mat-icon>warning</mat-icon>{{ aviso }}</span
+                        >
+                      } @else {
+                        Stock {{ cantidadLegible(p.stock, p.unidad) }}
+                      }
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else if (buscando()) {
+            <p class="pos-ayuda" role="status">Buscando…</p>
+          } @else if (busqueda().trim().length >= minimoLetras) {
+            <p class="pos-ayuda" role="status">Ningún producto coincide.</p>
+          } @else {
+            <p class="pos-ayuda">
+              Escriba el código o el nombre y pulse Enter para agregar.
+            </p>
+          }
+        } @else {
+          <p class="pos-nota" role="status">
+            <mat-icon>info</mat-icon>
+            <span
+              >Su rol no puede buscar productos. Pida el permiso «Productos ·
+              Ver» a quien administra el negocio.</span
+            >
+          </p>
+        }
+      </div>
+
+      <div class="pos-carrito">
+        <h2 class="pos-subtitulo">
+          Carrito
+          <span class="pos-cuenta">({{ cantidadDeProductos() }})</span>
+        </h2>
+
+        @if (lineas().length === 0) {
+          <p class="pos-ayuda">El carrito está vacío.</p>
+        } @else {
+          <table class="pos-lineas" aria-label="Carrito">
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col" class="pos-cifra">Importe</th>
+                <th scope="col"><span class="visually-hidden">Quitar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of lineas(); track l.idProducto) {
+                <tr [class.pos-linea-error]="!!l.error">
+                  <td>
+                    <span class="pos-linea-nombre">{{ l.nombre }}</span>
+                    <span class="pos-linea-detalle"
+                      >{{ l.codigo }} · {{ l.precio | moneda }}</span
+                    >
+                    @if (avisoStock(l); as aviso) {
+                      <span class="pos-stock-aviso"
+                        ><mat-icon>warning</mat-icon>{{ aviso }}</span
+                      >
+                    }
+                    @if (l.error) {
+                      <span class="pos-error" role="alert"
+                        ><mat-icon>error</mat-icon>{{ l.error }}</span
+                      >
+                    }
+                  </td>
+                  <td>
+                    <div class="pos-cantidad">
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [attr.aria-label]="'Quitar uno de ' + l.nombre"
+                        [disabled]="bloqueado()"
+                        (click)="menosUno(l.idProducto)"
+                      >
+                        <mat-icon>remove</mat-icon>
+                      </button>
+                      <mat-form-field
+                        appearance="outline"
+                        subscriptSizing="dynamic"
+                        class="pos-cantidad-campo"
+                      >
+                        <mat-label>Cantidad</mat-label>
+                        <input
+                          matInput
+                          inputmode="decimal"
+                          autocomplete="off"
+                          [attr.aria-label]="'Cantidad de ' + l.nombre"
+                          [value]="l.cantidad"
+                          [disabled]="bloqueado()"
+                          (input)="
+                            cambiarCantidad(
+                              l.idProducto,
+                              $any($event.target).value
+                            )
+                          "
+                        />
+                        <span matTextSuffix>{{ unidad(l.unidad) }}</span>
+                      </mat-form-field>
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [attr.aria-label]="'Agregar uno de ' + l.nombre"
+                        [disabled]="bloqueado()"
+                        (click)="masUno(l.idProducto)"
+                      >
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+                    @if (errores().get(l.idProducto); as m) {
+                      <span class="pos-error" role="alert"
+                        ><mat-icon>error</mat-icon>{{ m }}</span
+                      >
+                    }
+                  </td>
+                  <td class="pos-cifra cifra">{{ importe(l) | moneda }}</td>
+                  <td class="pos-col-quitar">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [attr.aria-label]="'Quitar ' + l.nombre + ' del carrito'"
+                      matTooltip="Quitar"
+                      [disabled]="bloqueado()"
+                      (click)="quitar(l.idProducto)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        <div class="pos-cobro">
+          <p class="pos-total" role="status">
+            <span class="pos-total-etiqueta">Total</span>
+            <span class="pos-total-valor cifra">{{ total() | moneda }}</span>
+          </p>
+
+          <mat-button-toggle-group
+            class="pos-medio"
+            aria-label="Medio de pago"
+            [value]="medio()"
+            [disabled]="bloqueado()"
+            (change)="medio.set($event.value)"
+          >
+            <mat-button-toggle value="EFECTIVO">Efectivo</mat-button-toggle>
+            <mat-button-toggle value="BANCO">QR (banco)</mat-button-toggle>
+          </mat-button-toggle-group>
+
+          @if (medio() === 'EFECTIVO') {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="pos-recibido"
+            >
+              <mat-label>Recibido (opcional)</mat-label>
+              <input
+                matInput
+                inputmode="decimal"
+                autocomplete="off"
+                [value]="recibido()"
+                [disabled]="bloqueado()"
+                (input)="recibido.set($any($event.target).value)"
+              />
+              <span matTextPrefix>Bs&nbsp;</span>
+            </mat-form-field>
+            @if (vueltoDe(); as v) {
+              <p class="pos-vuelto" role="status">
+                @switch (v.tipo) {
+                  @case ('vuelto') {
+                    <mat-icon>payments</mat-icon>
+                    <span
+                      >Vuelto
+                      <strong class="cifra">{{
+                        v.monto | moneda
+                      }}</strong></span
+                    >
+                  }
+                  @case ('exacto') {
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Pago justo</span>
+                  }
+                  @default {
+                    <mat-icon>warning</mat-icon>
+                    <span
+                      >Falta
+                      <strong class="cifra">{{
+                        v.monto | moneda
+                      }}</strong></span
+                    >
+                  }
+                }
+              </p>
+            }
+          }
+
+          <div class="pos-acciones">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="lineas().length === 0 || bloqueado() || enviando()"
+              (click)="vaciar()"
+            >
+              <mat-icon>remove_shopping_cart</mat-icon>
+              Vaciar
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              class="pos-cobrar"
+              [disabled]="lineas().length === 0 || bloqueado() || enviando()"
+              (click)="cobrar()"
+            >
+              <mat-icon>point_of_sale</mat-icon>
+              {{ enviando() ? 'Cobrando…' : 'Cobrar' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

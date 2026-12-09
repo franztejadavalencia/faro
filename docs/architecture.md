@@ -1502,6 +1502,11 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     proveedor opcional, con o sin factura y su número, medio de pago, observación y líneas de **cantidad e importe pagado** con el `BuscadorProductoComponent` compartido (tope de 200 líneas), con un total pagado
     informativo en centavos enteros. Cada formulario trae su `claveEnvio` (UUID), la misma en todo reintento; un 200 es una compra ya guardada y, tras un envío sin respuesta, el formulario queda de solo lectura
     con «Reenviar». El 400 va en el aviso y marca las líneas cuyo producto nombra. El detalle muestra el desglose (precio unitario, importe, IVA, neto y costo) y los totales solo si llegan, y «Anular» con motivo (500).
+  - **Punto de venta** (V5, decisiones 279 a 282; `/pos` y `/pos/comprobante/:id`, módulo `pos`): `domains/ventas/` con `PosService`. El POS busca productos en el servidor (300 ms, 2 letras, 20 activos; sin `productos.ver` no
+    pide nada) y Enter agrega el producto de código exacto o el único resultado, consultando de inmediato y descartando respuestas viejas (lector de código de barras). El carrito suma 1 al repetir un producto, avisa el stock sin bloquear y
+    calcula el total y el vuelto en enteros (`carrito.util.ts`, con el `ROUND_HALF_UP` por línea del backend). Cada venta trae su `claveEnvio` (`nuevaClaveEnvio()`, UUID v4 con `getRandomValues`), la misma en todo reintento; tras un envío sin
+    respuesta el carrito queda de solo lectura con «Reenviar», y un 200 va al comprobante. `beforeunload` y `cambiosSinEnviarGuard` protegen un carrito lleno. El comprobante (sin costos, con la leyenda de que no es factura) se imprime con
+    estilos `@media print` globales (`styles/_impresion.scss`, ticket de 80 mm).
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

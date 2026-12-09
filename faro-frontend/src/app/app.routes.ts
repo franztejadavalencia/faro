@@ -191,6 +191,25 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'pos',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.POS },
+        loadComponent: () =>
+          import('./domains/ventas/pos/pos.component').then(
+            (m) => m.PosComponent,
+          ),
+      },
+      {
+        path: 'pos/comprobante/:id',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.POS },
+        loadComponent: () =>
+          import('./domains/ventas/comprobante/comprobante.component').then(
+            (m) => m.ComprobanteComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

@@ -1,0 +1,44 @@
+// Impresión (V5): al imprimir el comprobante solo sale el comprobante, sin el menú, la barra, los avisos ni los
+// botones (los que llevan la clase `no-imprimir`). El ancho es el de un ticket de ~80 mm; también sale en A4.
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+
+  html,
+  body {
+    height: auto;
+    background: #fff;
+  }
+
+  .app-sidenav,
+  .app-toolbar,
+  .cdk-overlay-container,
+  .no-imprimir {
+    display: none !important;
+  }
+
+  // El que se desplaza en pantalla es `.app-main`: al imprimir debe fluir con la página.
+  .app-container,
+  .app-content,
+  .app-main,
+  .mat-drawer-container,
+  .mat-drawer-content {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .comprobante-pagina {
+    max-width: none !important;
+  }
+
+  .comprobante {
+    border: 0 !important;
+    padding: 0 !important;
+    font-size: 12px;
+  }
+}

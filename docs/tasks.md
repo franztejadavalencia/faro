@@ -390,7 +390,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [ ] (sin fecha) Backend · **ajustes de inventario: `claveEnvio`** (idempotencia, V3 A1; hoy el formulario solo deshabilita el botón y avisa si no hay respuesta)
 - [x] V4 · Compras: registro y anulación · contra D9; manda siempre una `claveEnvio` (un UUID
         por formulario) y trata el 200 como guardada (decisión 212)
-- [ ] V5 · POS: buscar producto, carrito, cobro, comprobante imprimible (diseño del mockup de
+- [x] V5 · POS: buscar producto, carrito, cobro, comprobante imprimible (diseño del mockup de
         A6) · venta real contra D10 en menos de 4 interacciones por ítem. De la revisión de V4: la
         `claveEnvio` sale de una utilidad común `nuevaClaveEnvio()` en `shared/utils/` (UUID v4 con
         `crypto.getRandomValues`), usada por el POS y por compras en lugar de `crypto.randomUUID()`, que solo

@@ -1,0 +1,84 @@
+<section class="comprobante-pagina">
+  @if (noEncontrado()) {
+    <p class="comprobante-nota" role="status">
+      <mat-icon>info</mat-icon>
+      <span>No se encontró el comprobante.</span>
+    </p>
+    <a mat-stroked-button routerLink="/pos">Volver al punto de venta</a>
+  } @else if (comprobante(); as c) {
+    <div class="comprobante-acciones no-imprimir">
+      <button mat-flat-button type="button" (click)="imprimir()">
+        <mat-icon>print</mat-icon>
+        Imprimir
+      </button>
+      @if (puedeVender()) {
+        <a mat-stroked-button routerLink="/pos">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Nueva venta
+        </a>
+      }
+    </div>
+
+    <article class="comprobante" aria-label="Comprobante de venta">
+      <header class="comprobante-cabecera">
+        <h1 class="comprobante-negocio">{{ c.negocio.nombre }}</h1>
+        @if (c.negocio.nit) {
+          <p>NIT {{ c.negocio.nit }}</p>
+        }
+        <p class="comprobante-titulo">Comprobante N.º {{ c.numero }}</p>
+        @if (c.anulado) {
+          <p class="comprobante-anulado"><mat-icon>block</mat-icon>Anulado</p>
+        }
+      </header>
+
+      <dl class="comprobante-datos">
+        <div>
+          <dt>Fecha</dt>
+          <dd>{{ c.horaRegistro | formatoFecha: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt>Cajero</dt>
+          <dd>{{ c.cajero.nombre }}</dd>
+        </div>
+        <div>
+          <dt>Pago</dt>
+          <dd>{{ medio(c.medioPago) }}</dd>
+        </div>
+      </dl>
+
+      <table class="comprobante-lineas" aria-label="Productos vendidos">
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="comprobante-cifra">Cant.</th>
+            <th scope="col" class="comprobante-cifra">Precio</th>
+            <th scope="col" class="comprobante-cifra">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of c.lineas; track l.idProducto) {
+            <tr>
+              <td>{{ l.nombre }}</td>
+              <td class="comprobante-cifra cifra">
+                {{ cantidad(l.cantidad) }}
+              </td>
+              <td class="comprobante-cifra cifra">
+                {{ l.precioUnitario | moneda }}
+              </td>
+              <td class="comprobante-cifra cifra">{{ l.importe | moneda }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <p class="comprobante-total">
+        <span>Total</span>
+        <span class="cifra">{{ c.total | moneda }}</span>
+      </p>
+
+      <p class="comprobante-leyenda">Comprobante interno: no es una factura.</p>
+    </article>
+  } @else if (cargando()) {
+    <p class="comprobante-nota" role="status">Cargando…</p>
+  }
+</section>

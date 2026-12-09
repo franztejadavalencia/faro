@@ -1,0 +1,292 @@
+@use '../../../../styles/pantalla';
+
+.pos {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.pos-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.pos-subtitulo {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+
+.pos-cuenta {
+  font-weight: 400;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pos-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+
+  @include pantalla.angosta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pos-buscar {
+  width: 100%;
+  font-size: 1.125rem;
+}
+
+.pos-ayuda {
+  margin: 8px 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pos-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.pos-bloqueo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.pos-bloqueo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pos-resultados {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.pos-resultado {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'nombre precio'
+    'stock stock';
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.pos-activo {
+    background: color-mix(in srgb, var(--faro-primario) 8%, transparent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.pos-resultado-nombre {
+  grid-area: nombre;
+  font-weight: 500;
+}
+
+.pos-resultado-codigo {
+  margin-right: 6px;
+  font-weight: 400;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pos-resultado-precio {
+  grid-area: precio;
+  font-weight: 500;
+}
+
+.pos-resultado-stock {
+  grid-area: stock;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pos-stock-aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.pos-lineas {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 4px 8px;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    padding: 4px 8px;
+    vertical-align: top;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.pos-linea-error {
+  background: color-mix(in srgb, var(--faro-perdida) 6%, transparent);
+}
+
+.pos-linea-nombre {
+  display: block;
+  font-weight: 500;
+}
+
+.pos-linea-detalle {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pos-cantidad {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pos-cantidad-campo {
+  width: 150px;
+}
+
+.pos-cifra {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.pos-col-quitar {
+  width: 56px;
+  text-align: right;
+}
+
+.pos-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.pos-cobro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+
+  // En el celular el cobro queda a la vista con el total y «Cobrar».
+  @include pantalla.celular {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+  }
+}
+
+.pos-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.pos-total-etiqueta {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.pos-total-valor {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.pos-recibido {
+  width: 100%;
+}
+
+.pos-vuelto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.pos-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.pos-cobrar {
+  flex: 1;
+  min-height: 48px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

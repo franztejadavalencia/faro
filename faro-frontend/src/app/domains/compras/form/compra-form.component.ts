@@ -27,6 +27,7 @@ import { BuscadorProductoComponent } from '@shared/components/buscador-producto/
 import { ComboboxComponent } from '@shared/components/combobox/combobox.component';
 import { MODULOS } from '@shared/constants/modulos';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
+import { nuevaClaveEnvio } from '@shared/utils/clave-envio.util';
 import { hoyEnNegocio } from '@shared/utils/fecha-negocio.util';
 import { Producto } from '../../catalogo/models/producto.model';
 import { Proveedor } from '../../catalogo/models/proveedor.model';
@@ -120,7 +121,7 @@ export class CompraFormComponent implements OnInit, ConDatosSinEnviar {
   private cuerpoPendiente: CrearCompra | null = null;
 
   /** Un UUID por formulario (decisión 212): el mismo en todo reintento; un formulario nuevo trae otro. */
-  protected readonly claveEnvio = crypto.randomUUID();
+  protected readonly claveEnvio = nuevaClaveEnvio();
   protected readonly maxLineas = MAX_LINEAS_COMPRA;
   protected readonly observacionMaxima = OBSERVACION_MAXIMA;
   protected readonly facturaMaxima = FACTURA_MAXIMA;

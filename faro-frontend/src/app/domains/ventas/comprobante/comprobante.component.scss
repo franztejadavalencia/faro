@@ -1,0 +1,124 @@
+.comprobante-pagina {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.comprobante-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.comprobante-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.comprobante {
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+
+  p {
+    margin: 0;
+  }
+}
+
+.comprobante-cabecera {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.comprobante-negocio {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.comprobante-titulo {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.comprobante-anulado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.comprobante-datos {
+  margin: 0 0 12px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.comprobante-lineas {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 4px 2px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-bottom: 1px solid var(--mat-sys-outline);
+    font-weight: 500;
+  }
+}
+
+.comprobante-cifra {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.comprobante-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px !important;
+  padding-top: 8px;
+  border-top: 1px solid var(--mat-sys-outline);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.comprobante-leyenda {
+  margin-top: 12px !important;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
