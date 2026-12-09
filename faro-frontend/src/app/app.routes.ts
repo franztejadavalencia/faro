@@ -323,6 +323,15 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'dashboard',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.DASHBOARD },
+        loadComponent: () =>
+          import('./domains/analisis/dashboard/dashboard.component').then(
+            (m) => m.DashboardComponent,
+          ),
+      },
+      {
         path: 'analisis/estado-resultados',
         canActivate: [permisoGuard],
         data: { modulo: MODULOS.ESTADO_RESULTADOS },

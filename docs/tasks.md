@@ -406,7 +406,7 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         vista del cuadre · contra D12
 - [x] V9 · Cierre y reapertura de mes · contra D13; ajuste menor (revisión de V8): el kardex enlaza su documento solo si `puedeVer` su módulo (compras, ventas o ajustes), si no, texto, como el diario
 - [x] V10 · Estado de resultados (cerrado y preliminar) y ranking · contra D14; enlaces «Ver estado de resultados» en Cierre mensual
-- [ ] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D15 con
+- [x] V11 · Dashboard con chart.js (decisión 41), con la identidad del mockup · contra D15 con
         los datos de D17
 - [ ] V12 · Admin de plataforma: negocios, suspender, restablecer y desbloquear, **restablecer la
         2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D16

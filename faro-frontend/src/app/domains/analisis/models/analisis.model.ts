@@ -86,3 +86,49 @@ export interface Ranking {
   productos: { gana: RankingProducto[]; pierde: RankingProducto[] };
   lineas: { gana: RankingLinea[]; pierde: RankingLinea[] };
 }
+
+/** Cambio contra el mes anterior (D15, decisión 228): `porcentaje` va sobre el valor absoluto del anterior. */
+export interface Variacion {
+  absoluta: string;
+  /** `null` si el mes anterior vale 0. */
+  porcentaje: string | null;
+}
+
+export interface VariacionDelMes {
+  ventaNeta: Variacion;
+  margenContribucion?: Variacion;
+  resultadoNegocio?: Variacion;
+}
+
+export interface RegimenDelMes {
+  codigo: 'GENERAL' | 'SIMPLIFICADO';
+  nombre: string;
+}
+
+/** Los totales del negocio en un mes de la serie. Lo que revela el costo no llega sin `ver_costos`. */
+export interface MesDelDashboard {
+  mes: string;
+  estado: EstadoAnalisis;
+  avisos: string[];
+  regimen: RegimenDelMes | null;
+  /** Solo el mes en que **empieza** un régimen nuevo (decisión 226). */
+  cambioDeRegimen: boolean;
+  unidades: string;
+  ventaNeta: string;
+  costoVenta?: string;
+  margenContribucion?: string;
+  mcPorcentaje?: string | null;
+  gastoTotal: string;
+  gastoSinAsignar: string;
+  utilidadNeta?: string;
+  resultadoNegocio?: string;
+  /** `null` solo en el mes de `fecha_inicio`. */
+  variacion: VariacionDelMes | null;
+}
+
+export interface Dashboard {
+  desde: string;
+  hasta: string;
+  /** Del más antiguo al más reciente, sin huecos. */
+  meses: MesDelDashboard[];
+}

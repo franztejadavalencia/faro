@@ -73,7 +73,7 @@ en producción (decisión 70). Se resuelve con Nest 12, que se reevalúa antes d
 | postcss | 8.5.6 |
 | @fontsource-variable/manrope | **5.3.0** (nueva en FARO, F1, decisión 108) |
 | material-symbols | **0.49.0** (nueva en FARO, F1, decisión 108; variante Outlined) |
-| chart.js | 4.5.1 (se instala en V11, decisión 69) |
+| chart.js | 4.5.1 (instalado en V11, decisión 69) |
 | date-fns | 4.1.0 |
 | karma / jasmine-core / @types/jasmine | 6.4.4 / 5.1.2 / 5.1.8 |
 | karma-chrome-launcher / karma-coverage / karma-jasmine / karma-jasmine-html-reporter | 3.2.0 / 2.2.1 / 5.1.0 / 2.1.0 |
@@ -1523,6 +1523,7 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     «Cerrar» en el mes que toca (con `cierre_mensual.cerrar`; confirmación con el criterio vigente y el enlace al cuadre) y «Reabrir» en el último cerrado (con `reabrir` y motivo). Tras cerrar muestra el resumen del backend; el 400 queda visible con los
     enlaces al cuadre y a «Mi negocio», y ante cualquier error, y sobre todo sin respuesta, la lista se vuelve a pedir. El kardex enlaza su documento según el permiso del módulo.
   - **Estado de resultados y ranking** (V10, decisiones 292 y 293; `/analisis/estado-resultados` y `/analisis/ranking`, módulos `estado_resultados` y `ranking`): `domains/analisis/` con `AnalisisService` (solo `GET`, el mes y el límite como parámetros). El estado de resultados muestra los totales del mes y dos pestañas, «Por línea» y «Por producto» (esta con buscador, filtro por línea y orden en el cliente, comparando montos escalados en `bigint`); el ranking, las cuatro listas (productos y líneas que ganan y que pierden) con 3, 5, 10 o 20 posiciones. Un mes cerrado se marca «Cerrado» y uno abierto «Vista preliminar» con los avisos del backend; las columnas y tarjetas de costo, margen y utilidad se pintan solo si llegan (sin `ver_costos` no llegan y una línea lo explica; `resultado` sí). El mes va en la URL. Cierre mensual enlaza «Ver estado de resultados» en cada mes cerrado y en el resumen del cierre.
+  - **Dashboard** (V11, decisiones 294 y 295; `/dashboard`, módulo `dashboard`): `AnalisisService.dashboard(hasta, meses)` y `DashboardComponent`. Tarjetas del último mes contra el anterior (venta neta, margen y resultado, con la variación del backend con signo, ícono y texto), dos gráficos de chart.js (venta neta en barras; margen y resultado en líneas), la marca del cambio de régimen con un plugin propio (sin `chartjs-plugin-annotation`) y una tabla equivalente. `GraficosService` es el único punto que toca chart.js (registra solo lo que se usa; los tests lo sustituyen). Los `number` solo entran en los datos del gráfico; ejes sin números, tooltips y tabla con `moneda` sobre el string. Colores de los tokens `--faro-*` leídos en ejecución. Sin `ver_costos` solo se ve la venta neta. Hasta qué mes y cuántos (3, 7 o 12) van en la URL. El Inicio enlaza al dashboard con `dashboard.ver`.
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

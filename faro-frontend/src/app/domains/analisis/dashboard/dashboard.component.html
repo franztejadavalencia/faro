@@ -1,0 +1,236 @@
+<section class="dash">
+  <h1 class="dash-titulo">Dashboard</h1>
+  <p class="dash-ayuda">
+    Cómo va el negocio mes a mes: lo que vendió, lo que le dejó después del
+    costo y lo que ganó o perdió al final.
+  </p>
+
+  <div class="dash-filtros">
+    <app-selector-mes
+      label="Hasta el mes"
+      [minimo]="inicio()"
+      [valor]="hasta()"
+      (valorChange)="cambiarHasta($event)"
+    />
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="dash-cantidad"
+    >
+      <mat-label>Cuántos meses</mat-label>
+      <mat-select
+        [value]="cantidad()"
+        (selectionChange)="cambiarCantidad($event.value)"
+      >
+        @for (n of opcionesMeses; track n) {
+          <mat-option [value]="n">{{ n }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (ultimo(); as u) {
+    @if (avisos().length > 0) {
+      <div class="dash-avisos" role="status">
+        <mat-icon>info</mat-icon>
+        <div>
+          @for (a of avisos(); track a) {
+            <p>{{ a }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (!hayMargen()) {
+      <p class="dash-nota" role="status">
+        <mat-icon>visibility_off</mat-icon>
+        <span>Su rol no ve costos ni márgenes: se muestra la venta neta.</span>
+      </p>
+    }
+
+    <h2 class="dash-subtitulo">
+      {{ etiqueta(u.mes) }} contra el mes anterior
+      <span class="dash-estado"
+        ><mat-icon>{{ estado(u.estado).icono }}</mat-icon
+        >{{ estado(u.estado).texto }}</span
+      >
+    </h2>
+    <div class="dash-tarjetas">
+      <article class="dash-tarjeta">
+        <h3>Venta neta</h3>
+        <p class="dash-valor cifra">{{ u.ventaNeta | moneda }}</p>
+        <ng-container
+          *ngTemplateOutlet="
+            cambio;
+            context: { $implicit: u.variacion?.ventaNeta }
+          "
+        />
+      </article>
+      @if (u.margenContribucion !== undefined) {
+        <article class="dash-tarjeta">
+          <h3>Margen de contribución</h3>
+          <p
+            class="dash-valor cifra"
+            [class]="claseSigno(u.margenContribucion)"
+          >
+            {{ u.margenContribucion | moneda: true }}
+          </p>
+          <ng-container
+            *ngTemplateOutlet="
+              cambio;
+              context: { $implicit: u.variacion?.margenContribucion }
+            "
+          />
+        </article>
+      }
+      @if (u.resultadoNegocio !== undefined) {
+        <article class="dash-tarjeta">
+          <h3>Resultado del negocio</h3>
+          <p class="dash-valor cifra" [class]="claseSigno(u.resultadoNegocio)">
+            {{ u.resultadoNegocio | moneda: true }}
+          </p>
+          <ng-container
+            *ngTemplateOutlet="
+              cambio;
+              context: { $implicit: u.variacion?.resultadoNegocio }
+            "
+          />
+        </article>
+      }
+    </div>
+
+    <ng-template #cambio let-v>
+      @if (v) {
+        @let l = variacion(v);
+        <p class="dash-cambio" [class]="l.clase">
+          <mat-icon>{{ l.icono }}</mat-icon>
+          <span
+            ><strong>{{ l.texto }}</strong> {{ v.absoluta | moneda: true }}
+            @if (l.porcentaje) {
+              ({{ l.porcentaje }})
+            }
+          </span>
+        </p>
+      } @else {
+        <p class="dash-cambio">Sin mes anterior para comparar.</p>
+      }
+    </ng-template>
+
+    <h2 class="dash-subtitulo">Ventas por mes</h2>
+    <div
+      class="dash-grafico"
+      role="img"
+      [attr.aria-label]="'Venta neta por mes. ' + resumenVentas()"
+    >
+      <canvas #lienzoVentas></canvas>
+    </div>
+
+    @if (hayMargen() && hayResultado()) {
+      <h2 class="dash-subtitulo">Margen de contribución y resultado</h2>
+      <div
+        class="dash-grafico"
+        role="img"
+        [attr.aria-label]="'Margen y resultado por mes. ' + resumenMargen()"
+      >
+        <canvas #lienzoMargen></canvas>
+      </div>
+    }
+
+    <h2 class="dash-subtitulo">El detalle mes a mes</h2>
+    <div class="dash-tabla">
+      <table mat-table [dataSource]="meses()" aria-label="Detalle por mes">
+        <ng-container matColumnDef="mes">
+          <th mat-header-cell *matHeaderCellDef>Mes</th>
+          <td mat-cell *matCellDef="let m">{{ etiqueta(m.mes) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="dash-estado"
+              ><mat-icon>{{ estado(m.estado).icono }}</mat-icon
+              >{{ estado(m.estado).texto }}</span
+            >
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="regimen">
+          <th mat-header-cell *matHeaderCellDef>Régimen</th>
+          <td mat-cell *matCellDef="let m">
+            {{ m.regimen?.nombre ?? '—' }}
+            @if (m.cambioDeRegimen) {
+              <span class="dash-cambio-regimen"
+                ><mat-icon>swap_horiz</mat-icon>Cambió de régimen</span
+              >
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="venta">
+          <th mat-header-cell *matHeaderCellDef class="dash-cifra">
+            Venta neta
+          </th>
+          <td mat-cell *matCellDef="let m" class="dash-cifra cifra">
+            {{ m.ventaNeta | moneda }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="margen">
+          <th mat-header-cell *matHeaderCellDef class="dash-cifra">Margen</th>
+          <td
+            mat-cell
+            *matCellDef="let m"
+            class="dash-cifra cifra"
+            [class]="claseSigno(m.margenContribucion)"
+          >
+            {{ m.margenContribucion | moneda: true }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="gasto">
+          <th mat-header-cell *matHeaderCellDef class="dash-cifra">
+            Gasto total
+          </th>
+          <td mat-cell *matCellDef="let m" class="dash-cifra cifra">
+            {{ m.gastoTotal | moneda }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="resultado">
+          <th mat-header-cell *matHeaderCellDef class="dash-cifra">
+            Resultado
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let m"
+            class="dash-cifra cifra"
+            [class]="claseSigno(m.resultadoNegocio)"
+          >
+            {{ m.resultadoNegocio | moneda: true }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="enlaces">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="visually-hidden">Ver</span>
+          </th>
+          <td mat-cell *matCellDef="let m">
+            @if (puedeVerEstado()) {
+              <a
+                routerLink="/analisis/estado-resultados"
+                [queryParams]="{ mes: m.mes }"
+                [attr.aria-label]="'Estado de resultados de ' + etiqueta(m.mes)"
+                >Estado de resultados</a
+              >
+            }
+            @if (puedeVerRanking()) {
+              <a
+                routerLink="/analisis/ranking"
+                [queryParams]="{ mes: m.mes }"
+                [attr.aria-label]="'Ranking de ' + etiqueta(m.mes)"
+                >Ranking</a
+              >
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+      </table>
+    </div>
+  } @else if (cargando()) {
+    <p class="dash-ayuda" role="status">Cargando…</p>
+  }
+</section>

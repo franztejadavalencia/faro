@@ -45,4 +45,18 @@ describe('AnalisisService', () => {
     expect(t.request.params.keys().length).toBe(0);
     t.flush({});
   });
+
+  it('pide el dashboard con hasta y meses; omite lo que no se da', () => {
+    const s = TestBed.inject(AnalisisService);
+    s.dashboard('2026-11', 12).subscribe();
+    const r = http.expectOne((x) => x.url === `${api}/dashboard`);
+    expect(r.request.method).toBe('GET');
+    expect(r.request.params.get('hasta')).toBe('2026-11');
+    expect(r.request.params.get('meses')).toBe('12');
+    r.flush({});
+    s.dashboard().subscribe();
+    const t = http.expectOne((x) => x.url === `${api}/dashboard`);
+    expect(t.request.params.keys().length).toBe(0);
+    t.flush({});
+  });
 });

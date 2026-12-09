@@ -1,0 +1,133 @@
+.dash {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.dash-titulo {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.dash-subtitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 8px;
+  font-size: 1.25rem;
+}
+
+.dash-ayuda {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dash-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dash-cantidad {
+  min-width: 160px;
+}
+
+.dash-avisos,
+.dash-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.dash-avisos {
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+}
+
+.dash-nota {
+  background: color-mix(in srgb, var(--faro-azul) 4%, transparent);
+  border-left: 4px solid var(--mat-sys-outline-variant);
+}
+
+.dash-estado,
+.dash-cambio,
+.dash-cambio-regimen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.dash-cambio-regimen {
+  margin-left: 8px;
+  color: var(--faro-azul);
+}
+
+.dash-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.dash-tarjeta {
+  padding: 12px 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+
+  h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.dash-valor {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.dash-grafico {
+  position: relative;
+  height: 280px;
+  padding: 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+.dash-tabla {
+  overflow-x: auto;
+
+  a {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+.dash-cifra {
+  text-align: right;
+  white-space: nowrap;
+}

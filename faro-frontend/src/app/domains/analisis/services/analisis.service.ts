@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '@environments/environment';
-import { EstadoResultados, Ranking } from '../models/analisis.model';
+import { Dashboard, EstadoResultados, Ranking } from '../models/analisis.model';
 
 /** Estado de resultados y ranking (D14): solo lectura. Sin `ver_costos` la API omite lo que revela el costo. */
 @Injectable({ providedIn: 'root' })
@@ -27,5 +27,16 @@ export class AnalisisService {
     if (mes) params = params.set('mes', mes);
     if (limite !== undefined) params = params.set('limite', limite);
     return this.http.get<Ranking>(`${this.url}/ranking`, { params });
+  }
+
+  /**
+   * Los últimos `meses` (1 a 12, por defecto 7) que terminan en `hasta` (`AAAA-MM`, por defecto el actual), con su
+   * variación contra el mes anterior y la marca del cambio de régimen. 400 si `hasta` es futuro o anterior al inicio.
+   */
+  dashboard(hasta?: string, meses?: number): Observable<Dashboard> {
+    let params = new HttpParams();
+    if (hasta) params = params.set('hasta', hasta);
+    if (meses !== undefined) params = params.set('meses', meses);
+    return this.http.get<Dashboard>(`${this.url}/dashboard`, { params });
   }
 }
