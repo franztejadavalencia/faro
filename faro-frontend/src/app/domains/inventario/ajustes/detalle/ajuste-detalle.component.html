@@ -100,7 +100,7 @@
             Cantidad
           </th>
           <td mat-cell *matCellDef="let l" class="detalle-cifra cifra">
-            {{ cantidad(l.cantidad) }}
+            {{ cantidad(l.cantidad, l.unidad) }}
           </td>
         </ng-container>
 

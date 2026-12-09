@@ -1,0 +1,95 @@
+.compras {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.compras-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.compras-titulo {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.compras-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compras-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.compras-proveedor {
+  min-width: 200px;
+}
+
+.compras-nota {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.compras-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.compras-tabla {
+  overflow-x: auto;
+}
+
+.compras-col-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.compras-cifra {
+  text-align: right;
+}
+
+.compras-anulada {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.compras-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

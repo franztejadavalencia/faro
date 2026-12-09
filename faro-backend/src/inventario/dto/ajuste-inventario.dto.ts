@@ -18,6 +18,7 @@ import {
 import { PaginacionDto } from '@common/dto/paginacion.dto';
 import { aBooleano, MensajeNumero, recortar } from '@catalogo/dto/comunes.dto';
 import { FORMATO_CANTIDAD, FORMATO_COSTO } from '@catalogo/utils/numeros';
+import type { UnidadProducto } from '@catalogo/entities/producto.entity';
 import type { UsuarioAnulacion } from '@seguridad/utils/usuario-anulacion';
 import {
   SignoAjuste,
@@ -99,6 +100,8 @@ export class LineaAjusteDto {
   idProducto!: number;
   codigo!: string;
   nombre!: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad!: UnidadProducto;
   signo!: SignoAjuste;
   /** 3 decimales. */
   cantidad!: string;

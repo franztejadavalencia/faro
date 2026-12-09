@@ -1,0 +1,259 @@
+<section class="compra">
+  <a mat-button routerLink="/compras" class="compra-volver">
+    <mat-icon>arrow_back</mat-icon>
+    Volver a las compras
+  </a>
+
+  <header class="compra-cabecera">
+    <h1 class="compra-titulo">Nueva compra</h1>
+  </header>
+
+  @if (bloqueado()) {
+    <div class="compra-bloqueo" role="alert">
+      <mat-icon>wifi_off</mat-icon>
+      <div>
+        <p>
+          No sabemos si la compra se registró. Mientras tanto el formulario no
+          se puede cambiar: así se manda exactamente lo mismo.
+        </p>
+        <p>
+          Si ya se había guardado, al reenviar verá la compra registrada; si no,
+          se registrará ahora.
+        </p>
+        <div class="compra-bloqueo-acciones">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="enviando()"
+            (click)="reenviar()"
+          >
+            <mat-icon>refresh</mat-icon>
+            {{ enviando() ? 'Reenviando…' : 'Reenviar' }}
+          </button>
+          <a mat-stroked-button routerLink="/compras">Salir</a>
+        </div>
+      </div>
+    </div>
+  }
+
+  <form class="compra-datos" [formGroup]="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha</mat-label>
+      <input
+        matInput
+        [matDatepicker]="fecha"
+        formControlName="fecha"
+        required
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="fecha" />
+      <mat-datepicker #fecha />
+      @if (form.controls.fecha.hasError('required')) {
+        <mat-error>Indique la fecha de la compra.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (puedeVerProveedores()) {
+      <div class="compra-proveedor">
+        <app-combobox
+          formControlName="idProveedor"
+          label="Proveedor"
+          placeholder="Sin proveedor"
+          hint="Opcional. Escriba al menos 2 letras del nombre o el documento"
+          appearance="outline"
+          [options]="opcionesProveedor()"
+          [displayWith]="nombreProveedor"
+          [valueWith]="idProveedor"
+          [subtextWith]="documentoProveedor"
+          [busquedaExterna]="true"
+          (textoEscrito)="escribirProveedor($event)"
+          (opcionElegida)="elegirProveedor($event)"
+        />
+        @if (sinProveedores()) {
+          <p class="compra-ayuda">
+            Todavía no hay proveedores.
+            <a routerLink="/proveedores">Ir a proveedores</a>
+          </p>
+        }
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="compra-medio">
+      <mat-label>Medio de pago</mat-label>
+      <mat-select formControlName="medioPago">
+        @for (m of medios; track m.codigo) {
+          <mat-option [value]="m.codigo">{{ m.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="compra-factura">
+      <mat-slide-toggle
+        formControlName="conFactura"
+        (change)="alCambiarFactura($event.checked)"
+      >
+        Con factura
+      </mat-slide-toggle>
+      @if (form.controls.conFactura.value) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Número de factura</mat-label>
+          <input
+            matInput
+            formControlName="numeroFactura"
+            [maxlength]="facturaMaxima"
+            autocomplete="off"
+          />
+        </mat-form-field>
+      }
+    </div>
+
+    <mat-form-field appearance="outline" class="compra-observacion">
+      <mat-label>Observación (opcional)</mat-label>
+      <input
+        matInput
+        formControlName="observacion"
+        [maxlength]="observacionMaxima"
+        autocomplete="off"
+      />
+      <mat-hint align="end"
+        >{{ form.controls.observacion.value.length }} /
+        {{ observacionMaxima }}</mat-hint
+      >
+    </mat-form-field>
+  </form>
+
+  <h2 class="compra-subtitulo">Productos</h2>
+  <p class="compra-contador" role="status">
+    {{ cantidadLineas() }} de {{ maxLineas }} líneas
+    @if (llegoAlTope()) {
+      · llegó al máximo; registre esta compra y cargue el resto en otra.
+    }
+  </p>
+  <p class="compra-nota">
+    Escriba la cantidad y el importe que pagó por cada producto, con impuestos.
+    El sistema calcula el IVA y el costo.
+  </p>
+
+  <div class="compra-tabla">
+    <table class="compra-lineas" aria-label="Productos de la compra">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Cantidad</th>
+          <th scope="col">Importe pagado</th>
+          <th scope="col"><span class="visually-hidden">Quitar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lineas(); track l.clave; let i = $index) {
+          <tr [class.compra-linea-error]="!!l.error">
+            <td>
+              <app-buscador-producto
+                [control]="l.control"
+                [label]="'Producto ' + (i + 1)"
+                [producto]="l.producto"
+                [excluir]="usados()"
+                (productoElegido)="elegirProducto(l.clave, $event)"
+              />
+              @if (intentado() && errores().get(l.clave)?.producto; as m) {
+                <p class="compra-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+              @if (l.error) {
+                <p class="compra-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ l.error }}
+                </p>
+              }
+            </td>
+            <td>
+              <mat-form-field
+                appearance="outline"
+                subscriptSizing="dynamic"
+                class="compra-numero"
+              >
+                <mat-label>Cantidad</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [value]="l.cantidad"
+                  [disabled]="bloqueado()"
+                  (input)="escribirCantidad(l.clave, $any($event.target).value)"
+                />
+                @if (l.producto) {
+                  <span matTextSuffix>{{ unidad(l.producto) }}</span>
+                }
+              </mat-form-field>
+              @if (intentado() && errores().get(l.clave)?.cantidad; as m) {
+                <p class="compra-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+            </td>
+            <td>
+              <mat-form-field
+                appearance="outline"
+                subscriptSizing="dynamic"
+                class="compra-numero"
+              >
+                <mat-label>Importe pagado</mat-label>
+                <input
+                  matInput
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [value]="l.importe"
+                  [disabled]="bloqueado()"
+                  (input)="escribirImporte(l.clave, $any($event.target).value)"
+                />
+                <span matTextPrefix>Bs&nbsp;</span>
+              </mat-form-field>
+              @if (intentado() && errores().get(l.clave)?.importe; as m) {
+                <p class="compra-error" role="alert">
+                  <mat-icon>error</mat-icon>{{ m }}
+                </p>
+              }
+            </td>
+            <td class="compra-col-quitar">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Quitar la línea ' + (i + 1)"
+                matTooltip="Quitar la línea"
+                [disabled]="bloqueado()"
+                (click)="quitarLinea(l.clave)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="compra-total" role="status">
+    <span class="compra-total-etiqueta">Total pagado (suma de lo escrito)</span>
+    <span class="compra-total-valor cifra">{{ totalPagado() | moneda }}</span>
+  </p>
+
+  <div class="compra-pie">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="llegoAlTope() || bloqueado()"
+      (click)="agregarLinea()"
+    >
+      <mat-icon>add</mat-icon>
+      Agregar línea
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="enviando() || bloqueado()"
+      (click)="registrar()"
+    >
+      <mat-icon>check</mat-icon>
+      {{ enviando() ? 'Registrando…' : 'Registrar' }}
+    </button>
+  </div>
+</section>

@@ -15,6 +15,7 @@ import {
   provideRouter,
   Router,
 } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { es } from 'date-fns/locale';
 import { of, Subject, throwError } from 'rxjs';
 
@@ -27,7 +28,9 @@ import { NegocioService } from '../../../negocio/services/negocio.service';
 import { Ajuste } from '../../models/ajuste.model';
 import { AjusteInventarioService } from '../../services/ajuste-inventario.service';
 import { InventarioService } from '../../services/inventario.service';
-import { hoyEnNegocio, MAX_LINEAS_AJUSTE } from '../../utils/ajuste.util';
+import { hoyEnNegocio } from '@shared/utils/fecha-negocio.util';
+import { BuscadorProductoComponent } from '@shared/components/buscador-producto/buscador-producto.component';
+import { MAX_LINEAS_AJUSTE } from '../../utils/ajuste.util';
 import { AjusteFormComponent } from './ajuste-form.component';
 
 const LACTEOS = { idLinea: 1, nombre: 'Lácteos', activa: true };
@@ -65,7 +68,6 @@ const CREADO: Ajuste = {
 interface Linea {
   clave: number;
   producto: Producto | null;
-  encontrados: Producto[];
   cantidad: string;
   costo: string;
   stock: string | null;
@@ -75,13 +77,11 @@ interface Interno {
   form: AjusteFormComponent['form'];
   tipo(): string;
   lineas(): Linea[];
-  opciones(): Map<number, Producto[]>;
   fechaInicio(): string | null;
   cambiarTipo(t: string): void;
   agregarLinea(): void;
   quitarLinea(clave: number): void;
   elegirProducto(clave: number, p: Producto | null): void;
-  escribirProducto(clave: number, texto: string): void;
   escribirCantidad(clave: number, v: string): void;
   escribirCosto(clave: number, v: string): void;
   registrar(): Promise<void>;
@@ -239,30 +239,20 @@ describe('AjusteFormComponent', () => {
       ]);
     });
 
-    it('un producto va una sola vez: el buscador excluye los ya agregados', () => {
+    it('un producto va una sola vez: el buscador de cada línea excluye los ya agregados', () => {
       const f = crear();
       const c = interno(f);
       c.agregarLinea();
-      const [a, b] = c.lineas();
-      c.elegirProducto(a.clave, LECHE);
-      (
-        c as unknown as {
-          lineas: { update: (f: (l: Linea[]) => Linea[]) => void };
-        }
-      ).lineas.update((ls) =>
-        ls.map((l) =>
-          l.clave === b.clave ? { ...l, encontrados: [LECHE, PAN] } : l,
-        ),
-      );
-      const deB = c.opciones().get(b.clave)!;
-      expect(deB.map((p) => p.nombre)).toEqual(['Pan']);
-      // La línea que ya tiene Leche la conserva entre sus opciones.
-      expect(
-        c
-          .opciones()
-          .get(a.clave)!
-          .map((p) => p.nombre),
-      ).toContain('Leche');
+      c.elegirProducto(c.lineas()[0].clave, LECHE);
+      f.detectChanges();
+      const buscadores = f.debugElement
+        .queryAll(By.directive(BuscadorProductoComponent))
+        .map((d) => d.componentInstance as BuscadorProductoComponent);
+      expect(buscadores.length).toBe(2);
+      for (const b of buscadores) expect(b.excluir()).toEqual([7]);
+      // La línea que ya tiene Leche la conserva como su producto.
+      expect(buscadores[0].producto()).toBe(LECHE);
+      expect(buscadores[1].producto()).toBeNull();
     });
 
     it('un producto por «Unidad» exige cantidad entera y no se envía', async () => {
@@ -325,12 +315,14 @@ describe('AjusteFormComponent', () => {
 
     it('la búsqueda de producto espera 300 ms, pide 20 activos y no busca con menos de 2 letras', fakeAsync(() => {
       const f = crear();
-      const clave = interno(f).lineas()[0].clave;
-      interno(f).escribirProducto(clave, 'l');
+      const buscador = f.debugElement.query(
+        By.directive(BuscadorProductoComponent),
+      ).componentInstance as BuscadorProductoComponent;
+      buscador.escribir('l');
       tick(300);
       expect(listar).not.toHaveBeenCalled();
-      interno(f).escribirProducto(clave, 'le');
-      interno(f).escribirProducto(clave, 'lec');
+      buscador.escribir('le');
+      buscador.escribir('lec');
       tick(299);
       expect(listar).not.toHaveBeenCalled();
       tick(1);
@@ -339,7 +331,6 @@ describe('AjusteFormComponent', () => {
         q: 'lec',
         tamano: 20,
       });
-      expect(interno(f).lineas()[0].encontrados.length).toBe(2);
     }));
   });
 

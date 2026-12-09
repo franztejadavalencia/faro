@@ -34,6 +34,7 @@ const AJUSTE: Ajuste = {
       idProducto: 7,
       codigo: 'L1',
       nombre: 'Leche',
+      unidad: 'LITRO',
       signo: -1,
       cantidad: '2.000',
       costoUnitario: '5.0000',
@@ -44,6 +45,7 @@ const AJUSTE: Ajuste = {
       idProducto: 8,
       codigo: 'P1',
       nombre: 'Pan',
+      unidad: 'UNIDAD',
       signo: 1,
       cantidad: '5.000',
       costoUnitario: '1.0000',
@@ -146,7 +148,12 @@ describe('AjusteDetalleComponent', () => {
     expect(texto).toContain('Vigente');
     expect(texto).toContain('Salida');
     expect(texto).toContain('Entrada');
+    // Por litro, 3 decimales; por unidad, entero.
     expect(texto).toContain('2,000');
+    const cantidades = Array.from(el(f).querySelectorAll('tr.mat-mdc-row')).map(
+      (fila) => fila.querySelectorAll('td')[3].textContent?.trim(),
+    );
+    expect(cantidades).toEqual(['2,000', '5']);
     expect(texto).toContain('Bs 5,0000');
     expect(texto).toContain('Bs 10,00');
     expect(texto).toContain('Bs 15,00');

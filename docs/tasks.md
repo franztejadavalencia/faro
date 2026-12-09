@@ -388,10 +388,14 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
 - [x] V3a · Inventario: stock valorado con aviso de mínimo y kardex (solo lectura) · contra D8
 - [x] V3b · Inventario: carga de inventario inicial (en tandas) y ajustes con anulación · contra D7
 - [ ] (sin fecha) Backend · **ajustes de inventario: `claveEnvio`** (idempotencia, V3 A1; hoy el formulario solo deshabilita el botón y avisa si no hay respuesta)
-- [ ] V4 · Compras: registro y anulación · contra D9; manda siempre una `claveEnvio` (un UUID
+- [x] V4 · Compras: registro y anulación · contra D9; manda siempre una `claveEnvio` (un UUID
         por formulario) y trata el 200 como guardada (decisión 212)
 - [ ] V5 · POS: buscar producto, carrito, cobro, comprobante imprimible (diseño del mockup de
-        A6) · venta real contra D10 en menos de 4 interacciones por ítem
+        A6) · venta real contra D10 en menos de 4 interacciones por ítem. De la revisión de V4: la
+        `claveEnvio` sale de una utilidad común `nuevaClaveEnvio()` en `shared/utils/` (UUID v4 con
+        `crypto.getRandomValues`), usada por el POS y por compras en lugar de `crypto.randomUUID()`, que solo
+        existe en contextos seguros (HTTPS o localhost) y rompería el formulario si la demo se abre desde
+        el teléfono por la IP de la red local; con su spec (formato v4 y que dos llamadas difieren)
 - [ ] V6 · Ventas manuales resumidas y listado de ventas; anulación · contra D10; la resumida
         manda siempre una `claveEnvio` (un UUID por formulario) y trata el 200 como guardada
         (decisión 208)

@@ -325,6 +325,7 @@ export class AjusteInventarioService {
         idProducto: l.idProducto,
         codigo: l.producto!.codigo,
         nombre: l.producto!.nombre,
+        unidad: l.producto!.unidad,
         signo: l.signo,
         cantidad: aCantidad(l.cantidad),
         costoUnitario: aCosto(l.costoUnitario),

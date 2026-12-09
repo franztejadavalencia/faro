@@ -347,6 +347,7 @@ export class CompraService {
         idProducto: l.idProducto,
         codigo: l.producto!.codigo,
         nombre: l.producto!.nombre,
+        unidad: l.producto!.unidad,
         cantidad: aCantidad(l.cantidad),
         precioUnitario: aCosto(l.precioUnitario),
         bruto: aMonto(l.bruto),

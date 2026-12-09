@@ -124,17 +124,12 @@
         @for (l of lineas(); track l.clave; let i = $index) {
           <tr [class.ajuste-linea-error]="!!l.error">
             <td>
-              <app-combobox
-                [formControl]="l.control"
+              <app-buscador-producto
+                [control]="l.control"
                 [label]="'Producto ' + (i + 1)"
-                hint="Escriba al menos 2 letras del código o del nombre"
-                appearance="outline"
-                [options]="opciones().get(l.clave) ?? []"
-                [displayWith]="nombreProducto"
-                [valueWith]="idProducto"
-                [busquedaExterna]="true"
-                (textoEscrito)="escribirProducto(l.clave, $event)"
-                (opcionElegida)="elegirProducto(l.clave, $event)"
+                [producto]="l.producto"
+                [excluir]="usados()"
+                (productoElegido)="elegirProducto(l.clave, $event)"
               />
               @if (intentado() && errores().get(l.clave)?.producto; as m) {
                 <p class="ajuste-error" role="alert">

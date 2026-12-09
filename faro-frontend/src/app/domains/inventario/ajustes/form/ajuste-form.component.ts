@@ -1,12 +1,4 @@
-import {
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -22,17 +14,17 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { format, isValid, parseISO } from 'date-fns';
-import { debounceTime, firstValueFrom, Subject } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { ConDatosSinEnviar } from '@core/guards/cambios-sin-enviar.guard';
 import { leerErrorApi } from '@core/utils/aviso.util';
 import { SessionService } from '@services/auth/session.service';
 import { AvisoService } from '@services/sistema/aviso.service';
-import { ComboboxComponent } from '@shared/components/combobox/combobox.component';
+import { BuscadorProductoComponent } from '@shared/components/buscador-producto/buscador-producto.component';
 import { MODULOS } from '@shared/constants/modulos';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
+import { hoyEnNegocio } from '@shared/utils/fecha-negocio.util';
 import { Producto } from '../../../catalogo/models/producto.model';
-import { ProductoService } from '../../../catalogo/services/producto.service';
 import {
   cantidadLegible,
   esCantidadValida,
@@ -46,7 +38,6 @@ import { AjusteInventarioService } from '../../services/ajuste-inventario.servic
 import { InventarioService } from '../../services/inventario.service';
 import {
   esCostoValido,
-  hoyEnNegocio,
   MAX_LINEAS_AJUSTE,
   mensajeDeProducto,
   MOTIVO_INICIAL,
@@ -55,10 +46,6 @@ import {
   usoDelCosto,
 } from '../../utils/ajuste.util';
 
-export const ESPERA_BUSQUEDA_MS = 300;
-/** Resultados por búsqueda de producto en una línea. */
-const RESULTADOS_BUSQUEDA = 20;
-const MINIMO_LETRAS = 2;
 /** Tope de `GET /inventario/stock` por página: alcanza para ubicar un código. */
 const TOPE_STOCK = 100;
 
@@ -67,8 +54,6 @@ interface LineaForm {
   clave: number;
   control: FormControl<number | null>;
   producto: Producto | null;
-  /** Resultado de la última búsqueda en el servidor. */
-  encontrados: Producto[];
   cantidad: string;
   costo: string;
   /** Stock actual de referencia (solo en el conteo y con `inventario.ver`). */
@@ -104,7 +89,7 @@ const esCero = (texto: string): boolean =>
 @Component({
   selector: 'app-ajuste-form',
   imports: [
-    ComboboxComponent,
+    BuscadorProductoComponent,
     FormatoFechaPipe,
     MatButtonModule,
     MatDatepickerModule,
@@ -121,15 +106,12 @@ const esCero = (texto: string): boolean =>
 })
 export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
   private readonly aviso = inject(AvisoService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly inventario = inject(InventarioService);
   private readonly negocio = inject(NegocioService);
-  private readonly productos = inject(ProductoService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly servicio = inject(AjusteInventarioService);
   private readonly session = inject(SessionService);
-  private readonly busqueda = new Subject<{ clave: number; texto: string }>();
   private siguienteClave = 1;
   private motivoPorDefecto = '';
 
@@ -166,19 +148,10 @@ export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
     () => this.cantidadLineas() >= MAX_LINEAS_AJUSTE,
   );
 
-  /** Las opciones de cada línea: lo encontrado sin los productos que ya están en otra línea. */
-  protected readonly opciones = computed(() => {
-    const lineas = this.lineas();
-    const usados = new Set(
-      lineas.flatMap((l) => (l.producto ? [l.producto.idProducto] : [])),
-    );
-    const porLinea = new Map<number, Producto[]>();
-    for (const l of lineas) {
-      const libres = l.encontrados.filter((p) => !usados.has(p.idProducto));
-      porLinea.set(l.clave, l.producto ? [l.producto, ...libres] : libres);
-    }
-    return porLinea;
-  });
+  /** Ids de los productos ya elegidos: el buscador de cada línea los excluye. */
+  protected readonly usados = computed(() =>
+    this.lineas().flatMap((l) => (l.producto ? [l.producto.idProducto] : [])),
+  );
 
   protected readonly errores = computed(() => {
     const porLinea = new Map<number, ErroresLinea>();
@@ -199,9 +172,6 @@ export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
     );
   }
 
-  protected readonly nombreProducto = (p: Producto): string =>
-    `${p.codigo} · ${p.nombre}`;
-  protected readonly idProducto = (p: Producto): unknown => p.idProducto;
   protected readonly unidad = (p: Producto | null): string =>
     p ? nombreDeUnidad(p.unidad) : '';
   protected readonly cantidadDe = cantidadLegible;
@@ -220,13 +190,6 @@ export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
     }
     this.motivoPorDefecto = this.form.controls.motivo.value;
     this.agregarLinea();
-
-    this.busqueda
-      .pipe(
-        debounceTime(ESPERA_BUSQUEDA_MS),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(({ clave, texto }) => void this.buscarProductos(clave, texto));
   }
 
   haySinEnviar(): boolean {
@@ -253,7 +216,6 @@ export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
         clave: this.siguienteClave++,
         control: new FormControl<number | null>(null),
         producto: null,
-        encontrados: [],
         cantidad: '',
         costo: '',
         stock: null,
@@ -265,10 +227,6 @@ export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
   protected quitarLinea(clave: number): void {
     this.lineas.update((ls) => ls.filter((l) => l.clave !== clave));
     if (this.lineas().length === 0) this.agregarLinea();
-  }
-
-  protected escribirProducto(clave: number, texto: string): void {
-    this.busqueda.next({ clave, texto });
   }
 
   protected elegirProducto(clave: number, producto: Producto | null): void {
@@ -395,22 +353,6 @@ export class AjusteFormComponent implements OnInit, ConDatosSinEnviar {
     this.lineas.update((ls) =>
       ls.map((l) => (l.clave === clave ? { ...l, ...cambios } : l)),
     );
-  }
-
-  private async buscarProductos(clave: number, texto: string): Promise<void> {
-    const q = texto.trim();
-    if (q.length < MINIMO_LETRAS) {
-      this.cambiar(clave, { encontrados: [] });
-      return;
-    }
-    try {
-      const pagina = await firstValueFrom(
-        this.productos.listar({ q, tamano: RESULTADOS_BUSQUEDA }),
-      );
-      this.cambiar(clave, { encontrados: pagina.items });
-    } catch (error) {
-      this.aviso.errorApi(error, 'No se pudieron buscar los productos');
-    }
   }
 
   /** Solo con `inventario.ver`: sin él no se pide nada que dé 403 (A2). */

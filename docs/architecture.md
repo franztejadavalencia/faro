@@ -744,7 +744,7 @@ solo si el régimen factura (lo valida el servicio).
     El proveedor, si viene, activo y del negocio (404).
   - Sin `compras.ver_costos` se omiten **todos los montos** (`precioUnitario`, `bruto`, `descuento`,
     `iva`, `neto`, `costoUnitario` y los totales, decisión 205): quedan el proveedor, la fecha, la
-    factura, el medio de pago, los productos y las cantidades.
+    factura, el medio de pago, los productos y las cantidades. Cada línea trae su `unidad` (V4, decisión 278).
   - **`claveEnvio`** opcional (D11, decisión 212): `clave_envio uuid` con `uq_compra_clave_envio
     (id_negocio, clave_envio) WHERE clave_envio IS NOT NULL` (migración `ClaveEnvioDocumentos`). El
     reenvío del mismo usuario responde 200 con la compra guardada; la clave de otro usuario, 400.
@@ -1497,6 +1497,11 @@ Solo lectura (sin migración): `analisis/` (`AnalisisModule`; importa `CierreMod
     en el conteo la cantidad es la contada y se muestra el stock actual solo con `inventario.ver`. El inicial muestra la fecha de inicio del negocio (solo con `negocio.ver`) y no tiene fecha editable. Los ajustes no tienen
     `claveEnvio`: «Registrar» se deshabilita mientras envía y, sin respuesta, el formulario se conserva y se avisa que no se sabe si se registró. El 400 del backend va en el aviso y marca las líneas cuyo producto nombra. El
     detalle muestra las líneas con su signo, costos solo si llegan, y «Anular» con motivo (500) y confirmación.
+  - **Compras** (V4, decisiones 276 a 278; `/compras`, `/compras/nueva` y `/compras/:id`, módulo `compras`): `domains/compras/` con `CompraService`. La lista es paginada y, sin filtros, el backend muestra
+    el mes en curso sin anuladas; filtra por rango, proveedor (solo con `proveedores.ver`) y anuladas, y el total pagado solo se pinta si llega (`compras.ver_costos`, decisión 205). El formulario lleva fecha,
+    proveedor opcional, con o sin factura y su número, medio de pago, observación y líneas de **cantidad e importe pagado** con el `BuscadorProductoComponent` compartido (tope de 200 líneas), con un total pagado
+    informativo en centavos enteros. Cada formulario trae su `claveEnvio` (UUID), la misma en todo reintento; un 200 es una compra ya guardada y, tras un envío sin respuesta, el formulario queda de solo lectura
+    con «Reenviar». El 400 va en el aviso y marca las líneas cuyo producto nombra. El detalle muestra el desglose (precio unitario, importe, IVA, neto y costo) y los totales solo si llegan, y «Anular» con motivo (500).
   - Guards: `authGuard`, `redirectGuard`, `permisoGuard` (lee `data.modulo`; sin él, deniega) y
     `debeCambiarClaveGuard` (`canActivate` y `canActivateChild`), que con `debeCambiarClave`
     solo deja entrar a `/cambiar-contrasena` (decisión 124). Las rutas `/login`,

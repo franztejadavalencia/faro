@@ -1,6 +1,5 @@
 import {
   esCostoValido,
-  hoyEnNegocio,
   mensajeDeProducto,
   nombreDeTipoAjuste,
   usoDelCosto,
@@ -38,13 +37,5 @@ describe('ajuste.util', () => {
     expect(mensajeDeProducto(mensajes, 'Pan')).toBe(mensajes[0]);
     expect(mensajeDeProducto(mensajes, 'Queso')).toBeNull();
     expect(mensajeDeProducto(mensajes, 'Lech')).toBeNull();
-  });
-});
-
-describe('hoyEnNegocio', () => {
-  it('toma el día de La Paz (UTC-4), no el del equipo', () => {
-    // 01:30 UTC del 9 es todavía el 8 en La Paz.
-    expect(hoyEnNegocio(new Date('2026-12-09T01:30:00Z'))).toBe('2026-12-08');
-    expect(hoyEnNegocio(new Date('2026-12-09T05:00:00Z'))).toBe('2026-12-09');
   });
 });

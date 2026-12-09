@@ -165,7 +165,7 @@ describe('KardexComponent', () => {
     expect(texto).not.toContain('15,000');
   });
 
-  it('marca la anulación con ícono y texto; solo el ajuste enlaza', async () => {
+  it('marca la anulación con ícono y texto; enlazan la compra y el ajuste, no la venta', async () => {
     const f = crear();
     await asentar(f);
     expect(el(f).querySelectorAll('.kardex-anulacion').length).toBe(1);
@@ -176,7 +176,11 @@ describe('KardexComponent', () => {
     const enlaces = Array.from(el(f).querySelectorAll('td a')).map((a) =>
       a.getAttribute('href'),
     );
-    expect(enlaces).toEqual(['/ajustes-inventario/9', '/ajustes-inventario/9']);
+    expect(enlaces).toEqual([
+      '/compras/4',
+      '/ajustes-inventario/9',
+      '/ajustes-inventario/9',
+    ]);
     expect(el(f).textContent).toContain('Compra 12');
   });
 

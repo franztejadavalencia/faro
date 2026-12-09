@@ -1,0 +1,170 @@
+.compra {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.compra-volver {
+  margin-bottom: 8px;
+}
+
+.compra-titulo {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+.compra-subtitulo {
+  margin: 8px 0 4px;
+  font-size: 1.125rem;
+}
+
+.compra-bloqueo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.compra-bloqueo-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.compra-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.compra-proveedor {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+.compra-medio {
+  min-width: 180px;
+}
+
+.compra-factura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+}
+
+.compra-observacion {
+  flex: 1 1 320px;
+}
+
+.compra-ayuda {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.compra-contador,
+.compra-nota {
+  margin: 0 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.compra-tabla {
+  overflow-x: auto;
+}
+
+.compra-lineas {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 8px;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  td {
+    padding: 4px 8px;
+    vertical-align: top;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.compra-linea-error {
+  background: color-mix(in srgb, var(--faro-perdida) 6%, transparent);
+}
+
+.compra-numero {
+  width: 200px;
+}
+
+.compra-col-quitar {
+  width: 56px;
+  text-align: right;
+}
+
+.compra-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--faro-perdida);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.compra-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.compra-total-etiqueta {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.compra-total-valor {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.compra-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

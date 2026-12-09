@@ -16,10 +16,10 @@ import {
 import { MODULOS } from '@shared/constants/modulos';
 import { FormatoFechaPipe } from '@shared/pipes/formato-fecha.pipe';
 import { MonedaPipe } from '@shared/pipes/moneda.pipe';
+import { cantidadLegible } from '../../../catalogo/utils/producto.util';
 import { Ajuste } from '../../models/ajuste.model';
 import { AjusteInventarioService } from '../../services/ajuste-inventario.service';
 import { nombreDeTipoAjuste, MOTIVO_MAXIMO } from '../../utils/ajuste.util';
-import { cantidadSinUnidad } from '../../utils/inventario.util';
 
 /**
  * Detalle de un ajuste (V3b, `/ajustes-inventario/:id`): cabecera, líneas con su signo (entrada o salida) y,
@@ -73,7 +73,7 @@ export class AjusteDetalleComponent implements OnInit {
   ]);
 
   protected readonly tipo = nombreDeTipoAjuste;
-  protected readonly cantidad = cantidadSinUnidad;
+  protected readonly cantidad = cantidadLegible;
 
   private id = 0;
 

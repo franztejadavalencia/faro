@@ -1,8 +1,4 @@
-import {
-  cantidadSinUnidad,
-  etiquetaDeDocumento,
-  rutaDeDocumento,
-} from './inventario.util';
+import { etiquetaDeDocumento, rutaDeDocumento } from './inventario.util';
 
 describe('inventario.util', () => {
   it('nombra el documento con su número', () => {
@@ -17,19 +13,14 @@ describe('inventario.util', () => {
     ).toBe('Ajuste 3');
   });
 
-  it('solo el ajuste tiene ruta', () => {
+  it('el ajuste y la compra tienen ruta; la venta, todavía no', () => {
     expect(
       rutaDeDocumento({ tipo: 'AJUSTE_INVENTARIO', id: 9, numero: 3 }),
     ).toEqual(['/ajustes-inventario', '9']);
-    expect(rutaDeDocumento({ tipo: 'COMPRA', id: 9, numero: 3 })).toBeNull();
+    expect(rutaDeDocumento({ tipo: 'COMPRA', id: 9, numero: 3 })).toEqual([
+      '/compras',
+      '9',
+    ]);
     expect(rutaDeDocumento({ tipo: 'VENTA', id: 9, numero: 3 })).toBeNull();
-  });
-
-  it('muestra la cantidad con coma y sin tocar la escala', () => {
-    expect(cantidadSinUnidad('12.500')).toBe('12,500');
-    expect(cantidadSinUnidad('-2.000')).toBe('-2,000');
-    expect(cantidadSinUnidad('7')).toBe('7');
-    expect(cantidadSinUnidad(undefined)).toBe('—');
-    expect(cantidadSinUnidad('abc')).toBe('—');
   });
 });

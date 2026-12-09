@@ -1,0 +1,164 @@
+<section class="compras">
+  <header class="compras-cabecera">
+    <h1 class="compras-titulo">Compras</h1>
+    @if (puedeCrear()) {
+      <a mat-flat-button routerLink="/compras/nueva">
+        <mat-icon>add</mat-icon>
+        Nueva compra
+      </a>
+    }
+  </header>
+
+  <form class="compras-filtros" [formGroup]="form" (ngSubmit)="buscar()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Desde</mat-label>
+      <input matInput [matDatepicker]="desde" formControlName="desde" />
+      <mat-datepicker-toggle matIconSuffix [for]="desde" />
+      <mat-datepicker #desde />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Hasta</mat-label>
+      <input matInput [matDatepicker]="hasta" formControlName="hasta" />
+      <mat-datepicker-toggle matIconSuffix [for]="hasta" />
+      <mat-datepicker #hasta />
+    </mat-form-field>
+    @if (proveedores().length > 0) {
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="compras-proveedor"
+      >
+        <mat-label>Proveedor</mat-label>
+        <mat-select formControlName="idProveedor">
+          <mat-option [value]="null">Todos</mat-option>
+          @for (p of proveedores(); track p.idProveedor) {
+            <mat-option [value]="p.idProveedor">{{ p.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    <mat-slide-toggle formControlName="incluirAnulados">
+      Ver también las anuladas
+    </mat-slide-toggle>
+    <button mat-flat-button type="submit">
+      <mat-icon>search</mat-icon>
+      Consultar
+    </button>
+    @if (filtrado()) {
+      <button mat-button type="button" (click)="limpiar()">
+        Volver al mes en curso
+      </button>
+    }
+  </form>
+  @if (fechasInvalidas()) {
+    <p class="compras-error" role="alert">
+      <mat-icon>error</mat-icon>
+      <span>«Desde» no puede ser posterior a «hasta».</span>
+    </p>
+  }
+  @if (!filtrado()) {
+    <p class="compras-nota">
+      Se muestran las compras del mes en curso, sin las anuladas.
+    </p>
+  }
+
+  <div class="compras-tabla">
+    <table mat-table [dataSource]="compras()" aria-label="Compras">
+      <ng-container matColumnDef="numero">
+        <th mat-header-cell *matHeaderCellDef>N.º</th>
+        <td mat-cell *matCellDef="let c" class="cifra">{{ c.numero }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let c">{{ c.fecha | formatoFecha }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="proveedor">
+        <th mat-header-cell *matHeaderCellDef>Proveedor</th>
+        <td mat-cell *matCellDef="let c">
+          {{ c.proveedor?.nombre ?? 'Sin proveedor' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="factura">
+        <th mat-header-cell *matHeaderCellDef>Factura</th>
+        <td mat-cell *matCellDef="let c">{{ factura(c) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="medio">
+        <th mat-header-cell *matHeaderCellDef>Pago</th>
+        <td mat-cell *matCellDef="let c">{{ medio(c.medioPago) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="lineas">
+        <th mat-header-cell *matHeaderCellDef class="compras-cifra">Líneas</th>
+        <td mat-cell *matCellDef="let c" class="compras-cifra cifra">
+          {{ c.cantidadLineas }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef class="compras-cifra">
+          Total pagado
+        </th>
+        <td mat-cell *matCellDef="let c" class="compras-cifra cifra">
+          {{ c.totalBruto | moneda }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.anulado) {
+            <span class="compras-anulada"
+              ><mat-icon>block</mat-icon>Anulada</span
+            >
+          } @else {
+            Vigente
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef class="compras-col-acciones">
+          <span class="visually-hidden">Acciones</span>
+        </th>
+        <td mat-cell *matCellDef="let c" class="compras-col-acciones">
+          <a
+            mat-stroked-button
+            [routerLink]="['/compras', c.idCompra]"
+            [attr.aria-label]="'Ver la compra ' + c.numero"
+          >
+            <mat-icon>visibility</mat-icon>
+            Ver
+          </a>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="compras-vacio" [attr.colspan]="columnas().length">
+          {{
+            cargando()
+              ? 'Cargando…'
+              : filtrado()
+                ? 'Ninguna compra coincide con la búsqueda.'
+                : 'No hay compras este mes.'
+          }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamano"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    aria-label="Páginas de compras"
+    (page)="cambiarPagina($event)"
+  />
+</section>

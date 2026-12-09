@@ -162,6 +162,35 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'compras',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.COMPRAS },
+        loadComponent: () =>
+          import('./domains/compras/lista/compras.component').then(
+            (m) => m.ComprasComponent,
+          ),
+      },
+      {
+        // Antes de ':id' para que «nueva» no se lea como un id.
+        path: 'compras/nueva',
+        canActivate: [permisoGuard],
+        canDeactivate: [cambiosSinEnviarGuard],
+        data: { modulo: MODULOS.COMPRAS },
+        loadComponent: () =>
+          import('./domains/compras/form/compra-form.component').then(
+            (m) => m.CompraFormComponent,
+          ),
+      },
+      {
+        path: 'compras/:id',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.COMPRAS },
+        loadComponent: () =>
+          import('./domains/compras/detalle/compra-detalle.component').then(
+            (m) => m.CompraDetalleComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

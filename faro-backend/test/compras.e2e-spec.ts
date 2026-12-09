@@ -267,6 +267,7 @@ describe('Compras (e2e)', () => {
       }).expect(201);
       expect(res.body).toMatchObject({ totalBruto: '100.00' });
       expect(res.body.lineas[0]).toMatchObject({
+        unidad: expect.stringMatching(/^(UNIDAD|KILOGRAMO|LITRO|METRO)$/),
         precioUnitario: '0.3333',
         bruto: '100.00',
       });

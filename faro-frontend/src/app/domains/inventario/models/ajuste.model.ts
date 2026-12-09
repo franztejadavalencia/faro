@@ -1,3 +1,5 @@
+import { UnidadProducto } from '../../catalogo/models/producto.model';
+
 /** Espejo de `inventario/dto/ajuste-inventario.dto.ts` (D8). Cantidades y costos son texto con su escala. */
 
 export type TipoAjuste =
@@ -11,6 +13,8 @@ export interface LineaAjuste {
   idProducto: number;
   codigo: string;
   nombre: string;
+  /** Para mostrar la cantidad por su unidad: entera en `UNIDAD`, 3 decimales en el resto. */
+  unidad: UnidadProducto;
   signo: SignoAjuste;
   /** 3 decimales. */
   cantidad: string;

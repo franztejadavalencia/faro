@@ -273,6 +273,7 @@ describe('Ajustes de inventario (e2e)', () => {
         { idProducto: x, cantidad: '2' },
       ]).expect(201);
       expect(res.body.lineas[0]).toMatchObject({
+        unidad: expect.stringMatching(/^(UNIDAD|KILOGRAMO|LITRO|METRO)$/),
         signo: -1,
         cantidad: '2.000',
         costoUnitario: '6.0000',

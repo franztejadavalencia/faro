@@ -11,18 +11,14 @@ export function etiquetaDeDocumento(documento: DocumentoKardex): string {
   return `${NOMBRES_DOCUMENTO[documento.tipo]} ${documento.numero}`;
 }
 
-/** Ruta del documento, solo si su pantalla existe (hoy, el ajuste; compras y ventas llegan en V4 y V5). */
+/** Ruta del documento, solo si su pantalla existe (el ajuste y la compra; las ventas llegan en V5 y V6). */
 export function rutaDeDocumento(documento: DocumentoKardex): string[] | null {
-  return documento.tipo === 'AJUSTE_INVENTARIO'
-    ? ['/ajustes-inventario', String(documento.id)]
-    : null;
-}
-
-/**
- * Una cantidad con coma decimal y los decimales que trae la API, sin recortar. Para las líneas de un ajuste, que no
- * traen la unidad del producto.
- */
-export function cantidadSinUnidad(valor: string | null | undefined): string {
-  if (!valor || !/^-?\d+(\.\d+)?$/.test(valor)) return '—';
-  return valor.replace('.', ',');
+  switch (documento.tipo) {
+    case 'AJUSTE_INVENTARIO':
+      return ['/ajustes-inventario', String(documento.id)];
+    case 'COMPRA':
+      return ['/compras', String(documento.id)];
+    default:
+      return null;
+  }
 }
