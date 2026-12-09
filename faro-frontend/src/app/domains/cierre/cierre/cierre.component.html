@@ -54,6 +54,14 @@
           </dd>
         </div>
       </dl>
+      @if (puedeVerEstado()) {
+        <a
+          mat-stroked-button
+          routerLink="/analisis/estado-resultados"
+          [queryParams]="{ mes: r.mes }"
+          >Ver estado de resultados</a
+        >
+      }
     </div>
   }
 
@@ -151,6 +159,17 @@
               <mat-icon>lock</mat-icon>
               Cerrar
             </button>
+          }
+          @if (m.estado === 'CERRADO' && puedeVerEstado()) {
+            <a
+              mat-button
+              routerLink="/analisis/estado-resultados"
+              [queryParams]="{ mes: m.mes }"
+              [attr.aria-label]="
+                'Ver estado de resultados de ' + etiqueta(m.mes)
+              "
+              >Ver estado de resultados</a
+            >
           }
           @if (m.reabrible && puedeReabrir()) {
             <button

@@ -88,6 +88,7 @@ export class CierreComponent implements OnInit {
   protected readonly cargando = signal(false);
   protected readonly enviando = signal(false);
   protected readonly resumen = signal<{
+    mes: string;
     etiqueta: string;
     datos: ResumenDelCierre;
   } | null>(null);
@@ -111,6 +112,9 @@ export class CierreComponent implements OnInit {
   );
   protected readonly puedeVerCuadre = computed(() =>
     this.session.puedeVer(MODULOS.CUADRE),
+  );
+  protected readonly puedeVerEstado = computed(() =>
+    this.session.puedeVer(MODULOS.ESTADO_RESULTADOS),
   );
   protected readonly puedeVerNegocio = computed(() =>
     this.session.puedeVer(MODULOS.NEGOCIO),
@@ -189,7 +193,7 @@ export class CierreComponent implements OnInit {
     try {
       const cierre = await firstValueFrom(this.servicio.cerrar(m.mes));
       if (cierre.resumen) {
-        this.resumen.set({ etiqueta, datos: cierre.resumen });
+        this.resumen.set({ mes: m.mes, etiqueta, datos: cierre.resumen });
       }
       this.aviso.exito(`${etiqueta} quedó cerrado.`);
     } catch (error) {

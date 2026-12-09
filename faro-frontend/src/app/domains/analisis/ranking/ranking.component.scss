@@ -1,0 +1,155 @@
+.ranking {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.ranking-titulo {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.ranking-subtitulo {
+  margin: 16px 0 8px;
+  font-size: 1.25rem;
+}
+
+.ranking-ayuda {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ranking-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ranking-limite {
+  min-width: 180px;
+}
+
+.ranking-marca,
+.ranking-avisos,
+.ranking-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.ranking-marca {
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+}
+
+.ranking-marca.ranking-preliminar {
+  background: color-mix(in srgb, var(--faro-turquesa) 12%, transparent);
+  border-left-color: var(--faro-turquesa);
+}
+
+.ranking-avisos {
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+}
+
+.ranking-nota {
+  background: color-mix(in srgb, var(--faro-azul) 4%, transparent);
+  border-left: 4px solid var(--mat-sys-outline-variant);
+}
+
+.ranking-bloque {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.ranking-columna {
+  min-width: 0;
+}
+
+.ranking-gana,
+.ranking-pierde {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+}
+
+.ranking-gana {
+  color: var(--faro-primario);
+}
+
+.ranking-pierde {
+  color: var(--faro-perdida);
+}
+
+.ranking-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-fila {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.ranking-posicion {
+  font-weight: 600;
+  text-align: center;
+}
+
+.ranking-nombre {
+  display: block;
+  font-weight: 500;
+}
+
+.ranking-sub {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.ranking-cifras {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    font-size: 0.8125rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.ranking-vacio {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--mat-sys-on-surface-variant);
+}

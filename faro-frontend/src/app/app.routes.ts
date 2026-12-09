@@ -323,6 +323,24 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'analisis/estado-resultados',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.ESTADO_RESULTADOS },
+        loadComponent: () =>
+          import('./domains/analisis/estado-resultados/estado-resultados.component').then(
+            (m) => m.EstadoResultadosComponent,
+          ),
+      },
+      {
+        path: 'analisis/ranking',
+        canActivate: [permisoGuard],
+        data: { modulo: MODULOS.RANKING },
+        loadComponent: () =>
+          import('./domains/analisis/ranking/ranking.component').then(
+            (m) => m.RankingComponent,
+          ),
+      },
+      {
         path: 'configuracion/negocio',
         canActivate: [permisoGuard],
         canDeactivate: [cambiosSinEnviarGuard],

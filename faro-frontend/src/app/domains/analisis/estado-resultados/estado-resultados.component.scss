@@ -1,0 +1,146 @@
+.estado {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.estado-titulo {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.estado-ayuda,
+.estado-detalle {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.estado-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.estado-marca,
+.estado-avisos,
+.estado-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+
+  mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.estado-marca {
+  background: color-mix(in srgb, var(--faro-azul) 8%, transparent);
+  border-left: 4px solid var(--faro-azul);
+}
+
+.estado-marca.estado-preliminar {
+  background: color-mix(in srgb, var(--faro-turquesa) 12%, transparent);
+  border-left-color: var(--faro-turquesa);
+}
+
+.estado-avisos {
+  background: color-mix(in srgb, var(--faro-perdida) 8%, transparent);
+  border-left: 4px solid var(--faro-perdida);
+}
+
+.estado-nota {
+  background: color-mix(in srgb, var(--faro-azul) 4%, transparent);
+  border-left: 4px solid var(--mat-sys-outline-variant);
+}
+
+.estado-totales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 24px;
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    font-size: 0.875rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+}
+
+.estado-resultado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.estado-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.estado-buscar {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.estado-filtro {
+  min-width: 200px;
+}
+
+.estado-pestanas {
+  margin-top: 8px;
+}
+
+.estado-tabla {
+  overflow-x: auto;
+}
+
+.estado-cifra {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.estado-nombre {
+  display: block;
+  font-weight: 500;
+}
+
+.estado-sub {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.estado-vacio {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

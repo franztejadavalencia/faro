@@ -1,0 +1,200 @@
+<section class="ranking">
+  <header class="ranking-cabecera">
+    <h1 class="ranking-titulo">Ranking</h1>
+  </header>
+  <p class="ranking-ayuda">
+    Los productos y las líneas que más ganan y que más pierden del mes, después
+    de repartir los gastos del negocio.
+  </p>
+
+  <div class="ranking-filtros">
+    <app-selector-mes
+      label="Mes"
+      [minimo]="inicio()"
+      [valor]="mes()"
+      (valorChange)="cambiarMes($event)"
+    />
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="ranking-limite"
+    >
+      <mat-label>Cuántos mostrar</mat-label>
+      <mat-select
+        [value]="limite()"
+        (selectionChange)="cambiarLimite($event.value)"
+      >
+        @for (l of limites; track l) {
+          <mat-option [value]="l">{{ l }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (puedeVerEstado()) {
+      <a
+        mat-stroked-button
+        routerLink="/analisis/estado-resultados"
+        [queryParams]="{ mes: mes() }"
+      >
+        <mat-icon>table_chart</mat-icon>
+        Ver el estado de resultados
+      </a>
+    }
+  </div>
+
+  <ng-template #lista let-filas let-vacio="vacio">
+    @if (filas.length === 0) {
+      <p class="ranking-vacio">{{ vacio }}</p>
+    } @else {
+      <ol class="ranking-lista">
+        @for (f of filas; track f.posicion) {
+          <li class="ranking-fila">
+            <span class="ranking-posicion cifra">{{ f.posicion }}</span>
+            <span class="ranking-quien">
+              <span class="ranking-nombre">{{ f.nombre }}</span>
+              @if (f.detalle) {
+                <span class="ranking-sub">{{ f.detalle }}</span>
+              }
+            </span>
+            <dl class="ranking-cifras">
+              <div>
+                <dt>Venta neta</dt>
+                <dd class="cifra">{{ f.base.ventaNeta | moneda }}</dd>
+              </div>
+              @if (f.base.margenContribucion !== undefined) {
+                <div>
+                  <dt>Margen</dt>
+                  <dd
+                    class="cifra"
+                    [class]="claseSigno(f.base.margenContribucion)"
+                  >
+                    {{ f.base.margenContribucion | moneda: true }}
+                  </dd>
+                </div>
+              }
+              <div>
+                <dt>Gasto asignado</dt>
+                <dd class="cifra">{{ f.base.gastoAsignado | moneda }}</dd>
+              </div>
+              @if (f.base.utilidadNeta !== undefined) {
+                <div>
+                  <dt>Utilidad neta</dt>
+                  <dd class="cifra" [class]="claseSigno(f.base.utilidadNeta)">
+                    {{ f.base.utilidadNeta | moneda: true }}
+                  </dd>
+                </div>
+              }
+            </dl>
+          </li>
+        }
+      </ol>
+    }
+  </ng-template>
+
+  @if (datos(); as d) {
+    <p
+      class="ranking-marca"
+      [class.ranking-preliminar]="d.estado === 'PRELIMINAR'"
+      role="status"
+    >
+      <mat-icon>{{ estado(d.estado).icono }}</mat-icon>
+      <span>
+        <strong>{{ estado(d.estado).texto }}.</strong>
+        {{
+          d.estado === 'CERRADO'
+            ? 'Es el resultado guardado al cerrar el mes.'
+            : 'Se calcula con lo registrado hasta ahora y puede cambiar.'
+        }}
+      </span>
+    </p>
+
+    @if (d.avisos.length > 0) {
+      <div class="ranking-avisos" role="status">
+        <mat-icon>info</mat-icon>
+        <div>
+          @for (a of d.avisos; track a) {
+            <p>{{ a }}</p>
+          }
+          @if (avisoProrrateo() && puedeVerNegocio()) {
+            <a routerLink="/configuracion/negocio">Ir a Mi negocio</a>
+          }
+        </div>
+      </div>
+    }
+
+    @if (!hayCostos()) {
+      <p class="ranking-nota" role="status">
+        <mat-icon>visibility_off</mat-icon>
+        <span
+          >Su rol no ve costos ni márgenes: cada lista conserva su orden, pero
+          no se muestran el margen ni la utilidad.</span
+        >
+      </p>
+    }
+
+    <h2 class="ranking-subtitulo">Productos</h2>
+    <div class="ranking-bloque">
+      <section class="ranking-columna" aria-labelledby="pg">
+        <h3 id="pg" class="ranking-gana">
+          <mat-icon>trending_up</mat-icon>Los que más ganan
+        </h3>
+        <ng-container
+          *ngTemplateOutlet="
+            lista;
+            context: {
+              $implicit: deProductos(d.productos.gana),
+              vacio: 'Ningún producto gana este mes.',
+            }
+          "
+        />
+      </section>
+      <section class="ranking-columna" aria-labelledby="pp">
+        <h3 id="pp" class="ranking-pierde">
+          <mat-icon>trending_down</mat-icon>Los que más pierden
+        </h3>
+        <ng-container
+          *ngTemplateOutlet="
+            lista;
+            context: {
+              $implicit: deProductos(d.productos.pierde),
+              vacio: 'Ningún producto pierde este mes.',
+            }
+          "
+        />
+      </section>
+    </div>
+
+    <h2 class="ranking-subtitulo">Líneas</h2>
+    <div class="ranking-bloque">
+      <section class="ranking-columna" aria-labelledby="lg">
+        <h3 id="lg" class="ranking-gana">
+          <mat-icon>trending_up</mat-icon>Las que más ganan
+        </h3>
+        <ng-container
+          *ngTemplateOutlet="
+            lista;
+            context: {
+              $implicit: deLineas(d.lineas.gana),
+              vacio: 'Ninguna línea gana este mes.',
+            }
+          "
+        />
+      </section>
+      <section class="ranking-columna" aria-labelledby="lp">
+        <h3 id="lp" class="ranking-pierde">
+          <mat-icon>trending_down</mat-icon>Las que más pierden
+        </h3>
+        <ng-container
+          *ngTemplateOutlet="
+            lista;
+            context: {
+              $implicit: deLineas(d.lineas.pierde),
+              vacio: 'Ninguna línea pierde este mes.',
+            }
+          "
+        />
+      </section>
+    </div>
+  } @else if (cargando()) {
+    <p class="ranking-ayuda" role="status">Cargando…</p>
+  }
+</section>

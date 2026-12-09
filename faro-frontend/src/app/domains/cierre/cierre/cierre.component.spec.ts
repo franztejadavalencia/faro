@@ -328,6 +328,37 @@ describe('CierreComponent', () => {
       expect(utilidad.classList).toContain('perdida');
     });
 
+    it('el resumen y cada mes cerrado enlazan al estado de resultados con su mes, solo con permiso', async () => {
+      const f = crear();
+      await asentar(f);
+      const enlaces = () =>
+        Array.from(el(f).querySelectorAll('a')).filter((a) =>
+          a.textContent?.includes('Ver estado de resultados'),
+        );
+      // Dos meses cerrados (agosto y septiembre) en la tabla.
+      expect(enlaces().length).toBe(2);
+      expect(enlaces()[0].getAttribute('href')).toContain('mes=2026-09');
+      await interno(f).cerrar(octubre);
+      f.detectChanges();
+      const panel = el(f).querySelector('.cierre-resumen')!;
+      const enlace = Array.from(panel.querySelectorAll('a')).find((a) =>
+        a.textContent?.includes('Ver estado de resultados'),
+      )!;
+      expect(enlace.getAttribute('href')).toContain(
+        '/analisis/estado-resultados',
+      );
+      expect(enlace.getAttribute('href')).toContain('mes=2026-10');
+
+      TestBed.resetTestingModule();
+      const g = crear({ permisos: ['cierre_mensual'] });
+      await asentar(g);
+      expect(
+        Array.from(el(g).querySelectorAll('a')).some((a) =>
+          a.textContent?.includes('Ver estado de resultados'),
+        ),
+      ).toBeFalse();
+    });
+
     it('el resumen se puede descartar', async () => {
       const f = crear();
       await asentar(f);
