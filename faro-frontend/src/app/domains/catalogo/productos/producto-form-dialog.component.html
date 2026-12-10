@@ -9,7 +9,7 @@
     (ngSubmit)="guardar()"
   >
     <div class="producto-fila">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Código</mat-label>
         <input matInput formControlName="codigo" autocomplete="off" required />
         <mat-hint>Hasta 30. Puede ser el código de barras.</mat-hint>
@@ -17,7 +17,7 @@
           <mat-error>Ingrese el código</mat-error>
         }
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Línea</mat-label>
         <mat-select formControlName="idLinea" required>
           @for (l of lineas(); track l.idLinea) {
@@ -32,7 +32,7 @@
       </mat-form-field>
     </div>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Nombre</mat-label>
       <input matInput formControlName="nombre" autocomplete="off" required />
       <mat-hint>{{ form.controls.nombre.value.length }}/150</mat-hint>
@@ -42,7 +42,7 @@
     </mat-form-field>
 
     <div class="producto-fila">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Unidad</mat-label>
         <mat-select formControlName="unidad" required>
           @for (u of unidades; track u.codigo) {
@@ -50,7 +50,7 @@
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Precio de venta (Bs)</mat-label>
         <input
           matInput
@@ -68,7 +68,7 @@
       </mat-form-field>
     </div>
 
-    <mat-form-field appearance="outline">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Stock mínimo</mat-label>
       <input
         matInput

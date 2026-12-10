@@ -31,6 +31,11 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+// La etiqueta flotante del primer campo de cada paso no se corta.
+.registro-pasos form {
+  padding-top: 8px;
+}
+
 .registro-grupo {
   margin: 0 0 16px;
   padding: 0;

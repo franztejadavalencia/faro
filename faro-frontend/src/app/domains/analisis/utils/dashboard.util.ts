@@ -90,11 +90,15 @@ export function cambiosDeRegimen(
   const cambios: { indice: number; etiqueta: string }[] = [];
   meses.forEach((m, indice) => {
     if (m.cambioDeRegimen) {
+      // El catálogo ya trae «Régimen General»: no se antepone dos veces (V13).
+      const nombre = m.regimen?.nombre;
       cambios.push({
         indice,
-        etiqueta: m.regimen
-          ? `Régimen ${m.regimen.nombre}`
-          : 'Cambio de régimen',
+        etiqueta: !nombre
+          ? 'Cambio de régimen'
+          : /^régimen /i.test(nombre)
+            ? nombre
+            : `Régimen ${nombre}`,
       });
     }
   });
@@ -135,7 +139,11 @@ export function pluginMarcaDeRegimen(
         ctx.lineTo(px, chartArea.bottom);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillText(c.etiqueta, px + 4, chartArea.top + 12);
+        // Si no cabe a la derecha de la línea (último mes), va a su izquierda.
+        const cabe =
+          px + 4 + ctx.measureText(c.etiqueta).width <= chartArea.right;
+        ctx.textAlign = cabe ? 'left' : 'right';
+        ctx.fillText(c.etiqueta, cabe ? px + 4 : px - 4, chartArea.top + 12);
         ctx.setLineDash([6, 4]);
       }
       ctx.restore();

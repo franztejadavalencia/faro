@@ -412,12 +412,18 @@ Backend `D` (dominio) y frontend `V` (vistas) (decisión 62). Cada V va después
         2FA del dueño** (con confirmación), **consulta de la bitácora de plataforma** · contra D16
         · cerrada 2026-12-09 (decisiones 296 a 298; la bitácora de plataforma suma el nombre del negocio; la prueba en
         pantalla queda para V13)
-- [ ] V13 · Ensayo en pantalla del guion `docs/defensa.md` (decisión 243): recorrer los seis pasos sobre las
+- [x] V13 · Ensayo en pantalla del guion `docs/defensa.md` (decisión 243): recorrer los seis pasos sobre las
         pantallas F5 y V1 a V12 con un `faro_dev` recién sembrada, completar la columna «pantalla» y el registro
         (incluido el tiempo del recorrido en voz alta) · recorrido completo en pantalla sin recurrir a Swagger.
         De la revisión de D18: en `defensa.md` (paso 1b), «spec §3» → **spec §2**; el paso opcional «sin
         `ver_costos`» se muestra creando en vivo un rol con `estado_resultados.ver` sin `ver_costos` (el cajero
         no tiene análisis), o se quita del guion.
+        · cerrada 2026-12-10 (decisiones 299 a 303; ensayo en pantalla y en voz alta, guion corto de 20 minutos y arreglos
+        visuales de registro, producto, gráfico y paginador)
+- [ ] (sin fecha) Frontend · **una sola confirmación al anular o reabrir**: `MotivoDialogComponent` pide el motivo y después
+        «¿Está seguro?» (decisión 117: una confirmación por acción; visto en V13)
+- [ ] (sin fecha) **Código 2FA errado**: el aviso dice «Credenciales inválidas» y queda fijo en pantalla aun después de entrar
+        con el siguiente código; mensaje propio del código y cerrarlo al acertar (visto en V13)
 
 **Orden sugerido**: B1, B2, B2b, B3–B8, A7 → B9 → F2–F6 (en paralelo con D1 cuando haya
 contrato) → D1, D2, V1 → D3 → D4, V2 → D5 → D6 → D7, D8, V3 → D9, V4 → D10, V5, V6 → D11, V7

@@ -73,9 +73,18 @@ function stockSegunUnidad(grupo: AbstractControl): ValidationErrors | null {
   ],
   templateUrl: './producto-form-dialog.component.html',
   styles: `
+    /* Las ayudas largas ocupan su alto (no se enciman) y la primera etiqueta no se corta. */
+    #producto-form {
+      padding-top: 6px;
+    }
+    #producto-form mat-form-field {
+      margin-bottom: 12px;
+    }
     .producto-fila {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      /* Sin esto, el campo sin ayuda se estira al alto del que la tiene. */
+      align-items: start;
       gap: 0 16px;
     }
     @media (max-width: 480px) {

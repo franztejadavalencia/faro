@@ -13,6 +13,7 @@ import { es } from 'date-fns/locale';
 import { provideAvisos } from '@core/components/avisos/avisos.component';
 import { sesionExpiradaInterceptor } from '@core/interceptors/sesion-expirada.interceptor';
 import { tokenInterceptor } from '@core/interceptors/token.interceptor';
+import { providePaginadorEnEspanol } from '@core/utils/paginador-es';
 import { routes } from './app.routes';
 
 /** Formatos de fecha de los datepickers (tokens de date-fns): día/mes/año como SIAP. */
@@ -40,6 +41,7 @@ export const appConfig: ApplicationConfig = {
     ),
     // Avisos apilados sobre CDK Overlay (decisión 116).
     provideAvisos(),
+    providePaginadorEnEspanol(),
     // es-BO: punto de miles y coma decimal, como el pipe moneda (architecture.md §12).
     { provide: LOCALE_ID, useValue: 'es-BO' },
     // date-fns no tiene es-BO: el adaptador de fechas usa es.

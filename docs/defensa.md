@@ -1,13 +1,11 @@
 # Guion de la defensa de FARO
 
-Guion del recorrido de la demostración (D18; decisiones 243 a 248). **Sin secretos**: este archivo se
-commitea y solo nombra variables (`DEMO_CLAVE`, `ADMIN_CLAVE`); nunca una clave, un secreto TOTP, una `uri`
+Guion del recorrido de la demostración (D18 y V13; decisiones 243 a 248 y 299 a 302). **Sin secretos**: este archivo
+se commitea y solo nombra variables (`DEMO_CLAVE`, `ADMIN_CLAVE`); nunca una clave, un secreto TOTP, una `uri`
 `otpauth://`, un QR, un código de respaldo ni un token.
 
-**Cómo leerlo.** Cada paso tiene el *resultado esperado* y el *plan B*. Las dos columnas de «Dónde» son:
-**Pantalla** (la que lo mostrará y la tarea que la entrega; `pendiente` = aún no existe) y **Por API** (lo que
-se ensayó, con Swagger en `/api/docs` o un cliente HTTP). Hasta que existan las pantallas, el recorrido real es
-por API; la tarea «ensayo en pantalla del guion» (después de V12) lo repite sobre las pantallas.
+**Cómo leerlo.** Cada paso tiene el *resultado esperado* y el *plan B*. La defensa se hace **en pantalla**; la columna
+«Por API» del mapa queda como respaldo (ensayo 1, por Swagger en `/api/docs` o un cliente HTTP).
 
 **Cifras.** El seed se ancla al día real en que se corre (decisión 237): los montos cambian de un día a otro.
 El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo van solo en la sección 4.
@@ -15,33 +13,80 @@ El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo
 ## 0. Antes de empezar
 
 1. En `faro-backend/.env.development` (lo edita la persona, no Claude Code): `DEMO_CLAVE` (8 a 72 bytes),
-   `ADMIN_USUARIO`, `ADMIN_CLAVE`, `ADMIN_NOMBRE`. El backend de FARO va en otro puerto si SIAP-Dev ocupa el 3000:
-   `PORT=3001` y `CORS_ORIGIN=http://localhost:4201` (variables de entorno del proceso; no se cambia el archivo).
-2. `faro_dev` **vacía y migrada** (`npm run migration:run`), y entonces `npm run seed:demo` (~1 min). Debe terminar
-   con 6 meses `CERRADO`, el actual `PRELIMINAR` y la línea de usuarios: dueño `demo`, `cajero` y el admin.
-   **Mira la salida del admin**: «creado, sin 2FA configurada» → el paso 1 se hace en vivo. Si dice que **ya existía**,
-   el seed no lo toca: con 2FA ya enrolada el paso 1 no se puede mostrar en vivo (se explica y se pasa al 2).
-3. Backend: `npm run start:dev` (en el puerto elegido). Comprobación: `GET /api/salud` → `estado: ok`.
-4. Usuarios: **`demo`** (dueño) y **`cajero`** (rol Empleado) con `DEMO_CLAVE`; el admin con `ADMIN_USUARIO` y
+   `ADMIN_USUARIO`, `ADMIN_CLAVE`, `ADMIN_NOMBRE`.
+2. **SIAP-Dev apagado**: FARO usa sus puertos normales, 3000 (API) y 4200 (pantallas), sin cambiar configuración.
+3. `faro_dev` **vacía y migrada**, y entonces el seed (~1 min), **el mismo día de la presentación**: se ancla al día en que
+   se corre y, sembrada la víspera, «Hoy» en Ventas solo muestra lo vendido en vivo. Debe terminar con 6 meses `CERRADO`, el actual
+   `PRELIMINAR` y la línea de usuarios: dueño `demo`, `cajero` y el admin. **Mira la salida del admin**: «creado, sin 2FA
+   configurada» → el paso 1 se hace en vivo. Si dice que **ya existía**, el seed no lo toca: con 2FA ya enrolada el paso 1
+   no se puede mostrar en vivo (se explica y se pasa al 2).
+4. Dos terminales: en `faro-backend`, `npm.cmd run start:dev` (`GET http://localhost:3000/api/salud` → `estado: ok`); en
+   `faro-frontend`, `npm.cmd start` (`http://localhost:4200`).
+5. Usuarios: **`demo`** (dueño) y **`cajero`** (rol Empleado) con `DEMO_CLAVE`; el admin con `ADMIN_USUARIO` y
    `ADMIN_CLAVE`. Ninguno de los dos primeros tiene 2FA.
-5. Para la 2FA del admin: la app autenticadora en el teléfono, **o** el plan B del paso 1 (generador de escritorio).
-6. **Reiniciar (antes de cada ensayo y obligatorio antes de la defensa real).** Los pasos en vivo dejan huella (la 2FA
+6. **Dos ventanas del navegador, una normal y una privada.** La sesión es de todo el navegador (decisión 47): con una
+   abierta, `/login` lleva al Inicio. En la **normal** van el admin y después el dueño; en la **privada**, el intento del
+   dueño suspendido y el cajero.
+7. Para la 2FA del admin: la app autenticadora en el teléfono, **o** el plan B del paso 1 (generador de escritorio).
+8. **Reiniciar (antes de cada ensayo y obligatorio antes de la defensa real).** Los pasos en vivo dejan huella (la 2FA
    del admin, una venta, una anulación, una reapertura y un cierre más) y `seed:demo` se niega si el negocio ya
-   existe. Se borra y se vuelve a crear `faro_dev`, `npm run migration:run` y `npm run seed:demo` (decisión 239).
-   **La base de la defensa nunca es la del ensayo**: el admin del ensayo quedó enrolado con un secreto que pasó por un
-   script; en la defensa se enrola de nuevo con el teléfono.
+   existe (decisión 239). Con el backend detenido, en PowerShell y desde `faro-backend` (pide la clave de `postgres`):
+
+   ```powershell
+   & "C:\Program Files\PostgreSQL\16\bin\dropdb.exe" -h localhost -U postgres faro_dev
+   & "C:\Program Files\PostgreSQL\16\bin\createdb.exe" -h localhost -U postgres faro_dev
+   npm.cmd run migration:run
+   npm.cmd run seed:demo
+   ```
+
+   **La base de la defensa nunca es la del ensayo**: en la defensa el admin se enrola de nuevo con el teléfono. Si el
+   navegador conserva una sesión de antes, se cierra al primer pedido.
+
+## Guion corto (20 minutos, decisión 303)
+
+**Es el que se presenta.** Lo que sigue (mapa y pasos 1 a 6) queda para las preguntas. Antes de empezar: sección 0, con la
+base sembrada el mismo día; una ventana normal y una privada.
+
+### A. Un negocio desde cero (≈7 min)
+Idea: «con un solo producto y una venta ya se ve cuánto se gana».
+
+1. `/registro`: nombre del negocio, **PPP** y **Régimen Simplificado**; mes de inicio el actual; la cuenta del dueño (un
+   correo de ejemplo y una contraseña anotada antes). Entra solo.
+2. **Catálogo → Líneas**: una línea («Bebidas»). **Catálogo → Productos**: «Agua 600 ml», unidad, **precio 10**.
+3. **Inventario → Compras**: 10 unidades por **Bs 60** en total (cada una costó 6).
+4. **Punto de venta**: vender **1**.
+5. **Análisis → Estado de resultados**, «Por producto»: venta Bs 10, costo Bs 6, **gana Bs 4**.
+6. **Gastos → Nuevo gasto**: categoría «Alquileres», «Alquiler del puesto», **Bs 10**. Volver al estado de resultados: el producto **pierde Bs 6**.
+   - *Qué decir:* «cada unidad deja Bs 4; para cubrir Bs 10 de gasto hay que vender **3**». Es el punto de equilibrio,
+     calculado a mano: FARO todavía no lo calcula.
+
+### B. Un negocio con historia: «Tienda Demo» (≈8 min)
+1. Ventana privada, **cajero**: una venta de 2 refrescos y 10 panes. Es el trabajo del día: no pide precio ni fecha.
+2. Ventana normal, **dueño** `demo`: **Dashboard**. Seis meses cerrados y el actual preliminar (su pérdida es porque el
+   gasto del mes está completo y las ventas no). La marca de septiembre: cambió el régimen y bajó lo que queda de cada
+   venta, sin tocar precios.
+3. **Análisis → Ranking**, noviembre: ganan agua y pan; pierden **leche** y **azúcar**.
+4. **Estado de resultados**, noviembre, «Por producto»: la leche deja margen pero **no cubre su parte del gasto**; el azúcar
+   se vende **bajo el costo**.
+   - *Punto de equilibrio de noviembre:* gasto 3.638,00 ÷ margen 23,91 % ≈ **Bs 15.213** de venta neta. Se vendieron
+     14.313,51: por eso el resultado es **−215,14**.
+5. **Inventario → Stock y kardex**: lo que está **bajo el mínimo** y el detergente, con dinero parado.
+
+### C. Preguntas (≈5 min)
+Cierre y cuadre (paso 6), anulación (paso 5), costos ocultos al cajero (paso 3), admin y 2FA (pasos 1 y 1b). Alertas
+automáticas, punto de equilibrio calculado y proyección son la fase siguiente (spec §5.6 y §5.7).
 
 ## 1. Mapa del recorrido
 
 | # | Rol | Qué se muestra | Resultado esperado | Pantalla | Por API |
 |---|---|---|---|---|---|
-| 1 | Admin | Login → configurar la 2FA → entrar con código | El login pide `CONFIGURAR_2FA`; tras el primer código, sesión y códigos de respaldo (una sola vez); el siguiente login pide `VERIFICAR_2FA` | F4 y F5 (login y 2FA; la prueba en pantalla es V13) | `POST /auth/login`, `/auth/2fa/configurar`, `/auth/2fa/verificar` |
-| 1b | Admin | Negocios, suspender y activar, bitácora de plataforma | Lista con «Tienda Demo»; suspendido, el dueño **no entra**; activo, entra; la bitácora de plataforma muestra los eventos sin datos comerciales | **V12 pendiente** | `GET /plataforma/negocios`, `POST …/{id}/suspender`, `…/activar`, `GET /plataforma/bitacora` |
-| 2 | Dueño | Dashboard | 7 meses: 6 `CERRADO` y el actual `PRELIMINAR`; la **marca del cambio a General** en el mes 4 (septiembre del ensayo) y la caída de la venta neta con los mismos precios | **V11 hecha** (Dashboard, o «Ver el dashboard» desde el Inicio) | `GET /analisis/dashboard?meses=7` |
-| 3 | Dueño | La leche que pierde | En cada mes cerrado: leche con MC > 0 y UN < 0; azúcar con MC < 0; aceite y leche bajo el mínimo; detergente con stock y sin ventas | **V10 hecha** (Análisis → Estado de resultados y Ranking) | `GET /analisis/estado-resultados?mes=`, `/analisis/ranking?mes=`, `GET /inventario/stock` |
-| 4 | Cajero | POS en vivo | Una venta de 2 ítems (fecha de hoy): comprobante, stock que baja, asiento en el diario | V5 (POS y comprobante) | `POST /pos/ventas`, `GET /inventario/stock`, `GET /contabilidad/diario` |
-| 5 | Dueño | Anulación en vivo | Otra venta de hoy anulada con motivo: stock repuesto, asiento de reversión, `ANULACION_DOCUMENTO` en la bitácora | V6 (ventas y anulación) | `POST /ventas/{id}/anular`, `GET /bitacora` |
-| 6 | Dueño | Cierre con cuadre | Cerrar el mes actual: 400; reabrir un mes que no es el último: 400; reabrir el último con motivo y volver a cerrar: mismas cifras y cuadre en `cuadra: true` | V8 y V9 | `POST /cierre/cerrar`, `/cierre/reabrir`, `GET /cierre`, `GET /contabilidad/cuadre` |
+| 1 | Admin | Login → configurar la 2FA → entrar con código | El login pide `CONFIGURAR_2FA`; tras el primer código, sesión y códigos de respaldo (una sola vez); el siguiente login pide `VERIFICAR_2FA` | `/login` (configurar y verificar la 2FA) | `POST /auth/login`, `/auth/2fa/configurar`, `/auth/2fa/verificar` |
+| 1b | Admin | Negocios, suspender y activar, bitácora de plataforma | Lista con «Tienda Demo»; suspendido, el dueño **no entra**; activo, entra; la bitácora de plataforma muestra los eventos sin datos comerciales | Plataforma → Negocios (`/plataforma/negocios`) y Bitácora de plataforma (`/plataforma/bitacora`) | `GET /plataforma/negocios`, `POST …/{id}/suspender`, `…/activar`, `GET /plataforma/bitacora` |
+| 2 | Dueño | Dashboard | 7 meses: 6 `CERRADO` y el actual `PRELIMINAR`; la **marca del cambio a General** en el mes 4 (septiembre del ensayo) y la caída de la venta neta con los mismos precios | Análisis → Dashboard (`/dashboard`) | `GET /analisis/dashboard?meses=7` |
+| 3 | Dueño | La leche que pierde | En cada mes cerrado: leche con MC > 0 y UN < 0; azúcar con MC < 0; aceite y leche bajo el mínimo; detergente con stock y sin ventas | Análisis → Estado de resultados y Ranking; Inventario → Stock y kardex (`/inventario`) | `GET /analisis/estado-resultados?mes=`, `/analisis/ranking?mes=`, `GET /inventario/stock` |
+| 4 | Cajero | POS en vivo | Una venta de 2 ítems (fecha de hoy): comprobante, stock que baja, asiento en el diario | Ventas → Punto de venta (`/pos`); como dueño, Stock y Contabilidad → Libro diario | `POST /pos/ventas`, `GET /inventario/stock`, `GET /contabilidad/diario` |
+| 5 | Dueño | Anulación en vivo | Otra venta de hoy anulada con motivo: stock repuesto, asiento de reversión, `ANULACION_DOCUMENTO` en la bitácora | Ventas → Ventas (`/ventas`); Seguridad → Bitácora | `POST /ventas/{id}/anular`, `GET /bitacora` |
+| 6 | Dueño | Cierre con cuadre | El mes actual no ofrece «Cerrar» y solo el último cerrado ofrece «Reabrir»; reabrirlo con motivo y volver a cerrarlo: mismas cifras y el mes cuadra | Cierre mensual (`/cierre`) y Contabilidad → Cuadre contable (`/contabilidad/cuadre`) | `POST /cierre/cerrar`, `/cierre/reabrir`, `GET /cierre`, `GET /contabilidad/cuadre` |
 
 ## 2. Los pasos
 
@@ -53,24 +98,28 @@ El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo
    (se anotan aparte; no se vuelven a ver).
 4. **Cerrar sesión y volver a entrar**: el login pide `VERIFICAR_2FA` y acepta el código **del siguiente paso de 30 s**
    (un código no se reutiliza). Si aún no cambió, esperar el siguiente.
+- Si un código falla, aparece un aviso rojo («Credenciales inválidas») que **no se cierra solo**: cerrarlo con la X antes
+  de seguir, o queda en pantalla al entrar.
 - *Plan B:* si el teléfono falla, el secreto en grupos de 4 en un generador TOTP de escritorio; si falla también, un
   **código de respaldo** en su lugar (cada uno sirve una vez). El código antirreúso explica el «código incorrecto o ya usado».
 - *Se menciona sin ejecutar:* el admin también puede restablecer la clave o la 2FA del dueño, pidiendo su código y un
   motivo (A1 de D16). No se hace en vivo: cambiaría `DEMO_CLAVE` y la cuenta del dueño (decisión 245).
 
 ### Paso 1b · Plataforma: negocios, suspender, activar, bitácora
-1. **Lista de negocios**: «Tienda Demo», `ACTIVO`, régimen General, dos usuarios activos, dueño `demo` sin 2FA.
-2. **Suspender** con motivo (obligatorio). Esperado: estado `SUSPENDIDO`.
-3. **El dueño intenta entrar** (otra ventana): responde **401 «Credenciales inválidas»**, el mismo mensaje que con una
-   clave mala (no revela que el negocio está suspendido).
-4. **Activar** (motivo opcional): `ACTIVO`; el dueño entra (`estado: OK`).
-5. **Bitácora de plataforma**: aparecen `NEGOCIO_SUSPENDIDO` y `NEGOCIO_ACTIVADO` (y los eventos de la 2FA del admin);
-   **sin ninguna venta, compra ni monto** (el admin no ve datos comerciales, spec §3).
+1. **Negocios**: «Tienda Demo», Activo, régimen General, dos usuarios activos, dueño `demo` sin marca de 2FA.
+2. **Suspender** (ícono de la fila) con motivo, obligatorio. Esperado: la fila pasa a «Suspendido».
+3. **El dueño intenta entrar** en la **ventana privada**: «Credenciales inválidas», el mismo mensaje que con una clave
+   mala (no revela que el negocio está suspendido).
+4. **Activar** (motivo opcional): «Activo»; el dueño entra en la ventana privada. Cerrar esa sesión.
+5. **Bitácora de plataforma** (o «Ver en la bitácora» en la fila, que filtra por el negocio): «Negocio suspendido» y
+   «Negocio activado» con el nombre del negocio; sin el filtro, también el acceso del admin. **Ninguna venta, compra ni
+   monto** (el admin no ve datos comerciales, spec §2).
 
 ### Paso 2 · Dueño: el dashboard
-*Login:* `demo` con `DEMO_CLAVE` (entra directo).
-1. Serie de 7 meses: seis `CERRADO` y el actual `PRELIMINAR`, con la variación contra el mes anterior.
-2. **El cambio de régimen**: en el mes 4 de la serie la marca `cambioDeRegimen` y la venta neta baja (en el ensayo,
+*Login:* en la ventana normal, cerrar la sesión del admin y entrar como `demo` con `DEMO_CLAVE` (entra directo).
+1. Serie de 7 meses: seis cerrados y el actual preliminar, con la comparación contra el mes anterior.
+2. **El cambio de régimen**: la marca está en el mes 4 de la serie. Eligiendo ese mes en «Hasta el mes», la
+   comparación muestra que la venta neta baja (en el ensayo,
    −19,69 %) **sin cambiar un precio**: con el General la venta neta es el 84 % de lo cobrado (spec §5.1). A partir de ahí
    el resultado del negocio queda cerca de cero.
 - **Cuidado con el mes actual**: su `PRELIMINAR` asigna **todo** el gasto del mes contra solo los días que lleva
@@ -85,38 +134,43 @@ El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo
 3. **El azúcar** se vende bajo el costo: MC negativo en **todos** los meses.
 4. **Stock valorado**: aceite y leche **bajo el stock mínimo**; el detergente industrial con 30 unidades, el mayor valor
    inmovilizado y **sin una sola venta** (producto sin rotación).
-5. *Opcional:* el `cajero` no entra al análisis ni al dashboard (403 «No tiene permiso para esta operación»); lo que
-   oculta los costos a un rol que sí entra (decisión 222) no se ve con los roles de la demo.
+5. **Costos según el rol**: en la ventana privada, entrar como `cajero` y abrir **Stock y kardex**: ve cantidades y
+   mínimos, **sin costo promedio, valor ni valor del inventario**; en la del dueño sí están. Tampoco tiene análisis ni
+   dashboard en el menú.
 - *Qué decir:* el análisis de rentabilidad sale de la contabilidad y **cuadra** con ella (paso 6).
 
 ### Paso 4 · POS en vivo
 *Con el reloj real: la venta lleva la fecha de hoy.*
-1. Entrar como **`cajero`**. Vender 2 refrescos y 10 panes en efectivo (el POS no pide precio ni fecha).
-2. Esperado: comprobante con total (en el ensayo 40,00), el **stock baja** exactamente lo vendido, y en el diario una
-   línea nueva `Venta N° <n>`. El diario va en orden de fecha ascendente: la venta está en la **última página**.
-3. El estado de resultados del mes actual se mueve (la venta neta sube; sigue `PRELIMINAR`).
+1. En la ventana privada, como **`cajero`**: **Punto de venta**, vender 2 refrescos y 10 panes en efectivo (el POS no
+   pide precio ni fecha).
+2. Esperado: comprobante con total (en el ensayo 40,00). En la ventana del **dueño** (el cajero no tiene contabilidad):
+   el **stock baja** exactamente lo vendido y al final del **Libro diario** del mes está `Venta N° <n>`
+   (con más de una página, antes «Ir a lo más reciente»).
+3. El estado de resultados del mes actual se mueve (la venta neta sube; sigue preliminar).
 - *Plan B:* si el stock del producto elegido no alcanza, elegir otro (el POS responde 400 sin tocar nada).
 - Un reenvío con la misma `claveEnvio` devuelve lo guardado (no duplica); se menciona.
 
 ### Paso 5 · Anulación en vivo
-1. **Elegir una venta de hoy que no sea la última**: el seed ya anuló la última (`#573` en el ensayo, «Cobro duplicado
-   en caja»), y la del paso 4 se deja. Listado de ventas **de hoy** (sin `desde` el listado es el del día).
-2. **Anular con motivo** (dueño). Esperado: `anulado: true` con el motivo y quién la anuló; el stock vuelve (en el
-   ensayo +5 de yogurt); en el diario un asiento `REVERSION`; en la bitácora `ANULACION_DOCUMENTO`.
-- Una venta de un mes **cerrado** no se anula (mes cerrado → 400): se menciona.
+1. Como **dueño**, **Ventas** → «Este mes» con «Ver también las anuladas» y «Consultar». **Elegir una venta que no esté anulada ni sea la del paso 4**: el seed ya anuló la
+   última de su serie («Cobro duplicado en caja»).
+2. **Anular con motivo** («Anular» y luego «Aceptar» en la confirmación). Esperado: «Anulada», con el motivo y quién la anuló; el stock vuelve; en el Libro diario aparece
+   la reversión y en **Bitácora**, «Anulación de documento».
+- Una venta de un mes **cerrado** no se anula: se menciona.
 
 ### Paso 6 · Cierre con cuadre
 *El mes actual no se puede cerrar (no terminó, decisión 216):* se reabre y se vuelve a cerrar el **último mes cerrado**.
-1. **Cerrar el mes actual** → 400 «El mes MM/AAAA todavía no terminó».
-2. **Reabrir un mes anterior al último** → 400 «Solo se reabre el último mes cerrado: reabra primero MM/AAAA».
-3. **Reabrir el último cerrado** con motivo → queda `ABIERTO`, **sin foto**: su estado de resultados pasa a `PRELIMINAR`
-   (con las mismas cifras). El listado de cierre lo marca `cerrable`.
-4. **Cerrar de nuevo**: el cierre **comprueba el cuadre** y responde el resumen (criterio, gasto total, gasto sin asignar,
-   venta neta, MC y UN). Esperado: **las mismas cifras de antes** (el cierre recalcula desde documentos que no cambiaron).
-5. **Cuadre del mes**: `cuadra: true` en las tres igualdades: inventario (auxiliares = cuenta = kardex), ventas
+1. **Cierre mensual**: el mes actual no tiene botón «Cerrar» y dice «Todavía no terminó»; entre los cerrados, solo el
+   último ofrece «Reabrir». Se explica la regla (decisiones 216 y 217): no hace falta provocar un error.
+2. Antes de reabrir, abrir el **Estado de resultados** del último mes cerrado y mirar las cifras.
+3. **Reabrir** ese mes con motivo («Reabrir» y luego «Aceptar») → queda abierto, **sin foto**: su estado de resultados pasa a preliminar con las mismas
+   cifras.
+4. **Cerrar** de nuevo: el cierre comprueba el cuadre y muestra el **resumen del cierre** (criterio, gasto total, gasto sin
+   asignar, venta neta, margen y utilidad). Esperado: **las mismas cifras de antes** (recalcula desde documentos que no
+   cambiaron).
+5. **Cuadre contable** del mes: cuadran las tres igualdades: inventario (auxiliares = cuenta = kardex), ventas
    (auxiliares = cuenta) y resultado (utilidad por producto = resultado contable).
-6. **Bitácora**: `REAPERTURA_MES` y `CIERRE_MES`, con quién y cuándo.
-- Si algo no cuadra, el cierre se niega con 400 y las igualdades que fallan (ya probado en D13).
+6. **Bitácora**: «Reapertura de mes» y «Cierre de mes», con quién y cuándo.
+- Si algo no cuadra, el cierre se niega y muestra las igualdades que fallan, con el enlace al cuadre.
 
 ## 3. Preguntas probables y plan B
 
@@ -124,9 +178,9 @@ El guion fija **relaciones y signos** y dice dónde mirar; los montos del ensayo
 |---|---|
 | El teléfono no genera el código | Plan B del paso 1: secreto en grupos de 4 o un código de respaldo |
 | «Código incorrecto o ya usado» | Esperar el siguiente paso de 30 s; no reusar el del enrolamiento |
-| Cuentas bloqueadas por intentos | El admin las desbloquea (`…/dueno/desbloquear`); el bloqueo es temporal |
-| El backend no responde | `GET /api/salud`; revisar el puerto y `CORS_ORIGIN` |
-| `seed:demo` «ya existe» | Se reinicia la base (0.6); no hay `--reset` (decisión 239) |
+| Cuentas bloqueadas por intentos | El admin desbloquea al dueño desde Negocios; el bloqueo es temporal |
+| El backend no responde | `GET http://localhost:3000/api/salud`; revisar que SIAP-Dev no ocupe el 3000 ni el 4200 |
+| `seed:demo` «ya existe» | Se reinicia la base (0.8); no hay `--reset` (decisión 239) |
 | Un mes aparece como `PRELIMINAR` con pérdida enorme | Es el mes en curso (Paso 2); se explica |
 | «¿Por qué no se cierra diciembre?» | Decisión 216: solo se cierran meses terminados; cerrarlo bloquearía el POS de hoy |
 | «¿Cómo sé que el análisis es correcto?» | El cuadre del paso 6: tres igualdades entre auxiliares, cuentas y kardex |
@@ -173,4 +227,35 @@ Leche · azúcar por mes (MC / UN): agosto leche **799,20 / −70,71**, azúcar 
 - Las pantallas de POS (V5), análisis (V10, V11), cierre y cuadre (V8, V9), admin (V12) y ventas (V6)
   no existen aún: **este registro es solo por API**. No se midió el tiempo de la presentación en voz alta.
 
-**Pendiente de este registro:** el ensayo en pantalla (tarea después de V12) y medir el tiempo del recorrido.
+**Ensayo 2 · 2026-12-10 · en pantalla** (primera pasada, decisión 299): Claude Code manejó Chrome y la persona escribió las
+claves y los códigos. `faro_dev` sembrada el 2026-12-09; FARO en 3000 y 4200. Sin Swagger.
+
+| Paso | Resultado | Lo visto |
+|---|---|---|
+| 1 | OK | Configurar la 2FA (el primer código falló y el segundo activó), códigos de respaldo y, al volver a entrar, solo el código |
+| 1b | OK | «Tienda Demo» activa, General, 2 usuarios; suspendida, `demo` recibe «Credenciales inválidas»; activada, entra; la bitácora de plataforma muestra los dos eventos con el nombre y sin montos |
+| 2 | OK | 6 cerrados y diciembre preliminar; marca en septiembre; con «hasta» septiembre, venta neta −19,69 % |
+| 3 | OK | Noviembre: leche MC +92,24 y UN −757,75; azúcar −405,72 y −670,89; ganan agua y pan. Aceite y leche bajo el mínimo. El cajero ve el stock sin costos ni valor |
+| 4 | OK | Venta 577 del cajero por 40,00; refresco 37 → 35 y pan 234 → 224; asiento 650 |
+| 5 | OK | Anulada la 575 (153,00): yogurt 10 → 15, aceite 10 → 13, agua 39 → 49; reversión del asiento 645; «Anulación de documento» |
+| 6 | OK | Diciembre sin «Cerrar»; noviembre reabierto (preliminar con las mismas cifras) y vuelto a cerrar: VN 14.313,51, MC 3.422,86, UN −215,14; cuadra en inventario (5.803,49), ventas (14.824,80) y resultado |
+
+**Observaciones del ensayo 2**
+- Corregido en V13: la marca del gráfico decía «Régimen Régimen General» y se cortaba en el último mes; el paginador estaba en
+  inglés.
+- Anular y reabrir piden una segunda confirmación después del motivo (tarea anotada).
+- El aviso de un código 2FA errado dice «Credenciales inválidas» y queda fijo (tarea anotada).
+- Las cantidades en litros o kilos se ven como «10,000» junto a «39» de las unidades: si preguntan, son tres decimales.
+- Chrome rellenó el login con una contraseña guardada: para la defensa, un perfil sin contraseñas guardadas.
+
+**Fuera del recorrido** (la persona, 2026-12-10, sobre la misma base): desde Negocios, **desbloquear** al dueño,
+**restablecer su 2FA** y **restablecer su clave** funcionaron.
+
+**Ensayo 3 · 2026-12-10 · en voz alta** (la persona sola, segunda pasada de la decisión 299): los seis pasos en **5 minutos** y
+todo coincidió con el guion. Observación: la defensa se centrará en los indicadores de ganancia y pérdida, es decir, cómo
+el cajero registra lo del día y el dueño ve el resultado.
+
+**Ensayo 4 · 2026-12-10 · momento A del guion corto** (en pantalla; la persona escribió la contraseña): registro, línea,
+producto, compra de 10 por 60, venta de 1 y gasto de 10. El estado de resultados mostró **+4,00** (margen 40 %) y después
+**−6,00**, como dice el guion. Se corrigieron los nombres cortados de los pasos del registro, la etiqueta «Mes de inicio»
+y las ayudas encimadas del formulario de producto. Falta ensayarlo en voz alta, con el momento B, contra los 20 minutos.

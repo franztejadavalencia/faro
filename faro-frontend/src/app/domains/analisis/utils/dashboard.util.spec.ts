@@ -102,6 +102,14 @@ describe('dashboard.util', () => {
     expect(cambiosDeRegimen([mes('2026-08')])).toEqual([]);
   });
 
+  it('no repite «Régimen» si el nombre del catálogo ya lo trae', () => {
+    const cambio = mes('2026-09', {
+      cambioDeRegimen: true,
+      regimen: { codigo: 'GENERAL', nombre: 'Régimen General' },
+    });
+    expect(cambiosDeRegimen([cambio])[0].etiqueta).toBe('Régimen General');
+  });
+
   it('el plugin de la marca no se crea si ningún mes cambia, y dibuja la línea si hay cambio', () => {
     expect(pluginMarcaDeRegimen([], '#000000')).toBeNull();
     const plugin = pluginMarcaDeRegimen(
@@ -118,17 +126,26 @@ describe('dashboard.util', () => {
       'stroke',
       'setLineDash',
       'fillText',
+      'measureText',
     ]);
+    ctx.measureText.and.returnValue({ width: 100 });
     const getPixelForValue = jasmine.createSpy().and.returnValue(120);
-    (plugin.afterDatasetsDraw as (c: unknown) => void)({
-      ctx,
-      chartArea: { top: 10, bottom: 200 },
-      scales: { x: { getPixelForValue } },
-    });
+    const dibujar = (right: number) =>
+      (plugin.afterDatasetsDraw as (c: unknown) => void)({
+        ctx,
+        chartArea: { top: 10, bottom: 200, right },
+        scales: { x: { getPixelForValue } },
+      });
+    dibujar(400);
     expect(getPixelForValue).toHaveBeenCalledWith(1);
     expect(ctx.moveTo).toHaveBeenCalledWith(120, 10);
     expect(ctx.lineTo).toHaveBeenCalledWith(120, 200);
     expect(ctx.fillText).toHaveBeenCalledWith('Régimen General', 124, 22);
+    expect(ctx.textAlign).toBe('left');
+    // Sin sitio a la derecha, la etiqueta va a la izquierda de la línea.
+    dibujar(150);
+    expect(ctx.fillText).toHaveBeenCalledWith('Régimen General', 116, 22);
+    expect(ctx.textAlign).toBe('right');
   });
 
   it('transparencia solo a un #rrggbb', () => {
